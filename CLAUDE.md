@@ -14,9 +14,9 @@ Other key rules:
 - NPCs run every service from day one; players win customers by beating them on speed, value, quality or specialism. NPC rates are the ceiling for a fair trade.
 - Skill is what you sell: six skill families (Vehicles, Electronics, Making, Land, People, Survival), levels 1 to 5, soft cap on total so nobody masters everything.
 
-Full design: "Make Do: Game Design Document v0.1" (Claude Docs): https://claude.ai/artifact/FoXnzNkaD3Kqtz5noFTTVe. The sections "Prototype 0.1", "0.1 numbers", "0.1 content list", "Controls, accessibility and saving" and "Garage loop in detail" are the spec for the first build.
+Full design: `design-doc.md` in this folder (an export of "Make Do: Game Design Document v0.1"; the live version is https://claude.ai/artifact/FoXnzNkaD3Kqtz5noFTTVe, which you cannot open, so always use the local file). The sections "First mission: Get it running (0.1)", "0.1 numbers", "0.1 content list", "Controls, accessibility and saving" and "Hands-on repair" are the spec for the first build; "The garage loop (0.2)" and "Garage loop in detail" come next.
 Big picture, business map, town map and hosting roadmap: Whiteboard "Make Do": https://claude.ai/artifact/LXzbvWRXzVrSscQj882R65
-Look, setting and screen mockups: "Make Do: Art Direction" canvas: https://claude.ai/artifact/JMPTxku9PnmvgQtXuPERmm (see: Clear Line, Time of day, Inside the garage, In-game HUD, Inspect mode, Fitting, Garage Street near-future Yorkshire, Trade screen, Phone and favour ledger).
+Look, setting and screen mockups: "Make Do: Art Direction" canvas (the user can open it and describe or screenshot screens; you cannot open the link): https://claude.ai/artifact/JMPTxku9PnmvgQtXuPERmm (see: Clear Line, Time of day, Inside the garage, In-game HUD, Inspect mode, Fitting, Garage Street near-future Yorkshire, Trade screen, Phone and favour ledger).
 
 ## How we work
 - The user is the director: they give ideas and decide. Claude is the developer, with room to be creative.
@@ -24,6 +24,7 @@ Look, setting and screen mockups: "Make Do: Art Direction" canvas: https://claud
 - Use placeholders (simple shapes and blocks, made-up numbers) so building never stalls on art or details.
 - Every milestone ends with something playable.
 - Brands, car models, parts and places are invented but realistic. They can nod to real makers, with changed names.
+- Vehicles are DIY rigs, never modern showroom cars: cobbled together from pre-war wrecks (welded tube frames, mismatched panels, scaffold-pole racks, cable-tied lights). Old makes (Kestrel, Halden, Brennan) survive only as parts and badges. A rig is built from modules (frame, engine, drivetrain, body, wheels) plus five mod slots (front, roof, rear, body, cabin). Model rigs as assembled modules so they can be swapped and mixed. Concepts: "Vehicles · DIY rigs" on the canvas.
 
 ## Tech decisions
 - Three.js + TypeScript, built with Vite. It's a web build, so it runs in a browser with no installs.
@@ -40,31 +41,36 @@ All game rules live in one simulation module (`src/sim/`) that has no rendering 
 Never put game rules in client code. That rule is what lets multiplayer slot in without a rewrite.
 
 ## World generation rule
-The world is always built by a generator from a seed (`src/sim/world/`), using a seeded random number generator: never `Math.random()` for anything that shapes the world. In 0.1 the generator ignores the seed and returns the one hand-built street, but everything loads through it, so real generation (0.6) slots in without a rewrite. A saved world = its seed + everything players have changed.
+The world is always built by a generator from a seed (`src/sim/world/`), using a seeded random number generator: never `Math.random()` for anything that shapes the world. In 0.1 the generator ignores the seed and returns the one hand-built street, but everything loads through it, so real generation (0.7) slots in without a rewrite. A saved world = its seed + everything players have changed.
 
 ## Data rule
 Items, parts, goods, faults, vehicles and recipes are data (JSON or TypeScript tables), not code. Every item has weight, condition and a trade value (internal unit V; 1 fuel can = 10 V). Trades are lists of items/services/favours on each side, balanced by value. That keeps 0.2 onwards (crafting, scavenging, settlements) easy to add.
 
-## Current milestone: 0.1 Garage loop and towing
+## Current milestone: 0.1 Get it running
+The player starts at the very bottom. There is NO pre-built garage, NO job board work at the start and NO working vehicle. The first mission is scavenging to get your own dead vehicle running and building your first machines. Customers come only after that, and you find them yourself. (If earlier work in this folder started with a ready-made garage and job board, rework it to this.)
+
 Scope:
-- One hand-built Clear Line street (Garage Street) in Graft, a stone market town: the player's plot with a basic garage already standing (lift, bench, tool wall, parts shelf), Dobson's Motor Factors (NPC parts shop, run by Ada Dobson), Hartley's Garage (NPC rival, Ray Hartley), Nell's café with the job board, a wreck field behind the plot, and a stretch of A-road out of town. Keep the garage as plot + placed stations so building it yourself (0.3) is easy later.
-- Walk and drive in third person. Simple, keyboard-friendly car handling. Work van (Brennan Courier) with a tow rope: hook up a stranded car and tow it back (slow and twitchy).
-- Jobs don't come to you: you find them on the job board, as stranded cars on the roads, or by being flagged down. Walk-ins and radio call-outs come in later builds.
-- Loop: find the job → (fix at the roadside, or tow it to the garage) → diagnose by looking, listening and measuring, clues logged in a job notebook (more skill shows more clues) → offer a trade on the trade screen (balance meter; customer accepts at or under Hartley's rate, may accept up to 20% over depending on reputation, leaves above that) → get the part (buy from Dobson's for goods, or scavenge a used one from the wreck field) → fit it (hold-to-undo bolt groups, torque moment with a green zone) → test drive (fault still there = back to diagnosis) → customer pays in goods (fuel, food, scrap) or a small favour (logged in the favour ledger) → next lead.
-- Four faults on two invented cars (Kestrel Hatch, Halden Estate): worn brake pads, slow puncture, blown exhaust, flat battery (the stranded/tow job). Values, rival rates, starting kit, skill and reputation numbers are in the doc's "0.1 numbers" section.
-- First 15 minutes: arrive in the van → Nell points to the job board → fix a slow puncture in the street (first trade, paid in fuel) → brake squeal job at the garage → Tomasz's stranded lorry cab on the A-road: jump start fails, tow him in, fit a battery; he owes you a small favour.
+- Graft: one hand-built Clear Line street (Garage Street) in a stone market town, with Dobson's Motor Factors (NPC parts shop, Ada Dobson), Hartley's Garage (NPC rival, Ray Hartley), Nell's café, a small market, and a stretch of A-road out of town.
+- The player's plot: an empty fenced yard on the edge of Graft with a lean-to shelter, a wreck field behind it (3 to 4 wrecked rigs and pre-war Kestrel and Halden cars to strip), and the player's dead box-van rig (a van body bolted onto an old Brennan pickup chassis, antenna mast, odd rear wheel) in the middle.
+- Starting kit: a bag, 1 fuel can, 1 food crate, basic hand tools (wheel brace, socket set, multimeter).
+- What's wrong with the rig (the four repair faults, on your own vehicle): dead battery (charge on a salvaged generator or pull a better one from a wreck), missing front wheel (strip one from a wreck), seized worn brakes (scavenge pads, clean caliper at the workbench), holed exhaust and empty tank (swap an exhaust section, siphon fuel from wreck tanks).
+- Steps: inspect the van (inspect mode fills the job notebook) → scavenge the wreck field (parts, scrap, timber, fuel; everything has weight; carry by hand or barrow, several trips) → build first machines from scrap and timber: workbench, trolley jack, salvaged generator → fix the van with hands-on repair (inspect, hold-to-undo bolt groups, fit, torque moment) → craft a tow rope from salvaged straps → start the van and test drive round the yard (missed bolts show up) → drive into Graft, trade spare scrap for fuel at the market → Nell mentions Tomasz's lorry cab stranded on the A-road → drive out, jump start fails, tow him back, fit a battery → he pays in goods and owes a small favour (favour ledger). That's the first customer, found by the player.
+- Done when: the van runs and one self-found customer job is complete.
+- Walk and drive in third person. Simple, keyboard-friendly car handling. Towing is slow and twitchy.
+- No money: trades are goods (fuel, food, scrap, parts) or favours on a simple trade screen with a balance meter (each item has a trade value; 1 fuel can = 10 V). Values in the design doc's "0.1 numbers".
 - Day = 24 real minutes (1 game hour = 1 real minute); night 20:00 to 06:00, sleeping skips it.
 - Controls: WASD, mouse look, E interact (hold to undo/tighten), F inspect mode, Tab notebook, I inventory, R tow hook-up, Esc menu. Accessibility from day one: remappable keys, toggle instead of hold, text size, shape + colour highlights, subtitles, relaxed torque setting.
-- Saving: autosave each in-game morning and after each job, plus one manual slot (seed + changes).
+- Saving: autosave each in-game morning and after each major step, plus one manual slot (seed + changes).
 
-Not in 0.1: other businesses, multiplayer, character creation, building, crafting, combat, the scrapyard, the flatbed, training courses, buying cars.
+Not in 0.1: building the garage (lift, tool wall), the customer job loop at scale, character creation, combat, hazards, other businesses, multiplayer.
 
 ## Later milestones
-- 0.2 Scavenging and crafting: resources with weight and carry limits, scavenging sites around town, first hazards (weather, unstable ruins, night), tools as melee weapons and the first scavenger gangs, workbench and forge recipes including the first vehicle mods (roof rack, tow rig, bull bar), save file.
-- 0.3 Character and settlement: character creation (backgrounds, skill points, a starting vehicle: ex-army 4x4, panel van, pickup, food van or motorbike and sidecar, each modded via front/roof/rear/body/cabin slots), arriving at an empty plot, build menu filtered by skills, structures and stations, generator and cabling, first NPC settlers, part-time work.
-- 0.4 Economy and the workshop: running costs (upkeep, fuel, wages), rival NPC garage, reputation, phone orders, scanner, lathe, welder, next three faults.
-- 0.5 Scrapyard, recovery and car flipping: strip wrecks at scale, flatbed truck, rebuilding and making parts, buying/restoring/selling cars.
-- 0.6 World seeds: generate the region (terrain, towns, villages, roads, farms, salvage zones, restricted areas, base plots).
-- 0.7 Host and join: friends dropped onto random plots in the same world, team up or compete.
-- 0.8 The underground: police and papers, shady dealer, heat, impounds, underground reputation, shady hacking.
+- 0.2 The garage loop: build your workshop (lift, tool wall, parts shelf) from scavenged and traded materials; find customers yourself (job board, stranded cars, being flagged down); diagnose, quote, fit and test drive the four faults on customers' cars; favour ledger; skill and reputation.
+- 0.3 Scavenging and crafting: resources with carry limits, more scavenging sites, first hazards (weather, unstable ruins, night), tools as melee weapons and the first scavenger gangs, forge recipes and the first vehicle mods (roof rack, tow rig, bull bar).
+- 0.4 Character and settlement: character creation (backgrounds, skill points, a starting rig that arrives dead: cut-down army truck, box-van rig, mule (tractor front + flatbed), kitchen trike or scrap runner buggy; mods via front/roof/rear/body/cabin slots), build menu filtered by skills, structures and stations, generator cabling, first NPC settlers, part-time work.
+- 0.5 Economy and the workshop: running costs (upkeep, fuel, wages), rival NPC garage, reputation, phone orders, scanner, lathe, welder, next three faults.
+- 0.6 Scrapyard, recovery and car flipping: strip wrecks at scale, flatbed truck, rebuilding and making parts, buying/restoring/selling cars.
+- 0.7 World seeds: generate the region (terrain, towns, villages, roads, farms, salvage zones, restricted areas, base plots).
+- 0.8 Host and join: friends dropped onto random plots in the same world, team up or compete.
+- 0.9 The underground: police and papers, shady dealer, heat, impounds, underground reputation, shady hacking.
 - Later: settlements growing to towns, wind/solar grids, tech eras, tech mods for tool-weapons, vehicle combat, settlement raids, convoys, the region's recovery phases and world events, relations between settlements, more businesses.

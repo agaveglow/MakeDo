@@ -36,6 +36,8 @@ The chosen look is **Clear Line**, inspired by Sable and Moebius comics: thin, e
 - **Art early on:** placeholder shapes drawn in code, swapped for proper models later. Brands and parts are invented but realistic.
 - **Watch out:** the style is calm, so busy moments (a rush of customers, a breakdown) need extra colour and motion to avoid feeling too quiet.
 
+**Vehicles are DIY.** Nobody drives a showroom car. Every vehicle is a rig cobbled together from pre-war wrecks: welded tube frames, mismatched panels, an engine from one make on the chassis of another, roof racks of scaffold pole, headlights wired on with cable ties. The old makes (Kestrel, Halden, Brennan) survive only as parts and badges. Rigs range from buggies and trikes to box-van rigs, flatbed mules, sidecar bikes and tractor hybrids, and no two look the same.
+
 ## World and setting
 
 The game is set about 20 years from now in a fictional, Yorkshire-inspired region, as a long war comes to an end. It's familiar but slightly strange: stone towns and drystone walls, with holograms, hackable cars and leftover military tech.
@@ -95,20 +97,26 @@ Character creation has three steps: appearance, a **background** that sets your 
 
 **Starting vehicle**
 
-Every player also picks a starting vehicle. It's your first workshop, storage and lifeline, and it grows with you through mods.
+Every player also picks a starting vehicle. It arrives dead: getting it running from scavenged parts is the first mission. After that it's your first workshop, storage and lifeline, and it grows with you through mods.
 
-| Background | Suggested starting vehicle | Good at |
+| Background | Suggested starting rig | Good at |
 | --- | --- | --- |
-| Ex-army mechanic | Ex-army 4x4 | Rough ground, towing |
-| Signals engineer | Panel van with a roof antenna | Carrying gear; a mobile electronics bench |
-| Farmhand | Old pickup, or a tractor and trailer | Hauling, farm work |
-| Cook | Battered food van | Selling food on the move |
-| Scavenger | Motorbike with a sidecar and rack | Speed, reaching ruins, light loads |
+| Ex-army mechanic | Cut-down army truck: open cab, big tyres, winch bumper | Rough ground, towing |
+| Signals engineer | Box-van rig: a van body bolted on a pickup chassis, antenna mast | Carrying gear; a mobile electronics bench |
+| Farmhand | Mule: tractor front end with a flatbed welded on the back | Hauling, farm work |
+| Cook | Kitchen trike: a three-wheeler with a cooker and serving hatch | Selling food on the move |
+| Scavenger | Scrap runner: a light tube-frame buggy with a sidecar basket | Speed, reaching ruins, light loads |
 
 - Any background can pick any vehicle; the suggestion just matches its skills.
 - **Mod slots:** front (bull bar, winch, ram plate), roof (rack, floodlight, antenna or drone pad), rear (tow rig, trailer hitch, small crane), body (armour plates, extra fuel tank, storage), cabin (radio, scanner, holo display).
 - Mods are crafted or traded, and your skills decide which you can fit, so two players' rigs end up looking and working differently.
 - Your own vehicle wears and breaks like a customer's, so the mechanic loop applies to your rig too.
+
+**Building and rebuilding rigs**
+
+- A rig is built from modules: **frame**, **engine**, **drivetrain**, **body** and **wheels**, plus the five mod slots.
+- Modules come from wrecks of pre-war makes, from trades, or from the workbench and welder. Mixing makes works but has trade-offs: a Halden engine in a Kestrel frame is powerful but drinks fuel and shakes loose.
+- Later, players can build a rig from scratch: weld a frame, drop in an engine, bolt on a body. That makes rig-building a trade in its own right, and a custom rig a prized thing to own or sell.
 
 ### Base building
 
@@ -294,9 +302,41 @@ Every settlement, player or AI, keeps a standing with everyone it deals with, fr
 - **AI settlement character:** each AI settlement has a flavour that shapes how it reacts. For example, a farming co-op values fair trade, an ex-military depot values order and keeps its word, a scavenger clan respects nerve, and dockside traders love a deal but hold grudges.
 - **The map changes:** AI settlements also ally, feud and merge with each other, so the region's politics shift even when you're not looking.
 
-## Prototype 0.1: the car garage
+## First mission: Get it running (0.1)
 
-In prototype 0.1 the player runs a small car garage on one street, with NPCs running everything else. The aim is one complete, fun loop.
+You start at the very bottom: dropped off on an empty plot with a bag, a few hand tools and a vehicle that doesn't run. The first mission is to scavenge, build your first machines and get your own vehicle going. Only then can you go and find customers.
+
+**Where you start**
+
+- An empty fenced yard on the edge of Graft with a lean-to shelter, a field of wrecks behind it, and your dead vehicle in the middle (in 0.1 a box-van rig welded onto an old Brennan chassis; later, the rig you pick in character creation).
+- Kit: a bag, 1 fuel can, 1 food crate and basic hand tools (wheel brace, socket set, multimeter). Everything else is found or made.
+
+**What's wrong with your vehicle** (the four repair faults, on your own van)
+
+| Problem | Found by | Fix |
+| --- | --- | --- |
+| Flat, dead battery | Measure: no voltage | Charge it on a salvaged generator, or pull a better one from a wreck |
+| Missing front wheel | Look | Strip a matching wheel from a wreck |
+| Seized, worn brakes | Look and measure: pads at 0 mm | Scavenge pads and clean the caliper at the workbench |
+| Holed exhaust and an empty tank | Listen; look at the fuel gauge | Swap an exhaust section from a wreck; siphon fuel from wreck tanks |
+
+**Steps**
+
+1. **Inspect your van.** Inspect mode fills the job notebook with what's wrong: the van is your first "customer".
+2. **Scavenge the wreck field.** Strip parts, collect scrap and timber, siphon fuel. Everything has weight, so it takes several trips with your hands and a barrow.
+3. **Build your first machines.** A workbench from scrap and timber (needed to clean and rebuild parts), a trolley jack, and a salvaged generator to charge the battery.
+4. **Fix the van.** Use the full hands-on repair: inspect, hold to undo, fit, torque.
+5. **Make a tow rope** from salvaged straps at the workbench.
+6. **First drive.** Start it up and take a test drive round the yard. If something was missed, it shows.
+7. **Drive into Graft.** Trade scrap you don't need at the market for fuel. Nell at the café mentions a car stranded on the A-road: your first real customer, found by you.
+
+**Done when:** the van runs and you've completed one customer job you found yourself. This teaches scavenging, crafting, inspecting, repairing, driving and trading in one short, self-contained story.
+
+The garage itself comes next: in 0.2 you build up your workshop from those first machines and start finding customers properly.
+
+## The garage loop (0.2)
+
+Once the van runs, the player builds a small car garage on their plot in Graft, with NPCs running everything else. The aim is one complete, fun loop.
 
 1. **Find the job.** You spot a stranded car, read a note on the Graft job board, or get flagged down: each comes with a fault and a complaint ("it squeals when I brake").
 2. **Diagnose.** The player inspects the car (look, listen, test drive, scan tool) and finds the faulty part. Better skill shows more clues.
@@ -306,7 +346,7 @@ In prototype 0.1 the player runs a small car garage on one street, with NPCs run
 6. **Get paid.** The customer test-drives and pays. Quality affects the tip and reputation.
 7. **Next customer.** Reputation brings more and better jobs.
 
-What's in 0.1:
+What's in 0.2:
 
 - One street: the player's garage, an NPC parts shop, an NPC rival garage.
 - Your work van and a tow rope: drive out to a broken-down car and tow it back.
@@ -314,7 +354,7 @@ What's in 0.1:
 - Customers pay in goods (fuel, food, parts) or a favour; parts, fuel and upkeep cost goods. A simple trade screen with a balance meter.
 - A simple mechanic skill that goes up with each job.
 
-Left out of 0.1: other businesses, multiplayer, the scrapyard, training courses, buying cars.
+Left out of 0.2: other businesses, multiplayer, the scrapyard, training courses, buying cars.
 
 ### 0.1 numbers (first guesses)
 
@@ -331,7 +371,7 @@ These are starting values for the first build, meant to be changed after playtes
 | Small favour | about 20 V | Logged in the favour ledger |
 | Big favour | about 60 V | Not offered in 0.1 jobs, only in story moments |
 
-**Starting kit:** the work van with a half-full tank, 4 fuel cans, 1 charged battery, 2 food crates, a few bundles of scrap, and hand tools (wheel brace, socket set, piston tool, pad gauge, multimeter, tyre gauge, tow rope).
+**Starting kit:** a bag, 1 fuel can, 1 food crate and basic hand tools (wheel brace, socket set, multimeter). Your vehicle doesn't run yet; everything else is scavenged or made. The job values below apply from your first customer onwards.
 
 **The four 0.1 jobs**
 
@@ -360,11 +400,11 @@ Everything the first build needs, kept small on purpose. All names are invented.
 
 | Kind | Items |
 | --- | --- |
-| Vehicles | Your work van (Brennan Courier); customer cars: Kestrel Hatch (small hatchback) and Halden Estate (older estate car); 3 to 4 wrecks of those models in the wreck field |
+| Vehicles | Your dead box-van rig (on an old Brennan chassis), the first thing you fix; customer rigs built from pre-war Kestrel and Halden parts; 3 to 4 wrecks of those models in the wreck field |
 | Parts | Front brake pad set, exhaust mid-section, tyre patch kit, spare tyre, car battery |
 | Tools (owned from the start) | Wheel brace, socket set, piston tool, pad gauge, multimeter, tyre gauge, tow rope |
 | Goods | Fuel cans, charged batteries, food crates, scrap bundles |
-| Places | Your plot with the garage (lift, bench, tool wall, parts shelf); Dobson's Motor Factors (NPC parts shop); Hartley's Garage (NPC rival); the café with the job board; the wreck field behind your plot; a stretch of A-road out of Graft |
+| Places | Your empty yard with a lean-to (the garage is built in 0.2); Dobson's Motor Factors (NPC parts shop); Hartley's Garage (NPC rival); the café with the job board; the wreck field behind your plot; a stretch of A-road out of Graft |
 
 **People of Graft (0.1)**
 
@@ -376,12 +416,13 @@ Everything the first build needs, kept small on purpose. All names are invented.
 
 **First 15 minutes**
 
-1. Arrive at your plot in the van; the garage is standing but empty of work.
-2. Walk to the café. Nell points you at the job board: a slow puncture on a Kestrel Hatch parked outside.
-3. Fix the puncture in the street: the first trade, paid in fuel.
-4. A brake-squeal job appears on the board; bring the car to the garage and do the full brake job.
-5. Nell mentions a stranded lorry cab on the A-road: drive out, find Tomasz, jump start fails, tow him in and fit a battery. He owes you a small favour.
-6. From here, jobs keep appearing on the board and on the roads, and a car with a roaring exhaust passes the garage now and then.
+1. Dropped off at your empty yard. The van is dead; inspect mode shows four problems.
+2. Scavenge the wreck field: a wheel, brake pads, an exhaust section, scrap, timber and siphoned fuel.
+3. Build a workbench, a trolley jack and a salvaged generator; charge the battery.
+4. Fit the parts and make a tow rope.
+5. Start the van. First drive round the yard.
+6. Drive into Graft, trade spare scrap for fuel, and hear from Nell about Tomasz's lorry cab stranded on the A-road.
+7. Find Tomasz, try a jump start, tow him in and fit a battery. He pays in goods and owes you a small favour: your first customer.
 
 ### Controls, accessibility and saving
 
@@ -533,12 +574,12 @@ Eight faults cover the first three builds: four simple ones for 0.1, then four t
 | --- | --- | --- | --- | --- | --- |
 | Worn brake pads | "It squeals when I brake" | Listen: squeal; Look: thin pads | Replace pads | Job board, or flagged down | 0.1 |
 | Slow puncture | "A tyre keeps going down" | Measure: low pressure; Look: nail in tread | Patch or replace tyre | Job board, or flagged down | 0.1 |
-| Blown exhaust | "It's really loud" | Listen: roar; Look: hole in pipe | Replace section (weld a patch from 0.4) | Heard it coming down the street | 0.1 |
+| Blown exhaust | "It's really loud" | Listen: roar; Look: hole in pipe | Replace section (weld a patch from 0.5) | Heard it coming down the street | 0.1 |
 | Flat battery | "It won't start" | Measure: low voltage; Look: corroded terminals | Replace battery, or jump start at the roadside | Stranded on the road: tow it in | 0.1 |
-| Warped brake discs | "The wheel shakes when I brake" | Feel: shake on test drive; Measure: disc run-out | Skim on the lathe or replace | Walk-in, once you're known | 0.4 |
-| Failing alternator | "The battery keeps dying" | Scan: charging code; Measure: low voltage with engine running | Replace or rebuild alternator | Radio call-out | 0.4 |
-| Worn drop link | "It clunks over bumps" | Listen: clunk on test drive; Look: split rubber | Replace drop link | Walk-in, once you're known | 0.4 |
-| Stuck thermostat | "It overheats in traffic" | Feel: gauge climbs on test drive; Scan: temperature code | Replace thermostat, top up coolant | Tow-in | 0.5 |
+| Warped brake discs | "The wheel shakes when I brake" | Feel: shake on test drive; Measure: disc run-out | Skim on the lathe or replace | Walk-in, once you're known | 0.5 |
+| Failing alternator | "The battery keeps dying" | Scan: charging code; Measure: low voltage with engine running | Replace or rebuild alternator | Radio call-out | 0.5 |
+| Worn drop link | "It clunks over bumps" | Listen: clunk on test drive; Look: split rubber | Replace drop link | Walk-in, once you're known | 0.5 |
+| Stuck thermostat | "It overheats in traffic" | Feel: gauge climbs on test drive; Scan: temperature code | Replace thermostat, top up coolant | Tow-in | 0.6 |
 
 ### Finding cars to buy, fix and sell
 
@@ -546,10 +587,10 @@ As well as customer jobs, the garage can buy cheap cars, restore them and sell t
 
 | Source | How it works | Trade value | Risk | Build |
 | --- | --- | --- | --- | --- |
-| Found in the world | Abandoned cars and barn finds hidden around the city and countryside, tracked down from rumours and phone tips; you tow it home | Free, or a small fee to the owner of the land | Low; the car's condition is a gamble | 0.5 |
-| Junkyard | Rotating stock of whole wrecks and half-working cars | Low | Low; parts are often missing | 0.5 |
-| Contacts | People in your phone (NPCs, later players) call with private sales, part-exchanges and auction tips; better relationships bring better deals | Fair | Low | 0.5 |
-| Illegal route | A shady dealer sells cars and parts with no papers at very low prices | Very low | High: police checks, the car can be seized, fines, and a hit to your reputation | 0.8 |
+| Found in the world | Abandoned cars and barn finds hidden around the city and countryside, tracked down from rumours and phone tips; you tow it home | Free, or a small fee to the owner of the land | Low; the car's condition is a gamble | 0.6 |
+| Junkyard | Rotating stock of whole wrecks and half-working cars | Low | Low; parts are often missing | 0.6 |
+| Contacts | People in your phone (NPCs, later players) call with private sales, part-exchanges and auction tips; better relationships bring better deals | Fair | Low | 0.6 |
+| Illegal route | A shady dealer sells cars and parts with no papers at very low prices | Very low | High: police checks, the car can be seized, fines, and a hit to your reputation | 0.9 |
 
 How the illegal route works:
 
@@ -638,15 +679,16 @@ The game is a web-built 3D game, developed in Claude Code with the player as dir
 
 Each milestone ends with something playable; the next one only starts once the last is fun.
 
-1. **0.1 Garage loop and towing.** Your base plot on one hand-built street in Graft, a stone market town, with a basic garage already standing, all loaded through the world generator. A small wreck field next door where a used part can be scavenged instead of bought. Walk and drive in third person; find jobs yourself (stranded cars, the Graft job board) and tow cars in with your van; diagnose, fit and test drive the four 0.1 faults; trading for goods and a basic skill. Placeholder art.
-2. **0.2 Scavenging and crafting.** Resources with weight and carrying limits, a few scavenging sites around town, the first hazards (weather, unstable ruins, night), tools as melee weapons and the first scavenger gangs. A workbench and forge with the first recipes, including the first vehicle mods (roof rack, tow rig, bull bar). A save file.
-3. **0.3 Character and settlement.** Character creation with backgrounds, skill points and a starting vehicle; arriving at an empty plot; a build menu filtered by skills; structures and stations; a generator and cabling; the first NPC settlers; part-time work in town.
-4. **0.4 Economy and the workshop.** Running costs (upkeep, fuel, wages), a rival NPC garage and reputation. Ordering parts by phone. The scanner, lathe, welder and the next three faults.
-5. **0.5 Scrapyard, recovery and car flipping.** Strip wrecks at scale, a flatbed recovery truck, rebuilding and making parts, and buying, restoring and selling cars. Adds the overheating fault.
-6. **0.6 World seeds.** Generate the region from a seed: terrain, towns and villages, roads, farms and barns, salvage zones, war-damaged and restricted areas, and base plots to be dropped onto.
-7. **0.7 Host and join.** Friends are dropped onto random plots in the same world, then choose to team up or compete.
-8. **0.8 The underground.** Police and registration papers, the shady dealer, heat, impounds, underground reputation and the shady side of hacking.
-9. **Later:** settlements growing up to towns, wind and solar grids, the full tech eras, tech mods for tool-weapons, vehicle combat, settlement raids, convoys and more businesses.
+1. **0.1 Get it running.** Dropped onto an empty yard in Graft with a dead van. Inspect it, scavenge the wreck field, build a workbench, trolley jack and generator, fix the van with hands-on repair, make a tow rope, drive into town and find your first customer (Tomasz's tow job). Walking, driving, towing, a simple trade screen and a save. Placeholder art.
+2. **0.2 The garage loop.** Build your workshop (lift, tool wall, parts shelf) from scavenged and traded materials. Find customers yourself (the job board, stranded cars, being flagged down); diagnose, quote, fit and test drive the four faults on customers' cars; the favour ledger; skill and reputation.
+3. **0.3 Scavenging and crafting.** Resources with weight and carrying limits, more scavenging sites, the first hazards (weather, unstable ruins, night), tools as melee weapons and the first scavenger gangs, forge recipes and the first vehicle mods (roof rack, tow rig, bull bar).
+4. **0.4 Character and settlement.** Character creation with backgrounds, skill points and a starting vehicle (a dead one, to get running in the first mission); a build menu filtered by skills; structures and stations; generator cabling; the first NPC settlers; part-time work.
+5. **0.5 Economy and the workshop.** Running costs (upkeep, fuel, wages), a rival NPC garage and reputation. Ordering parts by phone. The scanner, lathe, welder and the next three faults.
+6. **0.6 Scrapyard, recovery and car flipping.** Strip wrecks at scale, a flatbed recovery truck, rebuilding and making parts, and buying, restoring and selling cars.
+7. **0.7 World seeds.** Generate the region from a seed: terrain, towns and villages, roads, farms and barns, salvage zones, war-damaged and restricted areas, and base plots to be dropped onto.
+8. **0.8 Host and join.** Friends are dropped onto random plots in the same world, then choose to team up or compete.
+9. **0.9 The underground.** Police and registration papers, the shady dealer, heat, impounds, underground reputation and the shady side of hacking.
+10. **Later:** settlements growing up to towns, wind and solar grids, the full tech eras, tech mods for tool-weapons, vehicle combat, settlement raids, convoys and more businesses.
 
 ## Open questions
 
