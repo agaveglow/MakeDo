@@ -82,7 +82,7 @@ export interface Place {
 }
 
 /** A physical workshop station. Each discipline has its own equipment and interaction rules. */
-export type StationKind = 'workbench' | 'trolleyJack' | 'generator' | 'lift' | 'toolWall' | 'partsShelf' | 'electronicsBench';
+export type StationKind = 'workbench' | 'deviceWorkbench' | 'trolleyJack' | 'generator' | 'lift' | 'toolWall' | 'partsShelf' | 'electronicsBench';
 export interface Station {
   id: string;
   kind: StationKind;
