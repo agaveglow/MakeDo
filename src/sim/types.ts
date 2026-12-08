@@ -225,6 +225,8 @@ export interface Npc {
   groupName?: string;
   groupRole?: 'leader' | 'member';
   recruitmentStatus?: 'unrecruited' | 'recruited';
+  /** Stable order in the player's travelling group. */
+  recruitmentOrder?: number;
 }
 
 export type ResourceKind = 'scrap' | 'timber' | 'components' | 'fuel' | 'cables';

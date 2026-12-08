@@ -19,6 +19,7 @@ import { advanceGenerator } from './data/generator';
 import { Physics, bodyYaw, initPhysics } from './physics';
 import type { Action, GameState, Hint, Npc, Place, SalvagePile, Station, Vehicle, WorldMapId } from './types';
 import { generateWorld } from './world/generate';
+import { MAX_RECRUITED_SURVIVORS, recruitSurvivor, updateRecruitedSurvivors } from './world/population';
 import { createSurveyTargets, HAND_SCANNER, performSurvey } from './survey';
 import { checkConstructionPlacement, CONSTRUCTION_PIECES, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent as repairConstructionSubcomponent, removeConstructionComponent, replaceConstructionComponent, advanceConstructionStability, type ConstructionPieceKind } from './construction';
 
@@ -676,6 +677,7 @@ export class Sim {
     } else {
       this.walk(dt);
     }
+    updateRecruitedSurvivors(s.world, s.player, dt);
     this.updateJobs();
   }
 
@@ -1312,10 +1314,23 @@ export class Sim {
     const npc=this.state.world.npcs.find(person=>person.id===this.activeConversation?.npcId);
     if(!npc){this.activeConversation=undefined;return undefined;}
     const lines=npc.dialogue?.length?npc.dialogue:[npc.name+' has nothing more to add right now.'];
-    return {npcId:npc.id,name:npc.name,role:npc.role,text:lines[Math.min(this.activeConversation.lineIndex,lines.length-1)],lineIndex:this.activeConversation.lineIndex,total:lines.length};
+    return {npcId:npc.id,name:npc.name,role:npc.role,text:lines[Math.min(this.activeConversation.lineIndex,lines.length-1)],lineIndex:this.activeConversation.lineIndex,total:lines.length,populationOrigin:npc.populationOrigin,recruitmentStatus:npc.recruitmentStatus};
   }
 
   dismissConversation(){this.activeConversation=undefined;}
+
+  getRecruitmentInfo(npcId: string) {
+    const npc = this.state.world.npcs.find((person) => person.id === npcId);
+    if (!npc || npc.populationOrigin !== 'generated') return undefined;
+    const recruitedCount = this.state.world.npcs.filter((person) => person.populationOrigin === 'generated' && person.recruitmentStatus === 'recruited').length;
+    return { eligible: npc.recruitmentStatus !== 'recruited' && recruitedCount < MAX_RECRUITED_SURVIVORS, recruited: npc.recruitmentStatus === 'recruited', recruitedCount, capacity: MAX_RECRUITED_SURVIVORS };
+  }
+
+  recruitNpc(npcId: string) {
+    const result = recruitSurvivor(this.state.world, this.state.player, npcId);
+    if (result.ok) this.activeConversation = undefined;
+    return result;
+  }
 
   getJobOfferForNpc(npcId:string){
     return getJobOffer(this.state.jobs??[],npcId);

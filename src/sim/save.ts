@@ -233,6 +233,12 @@ export function parseSave(raw: string): SaveFile | undefined {
     if (!Array.isArray(candidate.world.ground) || !Array.isArray(candidate.world.plots)) return undefined;
     if (!Array.isArray(candidate.world.stations) || !Array.isArray(candidate.world.npcs)) return undefined;
     if (!Array.isArray(candidate.world.salvage)) return undefined;
+    for (const npc of candidate.world.npcs) {
+      if (!npc || typeof npc.id !== 'string' || typeof npc.name !== 'string' || !Number.isFinite(npc.x) || !Number.isFinite(npc.z)) return undefined;
+      if (npc.populationOrigin !== undefined && !['authored', 'generated'].includes(npc.populationOrigin)) return undefined;
+      if (npc.recruitmentStatus !== undefined && !['unrecruited', 'recruited'].includes(npc.recruitmentStatus)) return undefined;
+      if (npc.recruitmentOrder !== undefined && (!Number.isInteger(npc.recruitmentOrder) || npc.recruitmentOrder < 1 || npc.recruitmentOrder > 4)) return undefined;
+    }
     // Older saves predate componentised world objects, recovered components and mod metadata.
     candidate.world.objects ??= [];
     candidate.world.networkLinks ??= [];

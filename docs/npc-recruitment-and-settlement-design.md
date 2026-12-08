@@ -169,3 +169,15 @@ Do not tie an NPC's identity to a map preset. Authored Graft/Moorland NPCs can r
 ## Current implementation boundary
 
 The prototype currently has stationary named NPCs with short conversations and one persistent recovery contract. It does not yet have NPC discovery states, trust, recruitment, movement, player-founded settlements, resident assignments or settlement simulation. This document defines the intended system; the acceptance criteria must be implemented and tested before calling it playable.
+
+
+## Implementation progress — travelling recruitment foundation
+
+The first playable recruitment slice is now implemented:
+- Generated survivors can be recruited when the player is within 3.5 metres.
+- The travelling group is capped at four generated survivors.
+- Recruitment status and order are stored on the NPC, so they persist with the world save.
+- Recruited survivors follow the player in an ordered trail and their world positions are updated for rendering.
+- Recruitment is exposed in the existing NPC conversation panel; ordinary authored NPCs are not recruitable.
+
+This is not yet the full settlement system. There is no settlement placement, NPC assignment, autonomous work, needs simulation, or camp transfer. The next slice should establish a player-founded settlement and a safe way to move recruited NPCs from the travelling group into its roster.

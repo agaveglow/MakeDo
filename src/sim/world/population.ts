@@ -1,5 +1,5 @@
 import { createRng } from '../rng';
-import type { Block, Ground, Npc, Place, WorldMapId } from '../types';
+import type { Block, Ground, Npc, Place, PlayerState, World, WorldMapId } from '../types';
 
 interface SurvivorCamp { id: string; name: string; x: number; z: number; }
 export interface GeneratedPopulation { npcs: Npc[]; places: Place[]; ground: Ground[]; blocks: Block[]; }
@@ -61,4 +61,38 @@ export function generateSurvivorGroups(mapId: WorldMapId, seed: number): Generat
     }
   }
   return { npcs, places, ground, blocks };
+}
+
+
+export const MAX_RECRUITED_SURVIVORS = 4;
+
+/** Recruit a nearby generated survivor into the player's travelling group. */
+export function recruitSurvivor(world: World, player: PlayerState, npcId: string) {
+  const npc = world.npcs.find((person) => person.id === npcId);
+  if (!npc || npc.populationOrigin !== 'generated') return { ok: false as const, message: 'This person cannot currently be recruited.' };
+  if (npc.recruitmentStatus === 'recruited') return { ok: false as const, message: npc.name + ' is already travelling with you.' };
+  if (Math.hypot(player.x - npc.x, player.z - npc.z) > 3.5) return { ok: false as const, message: 'Move closer before asking ' + npc.name + ' to join you.' };
+  const recruited = world.npcs.filter((person) => person.populationOrigin === 'generated' && person.recruitmentStatus === 'recruited');
+  if (recruited.length >= MAX_RECRUITED_SURVIVORS) return { ok: false as const, message: 'Your travelling group is full (' + MAX_RECRUITED_SURVIVORS + ' people). Establish a settlement before recruiting more survivors.' };
+  npc.recruitmentStatus = 'recruited';
+  npc.recruitmentOrder = recruited.reduce((highest, person) => Math.max(highest, person.recruitmentOrder ?? 0), 0) + 1;
+  return { ok: true as const, message: npc.name + ' has joined your group. ' + (recruited.length + 1) + '/' + MAX_RECRUITED_SURVIVORS + ' travelling companions.' };
+}
+
+/** Keep recruited survivors following the player in a loose, ordered trail. */
+export function updateRecruitedSurvivors(world: World, player: PlayerState, dt: number) {
+  const followers = world.npcs
+    .filter((npc) => npc.populationOrigin === 'generated' && npc.recruitmentStatus === 'recruited')
+    .sort((a, b) => (a.recruitmentOrder ?? 0) - (b.recruitmentOrder ?? 0));
+  const blend = Math.min(1, Math.max(0, dt) * 3.2);
+  followers.forEach((npc, index) => {
+    const distance = 1.9 + index * 1.15;
+    const side = index % 2 === 0 ? 0.45 : -0.45;
+    const targetX = player.x - Math.sin(player.rot) * distance + Math.cos(player.rot) * side;
+    const targetZ = player.z - Math.cos(player.rot) * distance - Math.sin(player.rot) * side;
+    npc.x += (targetX - npc.x) * blend;
+    npc.z += (targetZ - npc.z) * blend;
+    const dx = player.x - npc.x, dz = player.z - npc.z;
+    if (Math.hypot(dx, dz) > 0.15) npc.rot = Math.atan2(dx, dz);
+  });
 }

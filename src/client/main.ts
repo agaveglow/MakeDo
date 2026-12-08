@@ -436,6 +436,9 @@ async function start() {
   const npcDialogueText=document.createElement('p');
   const npcDialogueActions=document.createElement('div');
   npcDialogueActions.className='npc-dialogue-actions';
+  const npcDialogueRecruit=document.createElement('button');
+  npcDialogueRecruit.type='button';
+  npcDialogueRecruit.className='npc-dialogue-recruit hidden';
   const npcDialogueJob=document.createElement('button');
   npcDialogueJob.type='button';
   npcDialogueJob.className='npc-dialogue-job hidden';
@@ -444,9 +447,16 @@ async function start() {
   const npcDialogueClose=document.createElement('button');
   npcDialogueClose.type='button';
   npcDialogueClose.textContent='Close';
-  npcDialogueActions.append(npcDialogueJob,npcDialogueContinue,npcDialogueClose);
+  npcDialogueActions.append(npcDialogueJob,npcDialogueRecruit,npcDialogueContinue,npcDialogueClose);
   npcDialoguePanel.append(npcDialogueHeading,npcDialogueText,npcDialogueActions);
   hud.appendChild(npcDialoguePanel);
+  npcDialogueRecruit.addEventListener('click',()=>{
+    const conversation=sim.getConversation();
+    if(!conversation)return;
+    const result=sim.recruitNpc(conversation.npcId);
+    npcDialogueText.textContent=result.message;
+    if(result.ok)lastDialogueSignature='';
+  });
   npcDialogueContinue.addEventListener('click',()=>sim.send({type:'interact'}));
   npcDialogueJob.addEventListener('click',()=>{
     const conversation=sim.getConversation();
@@ -1826,6 +1836,9 @@ async function start() {
     const dialogueSignature=conversation?conversation.npcId+':'+conversation.lineIndex+':'+conversation.text:'';
     npcDialoguePanel.classList.toggle('hidden',!conversation);
     const jobOffer=conversation?sim.getJobOfferForNpc(conversation.npcId):undefined;
+    const recruitment=conversation?sim.getRecruitmentInfo(conversation.npcId):undefined;
+    npcDialogueRecruit.classList.toggle('hidden',!recruitment?.eligible);
+    if(recruitment?.eligible)npcDialogueRecruit.textContent='Recruit · '+recruitment.recruitedCount+'/'+recruitment.capacity;
     npcDialogueJob.classList.toggle('hidden',!jobOffer);
     if(jobOffer)npcDialogueJob.textContent='Accept job · '+jobOffer.title;
     if(conversation&&dialogueSignature!==lastDialogueSignature){
@@ -1872,7 +1885,9 @@ async function start() {
     }
 
     // NPC labels within 9 m, placed above their heads on screen.
-    view.npcs.forEach(({ object }, i) => {
+    view.npcs.forEach(({ npc, object }, i) => {
+      object.position.set(npc.x, 0, npc.z);
+      object.rotation.y = npc.rot;
       const el = labels[i];
       const d = Math.hypot(object.position.x - p.x, object.position.z - p.z);
       tmp.set(object.position.x, 2.25, object.position.z).project(camera);
