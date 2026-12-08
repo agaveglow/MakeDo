@@ -1,0 +1,83 @@
+# MakeDo 0.2 Playtest Candidate
+
+## Purpose
+
+This is the next coherent playtest target after the 0.1 workshop prototype. It brings together named world saves, a world-management menu, local surveying and a more populated component-salvage yard.
+
+## Run locally
+
+From the repository folder in PowerShell:
+
+```powershell
+git pull origin feature/save-and-restore-foundation
+npm.cmd install
+npm.cmd run dev
+```
+
+Open the Vite URL shown in the terminal (normally `http://localhost:5173/`).
+
+## Controls
+
+| Control | Action |
+|---|---|
+| W A S D | Walk / steer |
+| Shift | Run |
+| Mouse | Look around |
+| E | Interact, open objects, collect salvage, enter/exit vehicle |
+| F | Recover one component from an opened object or wreck |
+| V | Survey the local area |
+| R | Hook/unhook the tow rope |
+| Q / G | Select circuit source / target |
+| H | Connect selected circuit terminals |
+| Space | Handbrake |
+| Escape | Open world management while playing |
+
+The MENU button in the top-right also opens world management.
+
+## Suggested playtest route
+
+1. Start the game and walk around the yard.
+2. Open the radio with E and recover components individually with F.
+3. Repeat with the cordless drill, desktop computer and security camera.
+4. Press V in different parts of the yard and check the survey summary.
+5. Open MENU and save the world under a new name.
+6. Move or recover another component, then load the named save and confirm the earlier state returns.
+7. Rename the save, create a second slot, and delete a disposable slot.
+8. Start a new world, then confirm the named save slots remain available.
+9. Restart the same seed through a save and check that its generated dressing and object variants remain stable.
+
+## What should now work
+
+- Named save slots are separate from the automatic recovery save.
+- Save slots can be listed, loaded, renamed and deleted.
+- Loading a named save replaces the automatic recovery snapshot before the page reloads.
+- Starting a new world clears the automatic recovery save but preserves named slots.
+- Existing save versions 3–6 migrate to version 7.
+- The hand scanner indexes local terrain, solid structures, stations, objects, vehicles and available salvage.
+- Up to 20 survey records are stored in the world save.
+- The starter yard contains a radio, cordless drill, desktop computer and security camera, each with individual component instances.
+- World dressing and object variants are deterministic for a given seed and differ between seeds.
+
+## Known limitations
+
+- The broad Graft / Garage Street landmark layout is still authored. Seeds currently vary district dressing, object condition and component variants; they do not yet create wholly different towns.
+- Interiors are not yet procedurally generated.
+- World-object meshes are first-pass representations, not final detailed models.
+- Recovered generic components are not yet fitted into arbitrary player-built devices.
+- Physical fastener removal, tool requirements, component testing and repair are not yet implemented for generic objects.
+- Survey results are local intelligence records, not a full map overlay or a live sensor network.
+- Regional reconstruction currently produces a non-mutating plan only. It does not yet execute machine jobs or alter terrain/buildings.
+- Save slots use browser local storage. Export/import and cross-device saves are not implemented.
+
+## Playtest acceptance checks
+
+- [ ] Existing save loads without losing vehicles, inventory, circuits or world-object state.
+- [ ] New named save appears in the menu after saving.
+- [ ] Loading a named save does not get overwritten by the shutdown autosave.
+- [ ] Rename and delete affect only the selected slot.
+- [ ] New World does not delete named save slots.
+- [ ] Recovered components remain recovered after saving and loading.
+- [ ] Survey records survive saving and loading.
+- [ ] Repeated generation with the same seed is identical.
+- [ ] Different seeds produce visibly different district dressing and object variants.
+- [ ] No console errors or broken interactions during the route above.
