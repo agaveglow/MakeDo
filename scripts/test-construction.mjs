@@ -3,7 +3,7 @@ import { createServer } from 'vite';
 
 const server = await createServer({ configFile: false, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
 try {
-  const { CONSTRUCTION_PIECES, checkConstructionPlacement, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent, removeConstructionComponent, replaceConstructionComponent, advanceConstructionStability } =
+  const { CONSTRUCTION_PIECES, checkConstructionPlacement, constructionKindFromId, constructionRefund, createConstructionBlock, constructionCollisionParts, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent, removeConstructionComponent, replaceConstructionComponent, advanceConstructionStability } =
     await server.ssrLoadModule('/src/sim/construction.ts');
   const { buildBlockVisual, highlightConstructionComponent } = await server.ssrLoadModule('/src/client/worldView.ts');
   const { buildStaticColliders } = await server.ssrLoadModule('/src/sim/collision.ts');
@@ -89,6 +89,17 @@ const world = {
   assert.equal(detailedWall.construction?.components?.find((part) => part.id === 'cladding')?.installed, false);
   assert.equal(removeConstructionComponent(detailedWall, 'cladding').ok, false);
   assert.deepEqual(replaceConstructionComponent(detailedWall, 'cladding'), { ok: true, material: 'timber' });
+  const fullWallCollision = constructionCollisionParts(detailedWall);
+  assert.ok(fullWallCollision.some((part) => part.componentId === 'cladding'), 'installed cladding should contribute collision geometry');
+  assert.ok(fullWallCollision.some((part) => part.componentId === 'frame'), 'installed frame should contribute collision geometry');
+  removeConstructionComponent(detailedWall, 'cladding');
+  const strippedWallCollision = constructionCollisionParts(detailedWall);
+  assert.ok(!strippedWallCollision.some((part) => part.componentId === 'cladding'), 'removed cladding must no longer collide');
+  assert.ok(strippedWallCollision.some((part) => part.componentId === 'frame'), 'the remaining frame should still collide');
+  removeConstructionComponent(detailedWall, 'frame');
+  assert.equal(constructionCollisionParts(detailedWall).length, 0, 'removing the frame and cladding should leave no solid wall members');
+  replaceConstructionComponent(detailedWall, 'frame');
+  assert.ok(constructionCollisionParts(detailedWall).some((part) => part.componentId === 'frame'), 'replacing the frame should restore its collision geometry');
   assert.equal(detailedWall.construction?.components?.find((part) => part.id === 'cladding')?.condition, 100);
   assert.equal(replaceConstructionComponent(detailedWall, 'cladding').ok, false);
   damageConstruction(detailedWall, 70, 'fixings');
