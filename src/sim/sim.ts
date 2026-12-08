@@ -431,7 +431,7 @@ export class Sim {
     const source = board.components[board.sourceIndex];
     const target = board.components[board.targetIndex];
     const result: Hint[] = [
-      { control: 'interact', text: source?.kind === 'switch' ? `Toggle switch (${source.closed ? 'closed' : 'open'})` : `Fit next circuit component (parts stock: ${this.state.player.inventory.components})` },
+      { control: 'interact', text: board.components.length === CIRCUIT_BUILD_ORDER.length && source?.kind === 'switch' ? `Toggle switch (${source.closed ? 'closed' : 'open'})` : board.components.length < CIRCUIT_BUILD_ORDER.length ? `Fit next component (parts stock: ${this.state.player.inventory.components})` : 'Select the switch with Q to toggle it' },
     ];
     if (board.components.length) {
       result.push({ control: 'circuitSource', text: `Source: ${source?.kind ?? 'none'}` });
