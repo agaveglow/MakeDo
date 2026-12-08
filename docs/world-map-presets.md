@@ -1,18 +1,18 @@
 # World map presets
 
-MakeDo currently offers two starter presets. Both use the same simulation, inventory, vehicle, salvage, construction and workshop systems. A world is generated from a map preset and integer seed; both values are retained in the save.
+MakeDo currently offers two starter presets. Both use the same simulation, inventory, vehicle, salvage, construction and workshop systems, and both now include contextual NPC conversations and the core CCTV network-device family. A world is generated from a map preset and integer seed; both values are retained in the save.
 
 ## Garage Street, Graft
 
 - The original authored stone market town.
 - Includes the market, café, parts shop, rival garage, player yard and wreck field.
-- Best for the current town-and-settlement gameplay loop.
+- Includes named NPCs Ada, Ray, Nell, Wilf and Tomasz, each with an initial authored conversation.\n- Best for the current town-and-settlement gameplay loop.
 
 ## Moorland Service Depot
 
 - An isolated service depot on open moorland.
 - Includes a damaged workshop shell, external work area, old relay compound, abandoned vehicle yard and access road.
-- Uses the same starting box-van, wreck recovery, workshop stations and salvage systems.
+- Uses the same starting box-van, wreck recovery, workshop stations and salvage systems.\n- Includes a recoverable network video recorder, a powered eight-port wireless-bridge switch, a nearby camera, Ethernet cable salvage, a relay technician and a depot mechanic.\n- The relay compound provides a small CCTV/networking scenario distinct from the Graft yard.
 
 ## Seed behaviour
 
