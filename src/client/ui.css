@@ -253,6 +253,41 @@ h2,
 .npc-dialogue-actions button {
   min-width: 82px;
 }
+.npc-dialogue-actions .npc-dialogue-job {
+  margin-right: auto;
+  border-color: var(--terracotta);
+  color: var(--sand);
+}
+.job-tracker {
+  position: absolute;
+  top: 104px;
+  left: 14px;
+  width: min(300px, calc(100vw - 28px));
+  padding: 10px 12px;
+  background: rgba(20, 25, 34, .92);
+  border-left: 3px solid var(--teal);
+  pointer-events: none;
+}
+.job-tracker strong {
+  display: block;
+  color: var(--teal);
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: .9em;
+  letter-spacing: .05em;
+}
+.job-tracker p {
+  margin: 6px 0;
+  color: var(--sand);
+  font-size: .84em;
+  line-height: 1.4;
+}
+.job-tracker small {
+  color: var(--sky);
+  font-size: .76em;
+}
+.job-tracker:has(strong:first-child) {
+  border-left-color: var(--teal);
+}
 @media (max-width: 560px) {
   .npc-dialogue {
     bottom: 150px;
