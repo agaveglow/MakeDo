@@ -98,8 +98,9 @@ export function parseSave(raw: string): SaveFile | undefined {
     if (!value || typeof value !== 'object') return undefined;
 
     const save = value as { version?: number; savedAt?: unknown; state?: unknown };
+    const version = save.version;
     const state = save.state;
-    if (![3, 4, 5, SAVE_VERSION].includes(save.version ?? -1) || !state || typeof state !== 'object') return undefined;
+    if (version === undefined || ![3, 4, 5, SAVE_VERSION].includes(version) || !state || typeof state !== 'object') return undefined;
     if (typeof save.savedAt !== 'string') return undefined;
 
     const candidate = state as GameState;
@@ -112,15 +113,15 @@ export function parseSave(raw: string): SaveFile | undefined {
     if (!candidate.world.bounds || !candidate.world.spawn) return undefined;
     if (!candidate.player || !Number.isFinite(candidate.player.x) || !Number.isFinite(candidate.player.z)) return undefined;
     const inventory = candidate.player.inventory;
-    if (save.version < 6) {
+    if (version < 6) {
       if (inventory) inventory.fuel = 0;
       candidate.generator = { running: false, fuelHours: 0 };
     }
     if (!inventory || !Number.isFinite(inventory.scrap) || inventory.scrap < 0 || !Number.isFinite(inventory.timber) || inventory.timber < 0 || !Number.isFinite(inventory.components) || inventory.components < 0 || !Number.isFinite(inventory.fuel) || inventory.fuel < 0 || !Array.isArray(inventory.parts)) return undefined;
     if (!inventory.parts.every(isPartRef)) return undefined;
     // Version 3 predates recovered major modules; migrate it as an empty module bag.
-    if (save.version === 3) inventory.modules = [];
-    if (save.version < 5) candidate.circuit = newCircuitBoard();
+    if (version === 3) inventory.modules = [];
+    if (version < 5) candidate.circuit = newCircuitBoard();
     if (!isCircuitBoard(candidate.circuit) || !isGeneratorState(candidate.generator)) return undefined;
     if (!Array.isArray(inventory.modules) || !inventory.modules.every(isRecoveredModule)) return undefined;
     if (!Number.isFinite(candidate.clock)) return undefined;
