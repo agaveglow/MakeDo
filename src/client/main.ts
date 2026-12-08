@@ -154,7 +154,7 @@ async function start() {
       <h3>Saved worlds</h3>
       <section class="assembly-workbench hidden">
         <h3>Recovered-component workbench</h3>
-        <p class="menu-subtitle">Assemble recovered parts by matching their actual interface identifiers. This is a structural prototype, not an electrical operating test.</p>
+        <p class="menu-subtitle">Assemble recovered parts by matching their actual interface identifiers, then use the live radio receiver test below to check tuning and reception against seeded world stations.</p>
         <div class="assembly-controls">
           <select class="assembly-project" aria-label="Assembly project"></select>
           <button class="assembly-new" type="button">New build</button>
