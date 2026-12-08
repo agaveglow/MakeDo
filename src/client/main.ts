@@ -126,9 +126,10 @@ async function start() {
     <div class="clock panel"><span class="day heading"></span><span class="time"></span><span class="mood"></span></div>
     <div class="place panel"></div>
     <div class="inventory panel">Materials: <span class="inventory-count"></span><span class="parts-count"></span></div>
+    <div class="survey-readout panel hidden"></div>
     <div class="help panel walk-help">
       ${k('forward')}${k('left')}${k('back')}${k('right')} walk &nbsp; ${k('run')} run &nbsp;
-      mouse or <kbd>←</kbd><kbd>→</kbd> look &nbsp; <kbd>Esc</kbd> free the mouse
+      <kbd>V</kbd> survey area &nbsp; mouse or <kbd>←</kbd><kbd>→</kbd> look &nbsp; <kbd>Esc</kbd> free the mouse
     </div>
     <div class="help panel drive-help hidden">
       ${k('forward')} accelerate &nbsp; ${k('back')} brake / reverse &nbsp; ${k('left')}${k('right')} steer &nbsp;
@@ -155,6 +156,8 @@ async function start() {
   const elPlace = q('.place');
   const elInventory = q('.inventory-count');
   const elParts = q('.parts-count');
+  const elSurvey = q('.survey-readout');
+  let lastSurveyId = '';
   const elClick = q('.click-to-play');
   const elWalkHelp = q('.walk-help');
   const elDriveHelp = q('.drive-help');
@@ -232,6 +235,7 @@ async function start() {
     }
     if (input.pressed('interact')) sim.send({ type: 'interact' });
     if (input.pressed('inspect')) sim.send({ type: 'inspect' });
+    if (input.pressed('survey')) sim.send({ type: 'survey' });
     if (input.pressed('tow')) sim.send({ type: 'tow' });
     if (input.pressed('circuitSource')) sim.send({ type: 'circuitSource' });
     if (input.pressed('circuitTarget')) sim.send({ type: 'circuitTarget' });
@@ -269,6 +273,18 @@ async function start() {
       }
     }
 
+    const surveys = sim.state.surveys;
+    const latestSurvey = surveys[surveys.length - 1];
+    if (latestSurvey && latestSurvey.id !== lastSurveyId) {
+      lastSurveyId = latestSurvey.id;
+      const counts = latestSurvey.findings.reduce<Record<string, number>>((acc, finding) => {
+        acc[finding.kind] = (acc[finding.kind] ?? 0) + 1;
+        return acc;
+      }, {});
+      const summary = Object.entries(counts).map(([kind, count]) => `${count} ${kind}`).join(' · ');
+      elSurvey.textContent = `SURVEY COMPLETE · ${latestSurvey.findings.length} RETURNS\\n${summary || 'No detectable signatures in range'}`;
+      elSurvey.classList.remove('hidden');
+    }
     // Collected piles disappear from the world but remain in the save state.
     for (const item of view.salvage) item.object.visible = !item.pile.depleted;
 
