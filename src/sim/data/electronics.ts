@@ -93,7 +93,7 @@ export function testCircuit(board: CircuitBoard, testedAt: number): CircuitTestR
     if (part.kind === 'led' && next.terminal !== 0) {
       return { status: 'reversed', message: 'LED polarity is reversed: swap its connections', voltage: 0, testedAt };
     }
-    if (part.kind === 'switch' && !part.closed) {
+    if (part.kind === 'switch' && (!part.closed || part.condition < 0.1)) {
       return { status: 'open', message: 'Switch is open: close it to complete the circuit', voltage: 0, testedAt };
     }
     if (part.kind === 'resistor' && part.condition < 0.1) {
@@ -108,7 +108,8 @@ export function testCircuit(board: CircuitBoard, testedAt: number): CircuitTestR
   }
   if (led.condition < 0.1) return { status: 'open', message: 'LED has failed open: replace the indicator', voltage: 0, testedAt };
   const voltage = Math.max(0, (CIRCUIT_COMPONENTS.battery.voltage - CIRCUIT_COMPONENTS.led.voltage) * (battery.charge ?? 1) * battery.condition);
-  const current = voltage / CIRCUIT_COMPONENTS.resistor.resistance;
+  const effectiveResistance = CIRCUIT_COMPONENTS.resistor.resistance / Math.max(0.1, resistor.condition);
+  const current = voltage / effectiveResistance;
   if ((battery.charge ?? 1) < 0.05) return { status: 'open', message: 'Battery is discharged: recharge or replace it', voltage: 0, testedAt };
   if (current > 0.05) return { status: 'short', message: 'Overcurrent detected: resistance is too low for the LED', voltage: 0, testedAt };
   const result: CircuitTestResult = current >= 0.001
