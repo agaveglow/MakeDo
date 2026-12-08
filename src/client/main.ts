@@ -148,7 +148,7 @@ async function start() {
     <div class="inventory panel">Materials: <span class="inventory-count"></span><span class="parts-count"></span></div>
     <div class="survey-readout panel hidden"></div>
     <button class="menu-button" type="button">MENU</button>
-    <div class="construction-panel panel hidden"><strong>BUILD MODE</strong><div class="construction-piece">1 Timber wall · 2 Timber floor · 3 Support post · 4 Scrap panel</div><div>Z / C rotate · P place · X dismantle · B exit</div><div class="construction-status" aria-live="polite">Select a piece and place it in front of you.</div></div>
+    <div class="construction-panel panel hidden"><strong>BUILD MODE</strong><div class="construction-piece">1 Timber wall · 2 Timber floor · 3 Support post · 4 Scrap panel</div><div>Z / C rotate · P place · X dismantle · B exit</div><div class="construction-status">Select a piece and place it in front of you.</div><div class="construction-feedback" aria-live="polite"></div></div>
     <div class="world-menu panel hidden">
       <h2>WORLD MANAGEMENT</h2>
       <p class="menu-subtitle">Save slots are separate from the automatic recovery save.</p>
@@ -234,6 +234,7 @@ async function start() {
   const elMenuButton = q('.menu-button');
   const elConstructionPanel = q('.construction-panel');
   const elConstructionStatus = q('.construction-status');
+  const elConstructionFeedback = q('.construction-feedback');
   const elWorldMenu = q('.world-menu');
   const elSaveSlots = q('.save-slots');
   let menuOpen = false;
@@ -692,7 +693,7 @@ async function start() {
     const x = Math.round((p.x + Math.sin(p.rot) * 3) * 2) / 2;
     const z = Math.round((p.z + Math.cos(p.rot) * 3) * 2) / 2;
     const result = sim.placeConstruction(constructionKinds[constructionSelection], x, z, constructionRotation);
-    elConstructionStatus.textContent = result.message;
+    elConstructionFeedback.textContent = result.message;
     if (result.ok && result.block) {
       const visual = buildBlockVisual(result.block);
       visual.userData.blockId = result.block.id;
@@ -702,7 +703,7 @@ async function start() {
   }
   function dismantleNearestConstruction() {
     const result = sim.dismantleNearestConstruction();
-    elConstructionStatus.textContent = result.message;
+    elConstructionFeedback.textContent = result.message;
     if (result.ok && result.block) {
       const visual = constructionVisuals.get(result.block.id);
       if (visual) view.root.remove(visual);
