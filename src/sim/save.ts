@@ -1,7 +1,8 @@
 // Versioned save snapshots. Keep this module independent of the browser so the
 // same format can be used by a future desktop build or hosted simulation.
 
-import type { GameState } from './types';
+import { PARTS } from './data/modules';
+import type { PartRef, GameState } from './types';
 
 export const SAVE_VERSION = 3;
 export const SAVE_KEY = 'makedo.save.v3';
@@ -19,6 +20,18 @@ export function createSave(state: GameState, savedAt = new Date().toISOString())
     savedAt,
     state: JSON.parse(JSON.stringify(state)) as GameState,
   };
+}
+
+/** Validate a carried small part before accepting it from browser storage. */
+function isPartRef(value: unknown): value is PartRef {
+  if (!value || typeof value !== 'object') return false;
+  const part = value as Partial<PartRef>;
+  if (typeof part.def !== 'string' || !Object.prototype.hasOwnProperty.call(PARTS, part.def)) return false;
+  if (!Number.isFinite(part.condition) || part.condition! < 0 || part.condition! > 1) return false;
+  if (part.charge !== undefined && (!Number.isFinite(part.charge) || part.charge < 0 || part.charge > 1)) return false;
+  if (part.seized !== undefined && typeof part.seized !== 'boolean') return false;
+  if (part.holed !== undefined && typeof part.holed !== 'boolean') return false;
+  return true;
 }
 
 /** Parse and minimally validate untrusted save text before it reaches the sim. */
@@ -42,8 +55,8 @@ export function parseSave(raw: string): SaveFile | undefined {
     if (!candidate.world.bounds || !candidate.world.spawn) return undefined;
     if (!candidate.player || !Number.isFinite(candidate.player.x) || !Number.isFinite(candidate.player.z)) return undefined;
     const inventory = candidate.player.inventory;
-    if (!inventory || !Number.isFinite(inventory.scrap) || !Number.isFinite(inventory.timber) || !Number.isFinite(inventory.components) || !Array.isArray(inventory.parts)) return undefined;
-    if (!inventory.parts.every((part) => part && typeof part.def === 'string' && Number.isFinite(part.condition))) return undefined;
+    if (!inventory || !Number.isFinite(inventory.scrap) || inventory.scrap < 0 || !Number.isFinite(inventory.timber) || inventory.timber < 0 || !Number.isFinite(inventory.components) || inventory.components < 0 || !Array.isArray(inventory.parts)) return undefined;
+    if (!inventory.parts.every(isPartRef)) return undefined;
     if (!Number.isFinite(candidate.clock)) return undefined;
 
     return { version: SAVE_VERSION, savedAt: save.savedAt, state: candidate };
