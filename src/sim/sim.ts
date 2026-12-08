@@ -214,9 +214,14 @@ export class Sim {
     const recorder=recorderObject?.deployedRecorder;
     if(!recorder||!recorderObject||!recorder.powered||recorder.state!=='online')return[];
     const candidates=this.state.world.objects.filter(o=>o.deployedCamera?.powered&&o.deployedCamera.state==='online');
+    const relayNodes=this.state.world.objects.flatMap(node=>{
+      if(node.deployedCamera)return[{id:node.id,x:node.x,z:node.z,online:node.deployedCamera.powered&&node.deployedCamera.state==='online',relayRangeMetres:24}];
+      if(node.deployedSwitch)return[{id:node.id,x:node.x,z:node.z,online:node.deployedSwitch.powered&&node.deployedSwitch.state==='online',relayRangeMetres:node.deployedSwitch.relayRangeMetres}];
+      return[];
+    });
     const reachable=resolveNetworkReachability(
       {id:recorderObject.id,x:recorderObject.x,z:recorderObject.z,rangeMetres:recorder.networkRangeMetres},
-      candidates.map(camera=>({id:camera.id,x:camera.x,z:camera.z,online:!!camera.deployedCamera?.powered&&camera.deployedCamera.state==='online',relayRangeMetres:24})),
+      relayNodes,
     );
     const ids=new Set(reachable);
     return candidates.filter(camera=>ids.has(camera.id)).sort((a,b)=>a.id.localeCompare(b.id));
@@ -789,6 +794,7 @@ export class Sim {
       const object = this.nearestWorldObject();
       if (object) {
         if(object.deployedRecorder){object.deployedRecorder.powered=!object.deployedRecorder.powered;object.deployedRecorder.state=object.deployedRecorder.powered?'online':'offline';return;}
+        if(object.deployedSwitch){object.deployedSwitch.powered=!object.deployedSwitch.powered;object.deployedSwitch.state=object.deployedSwitch.powered?(object.components.every(part=>part.condition>=0.2&&part.faults.length===0)?'online':'fault'):'offline';return;}
         if(object.deployedCamera){object.deployedCamera.powered=!object.deployedCamera.powered;if(!object.deployedCamera.powered){object.deployedCamera.state='offline';object.deployedCamera.detectedTargets=[];object.deployedCamera.detectionCount=0;}return;}
         if (object.deployedRadio) {
           object.deployedRadio.powered = !object.deployedRadio.powered;
@@ -1291,6 +1297,12 @@ export class Sim {
     const p = this.state.player;
     if (!p.inVehicle) {
       const object = this.nearestWorldObject();
+      if(object?.deployedSwitch){
+        const sw=object.deployedSwitch;
+        out.push({control:'interact',text:(sw.powered?'Switch network bridge off':'Switch network bridge on')+' · '+sw.state.toUpperCase()+' · '+sw.portCount+' ports · '+sw.relayRangeMetres+' m bridge range'});
+        out.push({control:'inspect',text:'Open switch housing to recover its network components'});
+        return out;
+      }
       if(object?.deployedRecorder){
         const d=object.deployedRecorder,b=Math.round(d.battery.charge*100),cameras=this.recorderCameras(object.id),station=this.nearestGenerator(),charging=!d.powered&&this.state.generator.running&&!!station&&Math.hypot(object.x-station.x,object.z-station.z)<=3;
         out.push({control:'interact',text:(d.powered?'Switch recorder off':'Switch recorder on')+' · '+d.state.toUpperCase()+' · battery '+b+'% · '+cameras.length+' camera(s) on network'+(charging?' · CHARGING':'')});
