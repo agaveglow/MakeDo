@@ -20,6 +20,7 @@ try {
   assert.equal(WORLD_OBJECTS.cordlessDrill.family, 'tool');
   assert.equal(WORLD_OBJECTS.desktopComputer.family, 'computer');
   assert.equal(WORLD_OBJECTS.securityCamera.family, 'security');
+  assert.equal(WORLD_OBJECTS.networkSwitch.family, 'security');
   assert.equal(WORLD_OBJECTS.fieldSidearm.family, 'weapon');
 
   const worldA = generateWorld(4455);
@@ -49,8 +50,8 @@ try {
   const { Sim } = await server.ssrLoadModule('/src/sim/sim.ts');
   const { createSave, parseSave } = await server.ssrLoadModule('/src/sim/save.ts');
   const sim = await Sim.create(77);
-  assert.equal(sim.state.world.objects.length, 5, 'starter yard should contain several salvageable object families');
-  assert.deepEqual(sim.state.world.objects.map((item) => item.archetypeId), ['portableRadio', 'cordlessDrill', 'desktopComputer', 'securityCamera', 'networkRecorder']);
+  assert.equal(sim.state.world.objects.length, 6, 'starter yard should contain several salvageable object families');
+  assert.deepEqual(sim.state.world.objects.map((item) => item.archetypeId), ['portableRadio', 'cordlessDrill', 'desktopComputer', 'securityCamera', 'networkRecorder', 'networkSwitch']);
   const otherSeed = await Sim.create(78);
   assert.notDeepEqual(sim.state.world.objects, otherSeed.state.world.objects, 'different world seeds should produce different object condition and component variants');
   const radio = sim.state.world.objects.find((item) => item.id === 'yard-radio-001');
