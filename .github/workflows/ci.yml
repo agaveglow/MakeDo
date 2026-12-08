@@ -42,6 +42,8 @@ jobs:
         run: npm run test:device-assembly
       - name: Test component diagnostics
         run: npm run test:component-diagnostics
+      - name: Test component repair
+        run: npm run test:component-repair
       - name: Test save slot lifecycle
         run: npm run test:save-slots
       - name: Test regional reconstruction planning
