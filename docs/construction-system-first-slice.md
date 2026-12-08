@@ -39,7 +39,7 @@ Dismantling returns 60% of the material cost, rounded down with a minimum refund
 
 - Placement is currently projected a fixed distance in front of the player. A wireframe ghost shows the target piece in teal when valid and rust when blocked; cursor/raycast placement is next.
 - Placement now uses a separating-axis test against rotated footprints, so rotated pieces are checked by their actual shape.
-- No support, load, attachment, fastener, weld, wiring or pipe simulation yet.
+- Structural connections and ground support are simulated in a simplified deterministic graph. Load ratings, fasteners, welds, wiring and pipe simulation are still future work.
 - Pieces are catalogue-level blocks; the next step is to add sections and individual part identities beneath each constructed object.
 - Construction does not yet have multiplayer authority or synchronisation.
 
@@ -54,6 +54,7 @@ Dismantling returns 60% of the material cost, rounded down with a minimum refund
 - [x] Full rotated footprint collision validation.
 - [x] Visual placement preview with valid/invalid state.
 - [x] Structural attachment graph and support propagation from ground-contact foundations.
+- [x] Persistent component condition, repair costs and support failure below 20% condition.
 - [ ] Section/part hierarchy and per-part condition (catalogue blocks have persistent condition and repair, but sub-parts are not yet modelled).
 
 ## Structural engineering follow-on
