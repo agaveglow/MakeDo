@@ -28,6 +28,23 @@ export type PaletteKey =
   | 'rust'
   | 'cream';
 
+/** A repairable sub-part within a player-built construction piece. */
+export interface ConstructionSubcomponent {
+  id: string;
+  label: string;
+  material: 'timber' | 'scrap';
+  condition: number;
+}
+
+/** Persistent construction metadata. Older saves may omit subcomponents. */
+export interface ConstructionState {
+  kind: string;
+  condition: number;
+  connections: string[];
+  supported: boolean;
+  components?: ConstructionSubcomponent[];
+}
+
 /** A solid block: walls, buildings, wrecks, furniture. Also used for collision. */
 export interface Block {
   id: string;
@@ -54,7 +71,7 @@ export interface Block {
   /** Place id: hide this block while the player is inside that place (e.g. a roof). */
   hideWhenInside?: string;
   /** Player-built component state; optional so older saves remain compatible. */
-  construction?: { kind: string; condition: number; connections: string[]; supported: boolean };
+  construction?: ConstructionState;
 }
 
 /** A flat ground area: roads, pavements, yards, fields. Never solid. */
