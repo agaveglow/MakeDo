@@ -1,0 +1,189 @@
+# Engineering simulation roadmap
+
+This document translates the engineering sandbox direction into a staged technical plan based on the current prototype. It is deliberately more specific than the workshop catalogue: it identifies what the simulation already represents, what it does not yet represent, and how to expand without replacing working foundations unnecessarily.
+
+## Current prototype baseline
+
+The current simulation already has useful foundations:
+
+- Vehicles are assembled from a frame, engine, drivetrain, body, four wheel slots, small parts and mods.
+- Module definitions contain mass, dimensions and basic performance properties.
+- `rigStats()` derives vehicle mass, acceleration, top speed, wheelbase, steering limit and average grip from installed modules.
+- Wrecks can have missing or damaged components.
+- Rapier currently simulates vehicle bodies on the X/Z plane. Vehicles are represented by a single box collider; vertical movement, suspension travel, wheel contact and chassis roll are not simulated.
+- The current grip calculation averages wheel grip and applies a small mismatch penalty. Braking is a fixed value.
+- The save format stores the vehicle assembly and its part condition, but there is not yet a general component graph.
+
+This is a good prototype foundation, not the final fidelity target.
+
+## Core architecture
+
+Build toward a reusable component model with five layers:
+
+1. **Component definition** — the reusable specification of a part type: dimensions, mass, material, ratings, ports, limits and supported behaviours.
+2. **Component instance** — an individual owned part with a stable ID, condition, wear, configuration and any damage.
+3. **Connection** — a typed link between compatible ports, such as a mechanical mount, electrical wire, fluid hose, data bus or structural joint.
+4. **Assembly** — a named collection of component instances and connections, such as a vehicle, motherboard, power supply or custom machine.
+5. **System behaviour** — focused simulation logic that evaluates an assembly and produces measurable performance, faults and side effects.
+
+A component definition is not the same thing as a component instance. Two identical components can have different condition, configuration, serial identity or modifications.
+
+### Typed ports and connections
+
+Ports should describe what can connect and the constraints of that connection. A port may expose:
+
+- Connection family: mechanical, electrical, fluid, thermal, data or structural.
+- Direction: input, output, bidirectional or passive.
+- Capacity and operating limits.
+- Connector or interface standard.
+- Position and orientation relative to the component.
+- Compatibility constraints.
+
+Connections should be first-class saved objects, not just booleans on each component. They need stable IDs, endpoint IDs/port IDs, connection type, properties and condition. This enables the player to inspect a route, find a break, reroute it or replace one link without rebuilding the entire assembly.
+
+Avoid a universal connector that allows everything to connect to everything. The freedom comes from a broad set of compatible interfaces and meaningful adapters, not from ignoring constraints.
+
+## Vehicle engineering simulation
+
+### Move from one condition score to independent systems
+
+A vehicle's behaviour should emerge from its assembly. A vehicle may be operable but unpleasant, unsafe or unreliable.
+
+Evaluate at least these domains independently:
+
+- Engine output, torque delivery, cooling, fuel and vibration.
+- Gearbox ratios, gear selection, clutch or coupling behaviour and drivetrain losses.
+- Tyre grip, size, pressure, wear and temperature.
+- Suspension spring rate, damping, travel, geometry and corner condition.
+- Steering ratio, steering geometry, alignment, play and linkage condition.
+- Brake force by corner, pad condition, caliper state, balance and fade.
+- Chassis stiffness, structural damage, mass and weight distribution.
+- Aerodynamic effects only when the game needs them and can support them.
+
+### Example: it runs but does not drive properly
+
+A van can start and idle, yet:
+
+- A mismatched tyre radius changes effective gearing and ride height.
+- Incorrect alignment makes it pull to one side.
+- A seized or dragging caliper creates heat, resistance and uneven braking.
+- Soft or mismatched springs make it lean excessively.
+- Poor damping makes it bounce after bumps or oscillate through corners.
+- Excessive front weight causes understeer; excessive rear weight can make the rear unstable.
+- Loose steering joints create delay and imprecise response.
+- Incorrect gearbox ratios can make it slow off the line or run out of gearing.
+
+These are different causes and should produce different symptoms and measurements.
+
+### Vehicle simulation stages
+
+**Stage V1 — richer planar handling**
+- Preserve the current Rapier X/Z foundation.
+- Give each wheel its own properties and corner position.
+- Calculate per-corner load from mass distribution and simple acceleration/turning effects.
+- Derive available tyre force from wheel load, grip, wear and condition.
+- Model steering geometry, brake force by corner and drivetrain losses.
+- Add measurable alignment, tyre and suspension setup values.
+- Produce distinct symptoms such as pulling, understeer, oversteer, wheelspin, brake drag and poor ride response.
+
+This stage should make a noticeable difference without requiring a full 3D vehicle physics rewrite.
+
+**Stage V2 — suspension and vertical behaviour**
+- Add wheel suspension travel, spring and damper behaviour.
+- Represent ride height, bump stops, sag and bottoming out.
+- Add chassis pitch and roll where the chosen physics approach supports it.
+- Introduce uneven ground and suspension testing.
+
+**Stage V3 — detailed mechanical assemblies**
+- Break down engine, transmission, steering, suspension and braking into replaceable subassemblies.
+- Model important mounts, shafts, linkages, hoses and electrical connections.
+- Allow custom configurations and fabrication.
+- Add structural failure and repair based on loads and material properties.
+
+## Technology and circuit simulation
+
+Technology needs its own system solver, connected to the shared component and connection model.
+
+### Circuit representation
+
+- A board is an assembly with a physical layout.
+- Components have pins or terminals with defined electrical properties.
+- Traces and wires connect terminals into electrical nets.
+- Nets carry voltage and current according to their sources, loads and connection resistance.
+- Components define behaviour: resistance, capacitance, inductance, switching, rectification, logic, processing or power conversion.
+- Faults alter the behaviour: open circuit, short, leakage, damaged pin, poor solder joint, drifted component value or thermal damage.
+
+### Useful fidelity levels
+
+**Stage E1 — continuity and power**
+- Wires, connectors, switches, resistors, lamps, batteries and simple loads.
+- Continuity, open circuits, shorts, voltage, current and resistance.
+- Multimeter and bench supply interactions.
+- Faults caused by incorrect wiring, polarity or damaged components.
+
+**Stage E2 — functional circuits**
+- Capacitors, diodes, transistors, regulators and simple integrated circuits.
+- Basic timing and signal states.
+- Oscilloscope-like readings and signal tracing.
+- Components can be electrically connected but function incorrectly due to values, pinout or operating limits.
+
+**Stage E3 — digital systems and boards**
+- Logic gates, buses, clocks, memory and processor-like devices.
+- Board layout, connector standards and power delivery.
+- Firmware and device initialisation as a separate software layer.
+- Fault isolation across power, clock, reset, data and communication paths.
+
+**Stage E4 — custom electronics**
+- Breadboard prototyping, PCB layout, trace routing and board fabrication.
+- Player-created circuits and useful adapters.
+- Custom devices that combine sensing, control, power and communication.
+
+The target is a focused gameplay simulator, not a claim to reproduce every physical effect in professional electronics CAD software. Add fidelity where it creates meaningful building, debugging and experimentation.
+
+## Player manipulation tools
+
+The player should eventually have a set of contextual tools that operate on real assembly objects:
+
+- **Inspect:** identify parts, ports, condition, specifications and current connections.
+- **Measure:** probe a mechanical or electrical property and show a reading.
+- **Select / move / rotate:** manipulate individual parts with snapping, alignment and placement constraints.
+- **Detach:** remove a component or connection using an appropriate tool.
+- **Connect:** create a compatible connection and show why incompatible links fail.
+- **Modify:** cut, solder, weld, machine, configure or reprogram.
+- **Test:** run a system under load and observe actual behaviour.
+- **Diagnose:** trace symptoms through connected systems and narrow down faults.
+
+An assembly view can provide precision and visibility, but it must manipulate the same component instances and connections as the physical world. It should not be an unrelated menu of upgrades.
+
+## Persistence and performance
+
+A component graph can become large. Plan for:
+
+- Stable IDs for every component, connection and assembly.
+- Versioned save migrations.
+- Validation of component definitions, port references and connection endpoints.
+- Saving configuration, condition, wear, damage and physical placement.
+- Avoiding repeated full graph scans every rendered frame.
+- Recalculating affected systems when a relevant component or connection changes.
+- Separating expensive diagnostic calculations from the normal real-time update loop.
+- Deterministic test cases for known-good and known-faulty assemblies.
+
+## First vertical slices
+
+Do not build the whole graph, vehicle simulator and circuit simulator in one change. Each vertical slice should be playable and testable.
+
+1. **Vehicle handling slice:** add per-wheel grip and brake behaviour, plus a small set of alignment and suspension setup values. Demonstrate two vehicles that both run but handle differently for understandable reasons.
+2. **Electronics bench slice:** introduce a small set of component instances and typed electrical connections. Let the player build and test a simple powered circuit with a multimeter.
+3. **Manipulation slice:** add selection, move/rotate and connect/disconnect interactions for a limited set of supported components.
+4. **Save slice:** persist those component instances and connections with validation and a version migration.
+5. **Expansion:** add further parts, machines, fabrication and more sophisticated system behaviours.
+
+## Acceptance principles
+
+- A system's behaviour must follow from its actual installed components and configuration.
+- A working subsystem can still perform badly.
+- Incorrect but physically possible assemblies should create understandable symptoms rather than being silently corrected.
+- Diagnostics should expose evidence and measurements, not always reveal the answer immediately.
+- The player can experiment freely within the simulation's supported rules.
+- A new feature must not break existing saved worlds without an explicit migration or a clear incompatibility notice.
+- Do not claim a slice is complete until it builds and has been playtested.
