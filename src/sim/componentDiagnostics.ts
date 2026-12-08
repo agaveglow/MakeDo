@@ -62,7 +62,9 @@ export function diagnoseComponent(component: ObjectComponentInstance): Component
     condition,
     findings,
     summary,
-    repairableAtBench: findings.length > 0 && findings.every((finding) => finding.category === 'contamination' || finding.category === 'mechanical'),
+    repairableAtBench: findings.length > 0 && findings.every((finding) =>
+      (finding.category === 'contamination' && /corrod|oxid|contamin|ingress|moisture|dirty/i.test(finding.fault))
+      || (finding.category === 'mechanical' && /dry grease|loose contact|intermittent contact|worn bearing|dry bearing|seized jaws/i.test(finding.fault))),
   };
 }
 
