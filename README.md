@@ -1,4 +1,4 @@
-# MakeDo (prototype 0.2: workshop, salvage and survey)
+# MakeDo (prototype 0.3: workshop, salvage, survey and device assembly)
 
 You start in an empty yard on the edge of Graft with a dead box-van rig and a wreck field behind it.
 You can explore Graft, recover vehicle parts and componentised gadgets, inspect materials and faults, survey nearby structures, build an electronics circuit, run a generator and manage multiple saved worlds. The authored Graft landmarks remain in place, while seeded district dressing and object condition vary between new worlds.
@@ -72,7 +72,7 @@ Stand beside a wreck and press **F** to recover one component at a time. Availab
 - Press **V** while on foot to scan a 24 m local radius. The HUD shows nearby terrain, structures, stations, objects, vehicles and salvage, including scan confidence and available component material families.
 - Use **MENU** to create a named save, load, duplicate, rename or delete a slot, or start a new seeded world. Named save slots are retained when starting a new world.
 - New seeds currently vary district dressing, object condition and component variants. The broad Graft landmark layout is still authored; full procedural towns and interiors are not implemented yet.
-- See [the 0.2 playtest route and acceptance checks](docs/playtest-milestone-0.2.md).
+- See [the 0.3 playtest route and acceptance checks](docs/playtest-milestone-0.3.md).
 
 
 ### Recovered-component workbench
