@@ -773,11 +773,13 @@ export class Sim {
     return best;
   }
 
-  private nearbyChargeableRadio() {
+  private nearbyChargeableDevice() {
     const station = this.nearestGenerator();
     if (!station) return undefined;
     return this.state.world.objects
-      .filter((object) => !!object.deployedRadio && !object.deployedRadio.powered && object.deployedRadio.battery.charge < 0.999)
+      .filter((object) =>
+        (!!object.deployedRadio && !object.deployedRadio.powered && object.deployedRadio.battery.charge < 0.999) ||
+        (!!object.deployedCamera && !object.deployedCamera.powered && object.deployedCamera.battery.charge < 0.999))
       .map((object) => ({ object, distance: Math.hypot(object.x - station.x, object.z - station.z) }))
       .filter((item) => item.distance <= 3)
       .sort((a, b) => a.distance - b.distance)[0]?.object;
@@ -791,8 +793,8 @@ export class Sim {
       return true;
     }
     const battery = this.state.circuit.components.find((part) => part.kind === 'battery');
-    const radio = this.nearbyChargeableRadio();
-    if ((!battery || (battery.charge ?? 1) >= 1) && !radio) return true;
+    const device = this.nearbyChargeableDevice();
+    if ((!battery || (battery.charge ?? 1) >= 1) && !device) return true;
     if (generator.fuelHours <= 0) {
       if (this.state.player.inventory.fuel < 1) return true;
       this.state.player.inventory.fuel--;
@@ -808,11 +810,9 @@ export class Sim {
     const battery = this.state.circuit.components.find((part) => part.kind === 'battery');
     advanceGenerator(this.state.generator, battery, gameHours, this.state.circuit.lastTest?.status === 'powered');
     if (wasRunning) {
-      const radio = this.nearbyChargeableRadio();
-      if (radio?.deployedRadio) {
-        // The generator's spare output charges one nearby, switched-off radio.
-        radio.deployedRadio.battery.charge = Math.min(1, radio.deployedRadio.battery.charge + gameHours * 0.5);
-      }
+      const device = this.nearbyChargeableDevice();
+      if (device?.deployedRadio) device.deployedRadio.battery.charge = Math.min(1, device.deployedRadio.battery.charge + gameHours * 0.5);
+      else if (device?.deployedCamera) device.deployedCamera.battery.charge = Math.min(1, device.deployedCamera.battery.charge + gameHours * 0.5);
     }
     if (battery && (battery.charge ?? 1) < 0.05 && this.state.circuit.lastTest?.status === 'powered') {
       this.state.circuit.lastTest = testCircuit(this.state.circuit, this.state.clock);
@@ -823,14 +823,14 @@ export class Sim {
     if (!this.nearestGenerator()) return undefined;
     const generator = this.state.generator;
     const battery = this.state.circuit.components.find((part) => part.kind === 'battery');
-    const radio = this.nearbyChargeableRadio();
+    const device = this.nearbyChargeableDevice();
     if (generator.running) return `Stop generator (${generator.fuelHours.toFixed(1)} in-game hours fuel remaining)`;
-    if (!battery && !radio) return 'Fit a battery at the electronics bench before charging';
-    if (battery && (battery.charge ?? 1) >= 0.999 && !radio) return 'Generator idle: circuit battery is fully charged';
+    if (!battery && !device) return 'Fit a battery at the electronics bench before charging';
+    if (battery && (battery.charge ?? 1) >= 0.999 && !device) return 'Generator idle: circuit battery is fully charged';
     if (generator.fuelHours <= 0 && this.state.player.inventory.fuel < 1) return 'Generator: collect a fuel can';
-    return radio
-      ? `Start generator to charge nearby radio (${Math.round(radio.deployedRadio!.battery.charge * 100)}% battery)`
-      : `Start generator (${generator.fuelHours.toFixed(1)} hours stored)`;
+    const target = device?.deployedRadio ? 'radio' : device?.deployedCamera ? 'camera' : '';
+    const charge = device?.deployedRadio?.battery.charge ?? device?.deployedCamera?.battery.charge;
+    return device && target ? `Start generator to charge nearby ${target} (${Math.round((charge ?? 0) * 100)}% battery)` : `Start generator (${generator.fuelHours.toFixed(1)} hours stored)`;
   }
 
   private nearestElectronicsBench(): Station | undefined {
@@ -1214,7 +1214,8 @@ export class Sim {
       const object = this.nearestWorldObject();
       if(object?.deployedCamera){
         const c=object.deployedCamera,b=Math.round(c.battery.charge*100),targets=c.detectedTargets.length?c.detectedTargets.join(', '):'no targets in view';
-        out.push({control:'interact',text:(c.powered?'Switch camera off':'Switch camera on')+' · '+c.state.toUpperCase()+' · battery '+b+'% · '+targets});
+        const station=this.nearestGenerator(),charging=!c.powered&&this.state.generator.running&&!!station&&Math.hypot(object.x-station.x,object.z-station.z)<=3;
+        out.push({control:'interact',text:(c.powered?'Switch camera off':'Switch camera on')+' · '+c.state.toUpperCase()+' · battery '+b+'% · '+targets+(charging?' · CHARGING':'')});
         out.push({control:'inspect',text:'Pick up camera and recover its components and battery'});
         if(c.powered&&c.state==='online')out.push({control:'cameraView',text:'Open live camera feed'});
         return out;
