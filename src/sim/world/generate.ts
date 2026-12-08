@@ -1,6 +1,6 @@
 // The world generator. Everything loads through here.
-// In 0.1 it ignores the seed and returns the hand-built Garage Street.
-// In 0.6 this is where the whole region gets generated from the seed.
+// The current prototype keeps authored landmarks but uses the seed for district dressing,
+// object condition and component variants. Full regional generation is a later phase.
 
 import type { World } from '../types';
 import { buildGarageStreet } from './garageStreet';
