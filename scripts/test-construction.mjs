@@ -115,6 +115,25 @@ const world = {
   assert.equal(bearingBase.construction?.joints?.[0]?.loadBearing, true);
   assert.equal(bearingUpper.construction?.supported, true, 'repairing the joint above its carrying threshold restores support');
 
+  // Accumulated supported structure weight can overload an otherwise healthy joint.
+  const loadedStack = [createConstructionBlock('player-build:timber-wall:load:0', 'timber-wall', 16, 8, 0)];
+  for (let level = 1; level <= 18; level++) {
+    const piece = createConstructionBlock('player-build:timber-wall:load:' + level, 'timber-wall', 16, 8, 0);
+    piece.y = level * 2.4;
+    loadedStack.push(piece);
+  }
+  refreshConstructionConnections(loadedStack);
+  const overloadedJoint = loadedStack[0]?.construction?.joints?.[0];
+  assert.equal(overloadedJoint?.strength, 35);
+  assert.equal(overloadedJoint?.loadDemand, 36, 'the lowest joint should carry the accumulated load of all upper wall pieces');
+  assert.equal(overloadedJoint?.overloaded, true);
+  assert.equal(loadedStack[1]?.construction?.supported, false, 'overload should remove support from the dependent branch');
+  loadedStack.pop();
+  refreshConstructionConnections(loadedStack);
+  assert.equal(loadedStack[0]?.construction?.joints?.[0]?.loadDemand, 34);
+  assert.equal(loadedStack[0]?.construction?.joints?.[0]?.overloaded, false);
+  assert.equal(loadedStack[1]?.construction?.supported, true, 'removing excess structure should restore support');
+
   // A badly damaged foundation stops carrying support; repair restores the support chain.
   assert.equal(damageConstruction(base, 90), 10);
   refreshConstructionConnections(structure);
