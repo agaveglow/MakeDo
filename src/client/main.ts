@@ -351,6 +351,7 @@ async function start() {
   const elAssemblyRight = q('.assembly-right') as HTMLSelectElement;
   const elAssemblyInterface = q('.assembly-interface') as HTMLSelectElement;
   const elAssemblyName = q('.assembly-name') as HTMLInputElement;
+  elAssemblyName.value = deviceAssembly.name;
   const makeOption = (label: string, value: string) => {
     const option = document.createElement('option');
     option.textContent = label;
