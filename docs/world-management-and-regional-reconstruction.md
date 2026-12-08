@@ -234,7 +234,7 @@ This proves the architecture before attempting large-scale terrain or settlement
 
 ## Current implementation boundary
 
-The current prototype still uses an authored Garage Street landmark layout and a versioned local save snapshot. It now has named local save slots and an in-game world-management menu, seed-driven district dressing and object variants, and a handheld local survey action. It does not yet have full procedural towns/interiors, region/chunk delta persistence, a deployed survey array or reconstruction execution. This document defines the intended direction; unfinished systems must remain clearly identified as foundations.
+The current prototype has two authored map presets (Garage Street/Graft and Moorland Service Depot), reproducible seed variation for district dressing and object/component condition, named local save slots, title/loading flow, shared pause/world menu, import/export, data-only mods and local survey. It also has a non-mutating regional reconstruction planner and a growing set of physical devices. It does not yet have full procedural regional geography, chunk/delta persistence, a deployed survey array, staged reconstruction execution or player-programmed machine jobs. The broader game/world catch-up is in progress; see [the whole-project review](whole-project-review-and-catch-up-plan.md).
 
 
 ## Implemented planning foundation
@@ -253,25 +253,25 @@ It currently provides:
 The planner is deliberately non-mutating. It does not yet execute jobs, alter terrain or structures, consume inventory, or connect to an in-world machine. Those remain later integration stages. Regression tests cover the preview and safety rules in `scripts/test-regional-reconstruction.mjs` and CI runs them through `test:regional-reconstruction`.
 
 
-## Current implementation status (0.2 playtest candidate)
+## Current implementation status (catch-up review)
 
-| Workstream | Status | Current boundary |
+| Workstream | Current status | Current boundary |
 |---|---|---|
-| WM0 — Save-slot foundation | Implemented | Storage-agnostic slot manager supports list, write, read, rename and delete; browser local storage is the current adapter |
-| WM1 — Main menu | First pass implemented | In-game menu supports Continue, named save creation, loading, renaming, deleting and New World with a chosen or random seed; no separate title-screen flow or settings screen yet |
-| WM2 — Seeded world variation | Partial | Seed controls district dressing and individual object condition/component variants; major Graft landmarks remain authored |
-| WM3 — Region/chunk identity | Not implemented | No chunk delta store or independently regenerated regions yet |
-| WM4 — Survey technology | First playable slice | V runs a 24 m local scan, displays findings and stores the latest 20 survey records; no deployable scanner item, map overlay or sensor network |
-| WM5 — Programmed machine jobs | Not implemented | No staged job execution runtime yet |
-| WM6 — Small-radius reconstruction | Planning foundation | Pure preview and feasibility planner exists; it does not mutate the world or execute work |
-| WM7 — Scale and specialisation | Not implemented | No distributed anchors or large-scale operation yet |
+| WM0 — Save-slot foundation | Implemented | Named local slots, load/duplicate/rename/delete, JSON import/export and v10 migration; storage remains browser/device-local |
+| WM1 — Main menu | First pass implemented | Branded loading/title flow and shared world-management/pause menu; settings and full accessibility pass remain |
+| WM2 — Seeded world variation | Partial | Two authored map presets with deterministic dressing and object/component variation; seeds do not generate new regional geography |
+| WM3 — Region/chunk identity | Not implemented | No chunk identity/delta persistence or independent local regeneration store |
+| WM4 — Survey technology | First playable slice | 24 m local scan of terrain, structures, stations, objects, vehicles and salvage; persistent scan records, but no full map overlay or deployed sensor array |
+| WM5 — Programmed machine jobs | Not implemented | No general staged job runtime or player-programmed device behaviour |
+| WM6 — Small-radius reconstruction | Planning foundation | Deterministic preview and feasibility checks exist; planner does not yet execute operations or mutate the world |
+| WM7 — Scale and specialisation | Not implemented | No distributed anchors or large-scale regional operations |
 
 ### Current world and survey data
 
 The starter yard now contains individually instantiated radio, cordless drill, desktop computer and security camera objects. Each instance has its own component identities, materials, condition and faults. The first-pass world view renders distinct props, and inspection prompts expose component material, condition, faults and functional interfaces before recovery.
 
-Survey targets are projected from the current world snapshot: terrain patches, solid blocks, workshop stations, componentised objects, vehicles and available salvage. Findings include a readable label, detail notes, material families, confidence and distance. Survey history is part of save version 7; save versions 3–6 migrate with an empty survey history.
+Survey targets are projected from the current world snapshot: terrain patches, solid blocks, workshop stations, componentised objects, vehicles and available salvage. Findings include a readable label, detail notes, material families, confidence and distance. Survey history is part of the current save format (v10); legacy save versions v3–v9 migrate through the current validator.
 
 ### Playtest reference
 
-The current controls, suggested route, acceptance checks and known limitations are maintained in [the 0.2 playtest guide](playtest-milestone-0.2.md). The branch is still a draft and should not be merged until the playtest is reviewed.
+The historical 0.2 route is retained as an archive. Current project gaps and catch-up priorities are in [the whole-project review](whole-project-review-and-catch-up-plan.md); the current test route is in [the 0.4 major playtest checklist](playtest-0.4.md).
