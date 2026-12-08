@@ -148,7 +148,7 @@ async function start() {
     <div class="inventory panel">Materials: <span class="inventory-count"></span><span class="parts-count"></span></div>
     <div class="survey-readout panel hidden"></div>
     <button class="menu-button" type="button">MENU</button>
-    <div class="construction-panel panel hidden"><strong>BUILD MODE</strong><div class="construction-piece">1 Timber wall · 2 Timber floor · 3 Support post · 4 Scrap panel</div><div>Z / C rotate · P place · F inspect parts · U repair · X dismantle · B exit</div><div class="construction-status">Select a piece and place it in front of you.</div><div class="construction-feedback" aria-live="polite"></div></div>
+    <div class="construction-panel panel hidden"><strong>BUILD MODE</strong><div class="construction-piece">1 Timber wall · 2 Timber floor · 3 Support post · 4 Scrap panel</div><div>Z / C rotate · P place · F inspect parts · N/M select part · L repair part · U repair piece · X dismantle · B exit</div><div class="construction-status">Select a piece and place it in front of you.</div><div class="construction-feedback" aria-live="polite"></div></div>
     <div class="world-menu panel hidden">
       <h2>WORLD MANAGEMENT</h2>
       <p class="menu-subtitle">Save slots are separate from the automatic recovery save.</p>
@@ -661,6 +661,51 @@ async function start() {
   let constructionMode = false;
   let constructionSelection = 0;
   let constructionRotation = 0;
+  let inspectedConstructionId: string | null = null;
+  let inspectedConstructionComponents: { id: string; label: string; material: 'timber' | 'scrap'; condition: number }[] = [];
+  let inspectedConstructionIndex = 0;
+  function renderConstructionInspection(message?: string) {
+    const selected = inspectedConstructionComponents[inspectedConstructionIndex];
+    const selectionLine = selected
+      ? '\\nSelected: ' + selected.label + ' · ' + selected.condition + '% · repair: ' + selected.material
+      : '';
+    elConstructionFeedback.textContent = (message ?? '') + selectionLine;
+  }
+  function inspectConstruction() {
+    const result = sim.inspectNearestConstruction();
+    elConstructionFeedback.textContent = result.message;
+    if (!result.ok) {
+      inspectedConstructionId = null;
+      inspectedConstructionComponents = [];
+      inspectedConstructionIndex = 0;
+      return;
+    }
+    inspectedConstructionId = result.blockId;
+    inspectedConstructionComponents = result.components;
+    inspectedConstructionIndex = Math.min(inspectedConstructionIndex, Math.max(0, inspectedConstructionComponents.length - 1));
+    renderConstructionInspection(result.message);
+  }
+  function moveConstructionPart(direction: number) {
+    if (!inspectedConstructionId || inspectedConstructionComponents.length === 0) {
+      elConstructionFeedback.textContent = 'Inspect a built piece with F before selecting its subcomponents.';
+      return;
+    }
+    inspectedConstructionIndex = (inspectedConstructionIndex + direction + inspectedConstructionComponents.length) % inspectedConstructionComponents.length;
+    renderConstructionInspection('Subcomponent selected');
+  }
+  function repairSelectedConstructionPart() {
+    const selected = inspectedConstructionComponents[inspectedConstructionIndex];
+    if (!inspectedConstructionId || !selected) {
+      elConstructionFeedback.textContent = 'Inspect a built piece with F and select a subcomponent first.';
+      return;
+    }
+    const result = sim.repairConstructionSubcomponent(inspectedConstructionId, selected.id);
+    if (!result.ok) {
+      elConstructionFeedback.textContent = result.message;
+      return;
+    }
+    inspectConstruction();
+  }
   const constructionGhostMaterial = new THREE.MeshBasicMaterial({ color: 0x39a9b5, wireframe: true, transparent: true, opacity: 0.48 });
   let constructionGhost = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.4, 0.18), constructionGhostMaterial);
   constructionGhost.visible = false;
@@ -824,7 +869,7 @@ async function start() {
       if (input.pressed('buildRotateRight')) constructionRotation += Math.PI / 4;
       if (input.pressed('buildPlace')) placeSelectedConstruction();
       if (input.pressed('buildDismantle')) dismantleNearestConstruction();
-      if (input.pressed('buildRepair')) repairNearestConstruction();
+      if (input.pressed('buildRepair')) repairNearestConstruction();\n      if (input.pressed('buildPartNext')) moveConstructionPart(1);\n      if (input.pressed('buildPartPrevious')) moveConstructionPart(-1);\n      if (input.pressed('buildRepairPart')) repairSelectedConstructionPart();
     }
     input.endFrame();
 
