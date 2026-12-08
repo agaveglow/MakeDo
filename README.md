@@ -37,6 +37,9 @@ For quick driving tests without completing the repair loop, use the browser cons
 For testing in the browser console: `__makedo.sim.state` shows the game state, `__makedo.look(yaw, pitch)` turns the camera.
 
 
+
+Named worlds can also be exported as portable JSON save files and imported into another browser/device. Import validates the save format before creating a separate named slot; it does not overwrite the current recovery save. Browser storage remains local until a file is exported manually.
+
 ### Mobile browser playtest
 
 The client now includes a touch-first control layer on coarse-pointer devices: a virtual movement joystick, drag-to-look camera input, and buttons for interaction, inspection, survey, running, towing, handbrake and construction (piece cycling, rotation, placement, repair, part selection and dismantling). The same simulation action map is used by keyboard and touch. The existing MENU button opens the pause/world-management panel; the simulation stops while that panel is open. This is an early mobile control pass and still needs testing on a physical phone, especially vehicle steering, touch layout and smaller screens. It is not yet an installable PWA and saves remain local to the browser/device.
