@@ -85,7 +85,7 @@ export function buildCircuitView(board: CircuitBoard): THREE.Group {
   }
 
   const powered = board.lastTest?.status === 'powered';
-  const byId = new Map(board.components.map((part) => [part.id, part]));
+  const byId = new Map<string, CircuitComponent>(board.components.map((part) => [part.id, part] as const));
   for (const part of board.components) root.add(componentMesh(part, powered && part.kind === 'led'));
 
   for (const wire of board.connections) {
@@ -116,4 +116,14 @@ export function buildCircuitView(board: CircuitBoard): THREE.Group {
   }
   root.position.set(58.15, 0.93, -26.38);
   return root;
+}
+/** Dispose the rebuilt view's GPU resources before replacing it after a circuit edit. */
+export function disposeCircuitView(root: THREE.Object3D) {
+  root.traverse((child) => {
+    if (child instanceof THREE.Mesh || child instanceof THREE.Line) {
+      child.geometry.dispose();
+      const materials = Array.isArray(child.material) ? child.material : [child.material];
+      for (const material of materials) material.dispose();
+    }
+  });
 }
