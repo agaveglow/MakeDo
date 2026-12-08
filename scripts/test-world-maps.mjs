@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'vite';
+
+const server = await createServer({ configFile: false, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
+try {
+  const { generateWorld } = await server.ssrLoadModule('/src/sim/world/generate.ts');
+  const graft = generateWorld(41021);
+  const moor = generateWorld(41021, [], 'moorland-depot');
+  const moorAgain = generateWorld(41021, [], 'moorland-depot');
+
+  assert.equal(graft.mapId, 'graft');
+  assert.equal(graft.name, 'Garage Street, Graft');
+  assert.equal(moor.mapId, 'moorland-depot');
+  assert.equal(moor.name, 'Moorland Service Depot');
+  assert.notDeepEqual(moor.bounds, graft.bounds, 'map presets should have distinct world bounds');
+  assert.notDeepEqual(moor.places.map((place) => place.id), graft.places.map((place) => place.id));
+  assert.ok(moor.stations.some((station) => station.kind === 'deviceWorkbench'));
+  assert.ok(moor.stations.some((station) => station.kind === 'electronicsBench'));
+  assert.ok(moor.vehicles.some((vehicle) => vehicle.id === 'van' && vehicle.owner === 'player'));
+  assert.ok(moor.vehicles.filter((vehicle) => vehicle.wreck).length >= 4);
+  assert.ok(moor.salvage.length >= 4);
+  assert.ok(moor.objects.length >= 4);
+  assert.deepEqual(
+    moor.objects.map((object) => ({ id: object.id, condition: object.condition, components: object.components.map((part) => part.def) })),
+    moorAgain.objects.map((object) => ({ id: object.id, condition: object.condition, components: object.components.map((part) => part.def) })),
+    'the same map preset and seed must reproduce the same object state',
+  );
+  console.log('World map checks passed: both presets, core gameplay stations, salvage, vehicles and deterministic seeded object state.');
+} finally {
+  await server.close();
+}
