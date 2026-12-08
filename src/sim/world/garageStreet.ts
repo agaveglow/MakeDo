@@ -16,7 +16,7 @@
 // Everything is placeholder blocks. Sizes in metres.
 
 import { createRng } from '../rng';
-import { instantiateWorldObject } from '../data/worldObjects';
+import { instantiateWorldObject, WORLD_OBJECTS, type WorldObjectArchetype } from '../data/worldObjects';
 import type { Block, Ground, Npc, PaletteKey, Place, Plot, Station, Vehicle, World } from '../types';
 import { deadBoxVan, tomaszCab, townRig, wrecks } from './rigs';
 
@@ -33,7 +33,7 @@ const YARD_GATE = { x0: 49, x1: 57 }; // onto the street
 const FIELD = { x0: 42, x1: 66, z0: -31, z1: -58 };
 const FIELD_GATE = { x0: 52, x1: 56 }; // from the yard into the wreck field
 
-export function buildGarageStreet(seed: number): World {
+export function buildGarageStreet(seed: number, modArchetypes: WorldObjectArchetype[] = []): World {
   // The landmark layout is authored; district dressing and object condition vary by seed.
   const rng = createRng(seed ^ 0x9a4a6e);
   const objects = [
@@ -42,6 +42,21 @@ export function buildGarageStreet(seed: number): World {
     instantiateWorldObject('desktopComputer', 'yard-computer-001', createRng(seed ^ 0x434f4d50), { x: 58.5, z: -26.3, y: 0.9 }),
     instantiateWorldObject('securityCamera', 'yard-camera-001', createRng(seed ^ 0x43414d45), { x: 48.5, z: -7.5, y: 2.1 }),
   ];
+
+  // Content packs contribute a small, deterministic set of recoverable finds.
+  // Keep the first integration bounded so a large collection cannot flood the scene.
+  const modRegistry: Record<string, WorldObjectArchetype> = { ...WORLD_OBJECTS };
+  for (const archetype of modArchetypes) modRegistry[archetype.id] = archetype;
+  const modObjects = modArchetypes.slice(0, 12).map((archetype, index) =>
+    instantiateWorldObject(
+      archetype.id,
+      `mod-object:${archetype.id}:${index}`,
+      createRng(seed ^ (0x4d4f4400 + index)),
+      { x: 43.5 + (index % 6) * 3.7, z: -34.5 - Math.floor(index / 6) * 8, y: 0.12 },
+      modRegistry,
+    ),
+  );
+  objects.push(...modObjects);
 
   const ground: Ground[] = [];
   const blocks: Block[] = [];
