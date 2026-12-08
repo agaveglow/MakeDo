@@ -32,10 +32,13 @@ try {
   assert.equal(first.name, 'First world');
   assert.equal(first.seed, 90210);
   assert.deepEqual(first.modIds, ['base-pack', 'radio-pack'], 'slot metadata includes required mod IDs');
+  assert.equal(first.mapId, 'graft', 'slot metadata includes the map preset');
   const legacySlot = JSON.parse(storage.getItem('makedo.slot.v1.slot-a'));
   delete legacySlot.metadata.modIds;
+  delete legacySlot.metadata.mapId;
   storage.setItem('makedo.slot.v1.slot-a', JSON.stringify(legacySlot));
   assert.deepEqual(listSaveSlots(storage)[0].modIds, ['base-pack', 'radio-pack'], 'older slot metadata recovers mod IDs from its save payload');
+  assert.equal(listSaveSlots(storage)[0].mapId, 'graft', 'older slot metadata recovers the map preset from its save payload');
   assert.equal(listSaveSlots(storage).length, 1);
   const loaded = readSaveSlot(storage, 'slot-a');
   assert.ok(loaded);
@@ -57,8 +60,10 @@ try {
   assert.equal(parseSave(JSON.stringify(invalidModSave)), undefined, 'invalid world mod IDs must be rejected');
   const legacyModSave = structuredClone(loaded);
   delete legacyModSave.state.world.modIds;
+  delete legacyModSave.state.world.mapId;
   const migratedModSave = parseSave(JSON.stringify(legacyModSave));
   assert.deepEqual(migratedModSave.state.world.modIds, [], 'older saves migrate to an empty mod dependency list');
+  assert.equal(migratedModSave.state.world.mapId, 'graft', 'older saves migrate to the original Graft map preset');
 
   assert.equal(renameSaveSlot(storage, 'slot-a', 'Workshop world').name, 'Workshop world');
   assert.equal(listSaveSlots(storage)[0].name, 'Workshop world');
