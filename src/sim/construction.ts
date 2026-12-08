@@ -291,7 +291,11 @@ export function refreshConstructionConnections(blocks: Block[]): void {
       const lowerBottom = lower.y ?? 0;
       const upperBottom = block.y ?? 0;
       const bearingGap = upperBottom - (lowerBottom + lower.h);
-      return lowerBottom < upperBottom - 0.05 && bearingGap >= -0.16 && bearingGap <= 0.16
+      const stackedBearing = joint.contact === 'stacked' && bearingGap >= -0.16 && bearingGap <= 0.16;
+      // A sound side joint can brace a higher assembly into a grounded wall;
+      // restricting support to stacked bearing surfaces leaves joined frames floating.
+      const sideBracing = joint.contact === 'side';
+      return lowerBottom < upperBottom - 0.05 && (stackedBearing || sideBracing)
         ? [{ joint, lower }]
         : [];
     });
