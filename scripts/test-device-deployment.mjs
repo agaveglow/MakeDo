@@ -55,7 +55,8 @@ try {
   sim.send({ type: 'radioVolume', direction: 1 });
   sim.step();
   assert.equal(radio.deployedRadio.frequencyMHz, Math.round((initialFrequency + 0.1) * 10) / 10);
-  assert.equal(radio.deployedRadio.volume, initialVolume + 0.05);
+  assert.ok(Math.abs(radio.deployedRadio.volume - (initialVolume + 0.05)) < 1e-9,
+    'volume control should increase the output by five percentage points');
 
   sim.send({ type: 'interact' });
   sim.step();
