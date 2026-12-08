@@ -1,15 +1,15 @@
 # MakeDo UI, mobile and world-management roadmap
 
-This is a planned feature list, not a claim that these systems are already implemented. Keep it aligned with the playable milestone and update it as features land.
+This roadmap mixes implemented work and remaining targets. The current project is in a catch-up milestone; use [the whole-project review](whole-project-review-and-catch-up-plan.md) as the authoritative project-wide gap analysis. This document focuses on UI, input and world-management status.
 
 ## Current verified position
 
 - The current client is a Vite/Three.js browser game.
 - Startup now displays a branded loading state before the title screen.
 - The title screen offers Continue, Load Game and New Game. Load Game opens the shared world-management panel. New World offers two seeded map presets: Garage Street, Graft and Moorland Service Depot.
-- The world-management panel acts as the single-player pause menu, stops simulation updates while open, and includes Continue, Save current world, New world, Open workbench and named save-slot actions (load, duplicate, rename and delete).
+- The shared world-management panel acts as the single-player pause menu, stops simulation updates while open, and includes Continue, Save current world, New world, Open workbench, named save-slot actions, the data-only mod library and physical network cable manager.
 - Named save slots can be exported as portable JSON files and imported after save-version validation. Import creates a new independent slot; it does not overwrite the active recovery save.
-- Keyboard/mouse and an initial touch action layer use the same input action map. Coarse-pointer devices receive a virtual joystick, touch-drag camera look and buttons for movement-related actions, driving and construction. This implementation still needs physical Android/iOS testing; do not claim device compatibility until tested.
+- Keyboard/mouse and the touch action layer use the same input action map; the touch layer includes radio tuning/volume and CCTV actions as well as movement, interaction, survey, driving and construction. Coarse-pointer devices receive a virtual joystick, touch-drag camera look and buttons for movement-related actions, driving and construction. This implementation still needs physical Android/iOS testing; do not claim device compatibility until tested.
 - Automatic recovery and named saves remain local to the current browser/device unless manually exported. There is no cloud sync.
 - A strict JSON-only mod-pack validator and dependency/conflict/load-order resolver exist in `src/sim/mods.ts`. `src/sim/modLibrary.ts` provides browser-local validated installation, duplicate-ID protection, dependency-safe enable/disable and uninstall, plus deterministic enabled load order. The world-management menu exposes import, installed-pack listing, enable/disable and uninstall controls. New worlds spawn up to 12 mod-defined salvage objects using the enabled packs' validated archetypes and record the full enabled mod ID set; named save metadata includes those IDs. Loading a save checks that all required packs exist, validates their dependency order and offers to switch the browser's enabled set to match. Existing saves and slot metadata migrate safely to an empty or recovered mod list. Existing worlds can update their recorded dependency list, but adding new mod objects to an already-generated world is not implemented yet.
 - PWA installation/offline flow is not implemented yet.
@@ -92,3 +92,8 @@ Build one coherent interface system shared by the title screen, loading flow, pa
 - Menu opens reliably, pauses the single-player simulation, and resumes without losing input focus.
 - Save/load/new-world actions clearly identify the target world and require confirmation when progress could be lost.
 - Game can be installed from the browser as a PWA once that phase is complete, and its save limitations are explained.
+
+
+## Catch-up review outcome
+
+The title/loading and shared pause/world-management foundations exist, but the UI is not considered finished. The next pass must validate every transition and destructive action, unify modal/screen ownership, add settings and accessibility, and test the current controls on real mobile hardware. PWA installability remains unimplemented. Do not add another parallel menu or duplicate touch layer; extend the existing shared action map and screen state.
