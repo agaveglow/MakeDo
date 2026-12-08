@@ -76,7 +76,7 @@ export function addAssemblyComponent(
   if (assembly.components.some((item) => item.id === component.id)) issues.push(`Component "${component.id}" is already in this assembly.`);
   if (issues.length) return { assembly, issues };
   return {
-    assembly: { ...assembly, components: [...assembly.components, structuredClone(component)] },
+    assembly: { ...assembly, components: [...assembly.components, structuredClone(component)], tests: [] },
     issues,
   };
 }
@@ -147,7 +147,7 @@ export function connectAssemblyComponents(
     a: { ...a },
     b: { ...b },
   };
-  return { assembly: { ...assembly, connections: [...assembly.connections, connection] }, issues };
+  return { assembly: { ...assembly, connections: [...assembly.connections, connection], tests: [] }, issues };
 }
 
 export function removeAssemblyComponent(assembly: DeviceAssembly, componentId: string): DeviceAssembly {
@@ -156,6 +156,7 @@ export function removeAssemblyComponent(assembly: DeviceAssembly, componentId: s
     components: assembly.components.filter((component) => component.id !== componentId),
     connections: assembly.connections.filter((connection) =>
       connection.a.componentId !== componentId && connection.b.componentId !== componentId),
+    tests: [],
   };
 }
 
