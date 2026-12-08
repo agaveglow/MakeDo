@@ -367,6 +367,7 @@ export class Sim {
       const item = p.inventory.modules[0];
       const ref = item.ref;
       const slot = MODULES[ref.def].slot;
+      if (slot === 'frame') return false; // Frames are structural foundations, not loose modules.
       let previous: typeof ref | null | undefined;
       if (slot === 'engine') {
         previous = target.engine;
