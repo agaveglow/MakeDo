@@ -225,6 +225,27 @@ async function start() {
         <button class="menu-new" type="button">New world</button>
         <button class="menu-workbench" type="button">Open workbench</button>
       </div>
+      <section class="new-world-panel hidden">
+        <h3>Generate a new world</h3>
+        <p class="menu-subtitle">Choose a district preset and a reproducible seed. Leave the seed blank to generate one automatically. Named save slots are kept.</p>
+        <div class="new-world-controls">
+          <label>Map preset
+            <select class="new-world-map">
+              <option value="graft">Garage Street · Graft</option>
+              <option value="moorland-depot">Moorland Service Depot</option>
+            </select>
+          </label>
+          <label>World seed
+            <input class="new-world-seed" type="number" min="1" max="2147483647" step="1" placeholder="Random seed">
+          </label>
+          <button class="new-world-random" type="button">Randomise seed</button>
+        </div>
+        <div class="new-world-status" aria-live="polite"></div>
+        <div class="new-world-actions">
+          <button class="new-world-generate" type="button">Generate world</button>
+          <button class="new-world-cancel" type="button">Cancel</button>
+        </div>
+      </section>
       <h3>Saved worlds</h3>
       <div class="save-tools">
         <button class="save-import" type="button">Import save file</button>
@@ -654,19 +675,29 @@ async function start() {
     try { writeSaveSlot(localStorage, id, name, createSave(sim.state)); refreshSaveSlots(); }
     catch (error) { window.alert(error instanceof Error ? error.message : 'Could not save this world.'); }
   });
+  const newWorldPanel = q('.new-world-panel');
+  const newWorldMap = q('.new-world-map') as HTMLSelectElement;
+  const newWorldSeed = q('.new-world-seed') as HTMLInputElement;
+  const newWorldStatus = q('.new-world-status');
   q('.menu-new').addEventListener('click', () => {
-    if (!window.confirm('Start a new world? Your named save slots will be kept.')) return;
-    const mapChoice = window.prompt('Choose a map preset:\n1. Garage Street, Graft\n2. Moorland Service Depot', '1');
-    if (mapChoice === null) return;
-    const mapId = mapChoice.trim() === '1' ? 'graft' : mapChoice.trim() === '2' ? 'moorland-depot' : undefined;
-    if (!mapId) { window.alert('Choose 1 for Graft or 2 for Moorland Service Depot.'); return; }
-    const seedInput = window.prompt('Enter a world seed, or leave blank for a random seed.', '');
-    if (seedInput === null) return;
-    const seed = seedInput.trim() ? Number(seedInput) : Math.floor(Math.random() * 2_000_000_000) + 1;
-    if (!Number.isInteger(seed) || seed < 1 || seed > 2_147_483_647) {
-      window.alert('World seed must be a whole number between 1 and 2147483647.');
+    newWorldPanel.classList.remove('hidden');
+    newWorldSeed.value = '';
+    newWorldStatus.textContent = 'Select a preset and seed, then generate the world.';
+    newWorldSeed.focus();
+  });
+  q('.new-world-random').addEventListener('click', () => {
+    newWorldSeed.value = String(Math.floor(Math.random() * 2_000_000_000) + 1);
+    newWorldStatus.textContent = 'A new seed has been selected. You can still edit it before generation.';
+  });
+  q('.new-world-cancel').addEventListener('click', () => newWorldPanel.classList.add('hidden'));
+  q('.new-world-generate').addEventListener('click', () => {
+    const mapId = newWorldMap.value === 'moorland-depot' ? 'moorland-depot' : newWorldMap.value === 'graft' ? 'graft' : undefined;
+    const seed = newWorldSeed.value.trim() ? Number(newWorldSeed.value) : Math.floor(Math.random() * 2_000_000_000) + 1;
+    if (!mapId || !Number.isInteger(seed) || seed < 1 || seed > 2_147_483_647) {
+      newWorldStatus.textContent = 'Enter a whole-number seed between 1 and 2147483647, or leave it blank for a random seed.';
       return;
     }
+    if (!window.confirm('Generate a new world? Named save slots will be kept; the automatic recovery world will be replaced.')) return;
     try {
       suppressExitSave = true;
       localStorage.removeItem(SAVE_KEY);
@@ -676,7 +707,7 @@ async function start() {
       window.location.reload();
     } catch {
       suppressExitSave = false;
-      window.alert('Browser storage is unavailable; a new seeded world could not be started.');
+      newWorldStatus.textContent = 'Browser storage is unavailable; the new world could not be started.';
     }
   });
   q('.title-new').addEventListener('click', () => (q('.menu-new') as HTMLButtonElement).click());
