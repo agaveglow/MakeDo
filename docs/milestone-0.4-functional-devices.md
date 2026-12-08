@@ -1,0 +1,77 @@
+# MakeDo 0.4 — Functional Devices & Physical Deployment
+
+## Goal
+
+Move recovered-component assemblies from saved workshop drafts into working, deployable world objects. Preserve the simulation/rendering boundary: device behaviour belongs in `src/sim/`; the client presents controls, feedback and world interaction.
+
+## First vertical slice: portable radio
+
+The radio is the first complete device because its component graph already has explicit power, RF, audio and control interfaces.
+
+### Simulation contract
+
+`src/sim/deviceOperation.ts` introduces a deterministic radio operation function. It evaluates the actual assembly graph and receives the environment as input; it does not invent stations, battery charge or world state.
+
+Inputs:
+- Assembled component graph and explicit connections.
+- Supply voltage supplied by the world power/battery system.
+- Tuning frequency (87.5–108 MHz).
+- Volume control (0–1).
+- Current signal sample (station identity, frequency and signal strength), or no signal.
+
+Outputs:
+- Powered / incomplete / searching / weak-signal / receiving state.
+- Station identity only when the tuned signal is usable.
+- Signal quality, audio level and estimated power draw.
+- Explicit faults and a player-readable explanation.
+
+The function currently provides the simulation seam and isolated regression tests. It is not yet connected to the in-world radio UI, a battery object, a station transmitter or audible playback.
+
+### Required component paths
+
+| Function | Assembly connection |
+|---|---|
+| Power | Receiver `power.dc` ↔ battery contacts `power.input` |
+| RF reception | Receiver `signal.receive` ↔ aerial `rf.receive` |
+| Audio | Receiver `audio.output` ↔ speaker `audio.input` |
+| Tuning | Receiver `input.analog` ↔ controls `input.analog` |
+
+A missing or faulty path must prevent the corresponding behaviour. A connected but damaged component must not be treated as healthy. A powered but incomplete radio may report standby power, but must not claim reception or audio output.
+
+## Implementation sequence
+
+1. **Simulation foundation** — radio operation contract, deterministic reception/tuning model, fault gating and regression tests. (Started.)
+2. **World power integration** — battery charge, voltage under load, consumption over simulation time, charging from the existing generator.
+3. **Signal environment** — seeded radio stations/transmitters with range, obstruction and signal strength; no global always-on reception.
+4. **Player interaction** — recoverable radio can be reassembled, deployed, switched on, tuned and adjusted in the world.
+5. **Feedback** — readable state, station, signal quality, power draw and faults; audio presentation can follow later without coupling audio playback to simulation rules.
+6. **Deployment lifecycle** — place, pick up, move, save/load and repair deployed devices without duplicating component ownership.
+7. **Second device** — apply the same contract to a security camera (sensor → processor → network/power) after radio deployment is stable.
+
+## Acceptance criteria
+
+- A complete healthy radio receives a station only when the tuning frequency is within the defined capture range.
+- An off-frequency radio does not report a station or produce audio output.
+- Signal strength affects reception quality and audio level.
+- Volume affects audio output and power draw.
+- Missing power prevents operation.
+- Missing, damaged or faulty aerial, receiver, controls or speaker prevents full reception/audio behaviour.
+- A powered but incomplete device reports its faults and never claims to be receiving.
+- Device state is deterministic for identical assembly and environment inputs.
+- Battery consumption and generator charging are driven by simulation time, not UI frame rate.
+- Deploying, picking up and saving a device preserves component identity and ownership.
+- Existing vehicle, salvage, electronics, survey, save-slot and workbench regression tests remain green.
+
+## Design constraints
+
+- Do not put game rules in `src/client/`.
+- Do not use `Math.random()` for world-shaping or seeded signal placement.
+- Do not make a workbench validation result imply operational success.
+- Do not create free devices from the deployment action; installed components must leave loose inventory.
+- Do not silently repair electrical or unknown faults.
+- Keep device definitions data-driven so future gadgets and machinery can share the same systems.
+- Physical placement and deployment should eventually use the existing world-object ownership/save model rather than a parallel inventory.
+
+## Next major playtest
+
+The next major playtest should happen after the radio can be assembled, powered, deployed, tuned, heard/observed, picked up and saved in the world. The 0.3 candidate remains a separate baseline and should still be playtested before merging its PR.
