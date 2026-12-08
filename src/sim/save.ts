@@ -119,6 +119,15 @@ function isWorldObject(value: unknown): value is WorldObjectInstance {
         (c.recordings === undefined || (Array.isArray(c.recordings) && c.recordings.length <= 32 && c.recordings.every((event) =>
           !!event && Number.isFinite(event.timeHours) && event.timeHours >= 0 && Array.isArray(event.targets) &&
           event.targets.length >= 1 && event.targets.length <= 20 && event.targets.every((target) => typeof target === 'string' && target.length <= 80))));
+    })()) &&
+    (object.deployedRecorder === undefined || (() => {
+      const d=object.deployedRecorder;
+      return !!d && typeof d.powered==='boolean' && !!d.battery && typeof d.battery.def==='string' &&
+        Object.prototype.hasOwnProperty.call(PARTS,d.battery.def) && PARTS[d.battery.def as keyof typeof PARTS].slot==='battery' &&
+        Number.isFinite(d.battery.condition) && d.battery.condition>=0 && d.battery.condition<=1 &&
+        Number.isFinite(d.battery.charge) && d.battery.charge>=0 && d.battery.charge<=1 &&
+        Array.isArray(d.connections) && d.connections.every(isAssemblyConnection) &&
+        ['offline','fault','online'].includes(d.state) && Number.isFinite(d.networkRangeMetres) && d.networkRangeMetres>=5 && d.networkRangeMetres<=60;
     })()) && (object.deployedRadio === undefined || (() => {
       const radio = object.deployedRadio;
       return !!radio && typeof radio === 'object' &&

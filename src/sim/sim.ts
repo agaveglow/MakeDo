@@ -8,6 +8,7 @@ import { MODULES, PARTS } from './data/modules';
 import type { WorldObjectArchetype, WorldObjectInstance } from './data/worldObjects';
 import { simulateRadio } from './deviceOperation';
 import { simulateSecurityCamera } from './cameraOperation';
+import { simulateNetworkRecorder } from './recorderOperation';
 import { radioSignalAt } from './radioEnvironment';
 import { applyBatteryLoad } from './devicePower';
 import type { DeviceAssembly } from './deviceAssembly';
@@ -188,6 +189,27 @@ export class Sim {
     const object:WorldObjectInstance={id,x,z,y:1.8,archetypeId:'securityCamera',name:a.name||'Security camera',family:'security',dimensions:{width:0.13,height:0.12,depth:0.2},condition,damage:[],components,opened:false,dismantled:false,deployedCamera:{yaw:p.rot,pitch:-0.08,powered:true,battery:{def:battery.def,condition:battery.condition,charge:battery.charge??1},connections:structuredClone(a.connections),state:'online',detectedTargets:[],detectionCount:0,rangeMetres:18,fieldOfViewDegrees:90,recordings:[]}};
     this.state.world.objects.push(object);this.state.player.inventory.parts.splice(bi,1);this.state.deviceAssemblies=this.state.deviceAssemblies.filter(v=>v.id!==assemblyId);return{ok:true as const,object,message:'Security camera deployed · PoE supplied by the recovered battery · 18 m range · 90° field of view.'};
   }
+  deployNetworkRecorder(assemblyId:string){
+    const a=this.state.deviceAssemblies.find(v=>v.id===assemblyId);if(!a)return{ok:false as const,message:'That assembly draft no longer exists.'};
+    const check=simulateNetworkRecorder(a);if(check.state!=='online')return{ok:false as const,message:'Recorder deployment blocked: '+check.faults.join(' ')};
+    const bi=this.state.player.inventory.parts.findIndex(p=>PARTS[p.def].slot==='battery');if(bi<0)return{ok:false as const,message:'A recovered car or truck battery is required to power the recorder.'};
+    if(this.state.world.objects.length>=500)return{ok:false as const,message:'The world has reached its deployed-object limit.'};
+    const battery=this.state.player.inventory.parts[bi],p=this.state.player;
+    let n=1,id='';do{id='deployed-recorder:'+this.state.world.seed+':'+n++;}while(this.state.world.objects.some(o=>o.id===id));
+    const components=a.components.map(c=>({...structuredClone(c),interfaces:[...c.interfaces],faults:[...c.faults]}));
+    const condition=components.reduce((sum,c)=>sum+c.condition,0)/Math.max(1,components.length);
+    const object:WorldObjectInstance={id,x:p.x+Math.sin(p.rot)*0.9,z:p.z+Math.cos(p.rot)*0.9,y:0.55,archetypeId:'networkRecorder',name:a.name||'Network video recorder',family:'security',dimensions:{width:0.38,height:0.16,depth:0.32},condition,damage:[],components,opened:false,dismantled:false,deployedRecorder:{powered:true,battery:{def:battery.def,condition:battery.condition,charge:battery.charge??1},connections:structuredClone(a.connections),state:'online',networkRangeMetres:30}};
+    this.state.world.objects.push(object);this.state.player.inventory.parts.splice(bi,1);this.state.deviceAssemblies=this.state.deviceAssemblies.filter(v=>v.id!==assemblyId);
+    return{ok:true as const,object,message:'Network video recorder deployed. Online cameras within 30 metres can be monitored through its yard network.'};
+  }
+
+  recorderCameras(recorderId:string):WorldObjectInstance[]{
+    const recorder=this.state.world.objects.find(o=>o.id===recorderId)?.deployedRecorder;
+    const source=this.state.world.objects.find(o=>o.id===recorderId);
+    if(!recorder||!source||!recorder.powered||recorder.state!=='online')return[];
+    return this.state.world.objects.filter(o=>o.deployedCamera?.powered&&o.deployedCamera.state==='online'&&Math.hypot(o.x-source.x,o.z-source.z)<=recorder.networkRangeMetres).sort((a,b)=>a.id.localeCompare(b.id));
+  }
+
   adjustCameraFov(objectId:string,deltaDegrees:number):boolean {
     const camera=this.state.world.objects.find(object=>object.id===objectId)?.deployedCamera;
     if(!camera||!camera.powered)return false;
@@ -213,6 +235,17 @@ export class Sim {
       const previous=new Set(c.detectedTargets),current=supplied?result.detectedTargets:[],entered=current.filter(label=>!previous.has(label));
       if(entered.length){c.recordings??=[];c.recordings.push({timeHours:this.state.clock,targets:entered});if(c.recordings.length>32)c.recordings.splice(0,c.recordings.length-32);}
       c.battery.charge=load.remainingCharge;c.state=supplied?result.state:'offline';c.detectedTargets=current;c.detectionCount=c.detectedTargets.length;
+    }
+  }
+
+  private updateDeployedRecorders(seconds:number){
+    const hours=seconds*RULES.gameHoursPerSecond;
+    for(const object of this.state.world.objects){const recorder=object.deployedRecorder;if(!recorder)continue;
+      if(!recorder.powered){recorder.state='offline';continue;}
+      const assembly:DeviceAssembly={id:object.id,name:object.name,components:object.components,connections:recorder.connections,tests:[]};
+      const result=simulateNetworkRecorder(assembly),supplied=recorder.battery.charge>0.001&&recorder.battery.condition>=0.2;
+      const load=applyBatteryLoad({id:object.id+':battery',kind:'battery',condition:recorder.battery.condition,charge:recorder.battery.charge},result.state==='online'&&supplied?3.5:0.1,hours);
+      recorder.battery.charge=load.remainingCharge;recorder.state=supplied?result.state:'offline';
     }
   }
 
@@ -513,6 +546,7 @@ export class Sim {
       this.devicePowerTime = 0;
       this.updateDeployedRadios(elapsed);
       this.updateDeployedCameras(elapsed);
+      this.updateDeployedRecorders(elapsed);
     }
 
     if (this.wantInteract) {
@@ -731,6 +765,7 @@ export class Sim {
     if (!p.inVehicle) {
       const object = this.nearestWorldObject();
       if (object) {
+        if(object.deployedRecorder){object.deployedRecorder.powered=!object.deployedRecorder.powered;object.deployedRecorder.state=object.deployedRecorder.powered?'online':'offline';return;}
         if(object.deployedCamera){object.deployedCamera.powered=!object.deployedCamera.powered;if(!object.deployedCamera.powered){object.deployedCamera.state='offline';object.deployedCamera.detectedTargets=[];object.deployedCamera.detectionCount=0;}return;}
         if (object.deployedRadio) {
           object.deployedRadio.powered = !object.deployedRadio.powered;
@@ -797,7 +832,8 @@ export class Sim {
     return this.state.world.objects
       .filter((object) =>
         (!!object.deployedRadio && !object.deployedRadio.powered && object.deployedRadio.battery.charge < 0.999) ||
-        (!!object.deployedCamera && !object.deployedCamera.powered && object.deployedCamera.battery.charge < 0.999))
+        (!!object.deployedCamera && !object.deployedCamera.powered && object.deployedCamera.battery.charge < 0.999) ||
+        (!!object.deployedRecorder && !object.deployedRecorder.powered && object.deployedRecorder.battery.charge < 0.999))
       .map((object) => ({ object, distance: Math.hypot(object.x - station.x, object.z - station.z) }))
       .filter((item) => item.distance <= 3)
       .sort((a, b) => a.distance - b.distance)[0]?.object;
@@ -831,6 +867,7 @@ export class Sim {
       const device = this.nearbyChargeableDevice();
       if (device?.deployedRadio) device.deployedRadio.battery.charge = Math.min(1, device.deployedRadio.battery.charge + gameHours * 0.5);
       else if (device?.deployedCamera) device.deployedCamera.battery.charge = Math.min(1, device.deployedCamera.battery.charge + gameHours * 0.5);
+      else if (device?.deployedRecorder) device.deployedRecorder.battery.charge = Math.min(1, device.deployedRecorder.battery.charge + gameHours * 0.5);
     }
     if (battery && (battery.charge ?? 1) < 0.05 && this.state.circuit.lastTest?.status === 'powered') {
       this.state.circuit.lastTest = testCircuit(this.state.circuit, this.state.clock);
@@ -846,8 +883,8 @@ export class Sim {
     if (!battery && !device) return 'Fit a battery at the electronics bench before charging';
     if (battery && (battery.charge ?? 1) >= 0.999 && !device) return 'Generator idle: circuit battery is fully charged';
     if (generator.fuelHours <= 0 && this.state.player.inventory.fuel < 1) return 'Generator: collect a fuel can';
-    const target = device?.deployedRadio ? 'radio' : device?.deployedCamera ? 'camera' : '';
-    const charge = device?.deployedRadio?.battery.charge ?? device?.deployedCamera?.battery.charge;
+    const target = device?.deployedRadio ? 'radio' : device?.deployedCamera ? 'camera' : device?.deployedRecorder ? 'recorder' : '';
+    const charge = device?.deployedRadio?.battery.charge ?? device?.deployedCamera?.battery.charge ?? device?.deployedRecorder?.battery.charge;
     return device && target ? `Start generator to charge nearby ${target} (${Math.round((charge ?? 0) * 100)}% battery)` : `Start generator (${generator.fuelHours.toFixed(1)} hours stored)`;
   }
 
@@ -1108,6 +1145,7 @@ export class Sim {
     const p = this.state.player;
     if (p.inVehicle) return;
     const object = this.nearestWorldObject();
+    if(object?.deployedRecorder){const d=object.deployedRecorder,recovered=object.components.map(v=>({...structuredClone(v),recovered:true,interfaces:[...v.interfaces],faults:[...v.faults]}));if(p.inventory.recoveredComponents.length+recovered.length>500||p.inventory.parts.length>=100)return;p.inventory.recoveredComponents.push(...recovered);p.inventory.parts.push({def:d.battery.def,condition:d.battery.condition,charge:d.battery.charge});this.state.world.objects=this.state.world.objects.filter(v=>v.id!==object.id);return;}
     if(object?.deployedCamera){const c=object.deployedCamera,recovered=object.components.map(v=>({...structuredClone(v),recovered:true,interfaces:[...v.interfaces],faults:[...v.faults]}));if(p.inventory.recoveredComponents.length+recovered.length>500||p.inventory.parts.length>=100)return;p.inventory.recoveredComponents.push(...recovered);p.inventory.parts.push({def:c.battery.def,condition:c.battery.condition,charge:c.battery.charge});this.state.world.objects=this.state.world.objects.filter(v=>v.id!==object.id);return;}
     if (object?.deployedRadio) {
       const radio = object.deployedRadio;
@@ -1230,6 +1268,13 @@ export class Sim {
     const p = this.state.player;
     if (!p.inVehicle) {
       const object = this.nearestWorldObject();
+      if(object?.deployedRecorder){
+        const d=object.deployedRecorder,b=Math.round(d.battery.charge*100),cameras=this.recorderCameras(object.id);
+        out.push({control:'interact',text:(d.powered?'Switch recorder off':'Switch recorder on')+' · '+d.state.toUpperCase()+' · battery '+b+'% · '+cameras.length+' camera(s) on network'});
+        out.push({control:'inspect',text:'Pick up recorder and recover its components and battery'});
+        if(d.powered&&d.state==='online'&&cameras.length)out.push({control:'cameraView',text:'Open remote CCTV console'});
+        return out;
+      }
       if(object?.deployedCamera){
         const c=object.deployedCamera,b=Math.round(c.battery.charge*100),targets=c.detectedTargets.length?c.detectedTargets.join(', '):'no targets in view';
         const station=this.nearestGenerator(),charging=!c.powered&&this.state.generator.running&&!!station&&Math.hypot(object.x-station.x,object.z-station.z)<=3;
