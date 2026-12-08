@@ -38,7 +38,7 @@ export function buildGarageStreet(seed: number): World {
   // Small decorative scatter still uses a seeded RNG, fixed so the street never changes.
   const rng = createRng(0x9a4a6e);
   const objects = [
-    instantiateWorldObject('portableRadio', 'yard-radio-001', createRng(seed ^ 0x52414449), { x: 56.1, z: -26.3, y: 0.92 }),
+    instantiateWorldObject('portableRadio', 'yard-radio-001', createRng(seed ^ 0x52414449), { x: 55.8, z: -29.2, y: 0.08 }),
   ];
 
   const ground: Ground[] = [];
@@ -265,7 +265,7 @@ export function buildGarageStreet(seed: number): World {
   add({ x: 62.5, z: -29.2, w: 1.8, h: 0.7, d: 1.3, rot: 0.3, color: 'rust' });
 
   // A damaged radio sits on a work surface: the first component-level salvage target.
-  add({ id: 'yard-radio-visual', x: 56.1, z: -26.3, y: 0.92, w: 0.28, h: 0.14, d: 0.18, color: 'ink', solid: false });
+  add({ id: 'yard-radio-visual', x: 55.8, z: -29.2, y: 0.08, w: 0.28, h: 0.14, d: 0.18, color: 'ink', solid: false });
 
   // Your dead box-van rig, in the middle of the yard.
   vehicles.push(deadBoxVan({ id: 'van', x: yardCx + 1, z: -18, rot: 0 }));
