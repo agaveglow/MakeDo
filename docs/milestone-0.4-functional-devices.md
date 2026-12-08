@@ -152,7 +152,7 @@ Switch playtest: approach the starter-yard switch and confirm the eight-port har
 
 ### Physical Ethernet patch leads
 
-Both map presets now contain recoverable Ethernet cable coils. Each pickup adds one 25 m patch lead to the player's inventory. The shared world-management menu includes a physical network panel: select two deployed network devices, choose a free port on each, and install a cable. The simulation validates device types, port ranges, occupied ports and cable length. Unplugging a lead returns it to inventory. Cable runs are rendered between their endpoint devices and persist in save version 10.
+Both map presets now contain recoverable Ethernet cable coils. Each pickup adds one 25 m patch lead to the player's inventory. The shared world-management menu includes a physical network panel: select two deployed network devices, choose a free port on each, and install a cable. The simulation validates device types, port ranges, occupied ports and cable length. Unplugging a lead returns it to inventory. Cable runs are rendered between their endpoint devices and persist in save version 11.
 
 The recorder's network graph now combines wireless reachability with explicit cable adjacency. A powered switch can forward traffic between wired ports and its experimental wireless bridge; cameras can be wired directly to a switch or recorder. A cable with condition below 20% is treated as disconnected by the topology resolver. The current UI supports installation and removal; automated wear, deliberate cable damage and repair tools remain future work.
 
