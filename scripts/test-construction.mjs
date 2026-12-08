@@ -58,7 +58,7 @@ try {
   assert.equal(floating.construction?.supported, false);
 
 
-  console.log('Construction tests passed: catalogue, block creation, placement boundaries, overlap, player clearance, floor collision and dismantle refunds.');
+  console.log('Construction tests passed: catalogue, rotated placement, boundaries, overlap, player clearance, attachment links, support propagation, floor collision and dismantle refunds.');
 } finally {
   await server.close();
 }
