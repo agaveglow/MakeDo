@@ -1,5 +1,8 @@
 # Engineering simulation roadmap
 
+> **Status note:** This roadmap contains historical implementation notes from earlier milestones. Some baseline statements below predate recovered-component assemblies, deployed devices, CCTV networking, physical Ethernet and construction support/load work. The current system inventory and remaining gaps are maintained in [the whole-project review](whole-project-review-and-catch-up-plan.md).
+
+
 This document translates the engineering sandbox direction into a staged technical plan based on the current prototype. It is deliberately more specific than the workshop catalogue: it identifies what the simulation already represents, what it does not yet represent, and how to expand without replacing working foundations unnecessarily.
 
 ## Current prototype baseline
