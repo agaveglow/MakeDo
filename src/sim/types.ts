@@ -225,6 +225,8 @@ export interface CircuitComponent {
   condition: number;
   /** Battery state of charge, 0 to 1. */
   charge?: number;
+  /** Resistor value in ohms; the player can change it on the bench. */
+  resistanceOhms?: number;
   /** A switch starts open; toggling it controls continuity. */
   closed?: boolean;
 }
