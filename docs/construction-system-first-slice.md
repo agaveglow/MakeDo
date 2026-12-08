@@ -127,3 +127,11 @@ Derived connections now carry a joint type, condition, gameplay strength rating 
 - **Resting** — overlapping stacked bearing contact (35/100); transfers compression without requiring fasteners.
 
 The rating is a deliberately simple gameplay value scaled by the weakest connected member's condition. It is not a real-world load capacity and is not yet used by a force or stress solver. Joint descriptions are derived from component condition and geometry, then exposed in the close-range construction inspection readout. This makes connection failures visible and gives future load, damage and repair systems a concrete joint-level data model.
+
+## Joint strength affects structural stability
+
+Joint strength is now part of the support calculation, not just inspection data. A joint with a gameplay rating of at least 20/100 can transfer support; a weaker joint remains physically connected and visible in inspection but no longer carries the structural load path. This creates an intermediate failure state between a healthy connection and a completely detached assembly.
+
+The rating is the joint's base gameplay value scaled by the weakest connected member condition. For example, a resting joint has a base rating of 35; at 50% condition its rating rounds to 18 and it cannot carry support. Repairing the fastener/member condition can raise the joint above the threshold and restore support. Inspection labels each joint as load-bearing or below the load threshold.
+
+This is a deterministic gameplay threshold, not a real structural load calculation. It does not yet account for the number of floors, mass, wind, bending moments, or forces acting on a connection.
