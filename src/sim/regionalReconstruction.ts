@@ -16,6 +16,10 @@ export interface RegionEntity {
   provenance: 'generated' | 'player' | 'authored' | 'protected';
   /** Whether the operation may move, modify or remove this entity. */
   protected?: boolean;
+  /** Human-readable identity and inspection notes supplied by the world index. */
+  label?: string;
+  details?: string[];
+  materials?: string[];
 }
 
 export interface RegionalMachine {
