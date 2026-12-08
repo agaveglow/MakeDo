@@ -130,7 +130,7 @@ export function parseContentMod(raw: string): ModPackResult {
         (item.minVersion === undefined || (typeof item.minVersion === 'string' && VERSION.test(item.minVersion))))) {
     return { ok: false, error: 'The mod dependency list is invalid.' };
   }
-  const conflicts = manifest.conflicts;
+  const conflicts = manifest.conflicts as string[];
   if (!stringList(conflicts, 24, 64) || !conflicts.every((id) => MOD_ID.test(id))) {
     return { ok: false, error: 'The mod conflict list is invalid.' };
   }
@@ -139,7 +139,9 @@ export function parseContentMod(raw: string): ModPackResult {
       !value.content.worldObjects.every((item) => validateArchetype(item, manifest.id))) {
     return { ok: false, error: 'The mod content is invalid. Only namespaced world-object archetypes are currently supported.' };
   }
-  const ids = value.content.worldObjects.map((item) => (item as WorldObjectArchetype).id);
+  const worldObjects = value.content.worldObjects as WorldObjectArchetype[];
+  const dependencies = manifest.dependencies as ModDependency[];
+  const ids = worldObjects.map((item) => item.id);
   if (new Set(ids).size !== ids.length) return { ok: false, error: 'The mod contains duplicate world-object IDs.' };
   return {
     ok: true,
@@ -152,10 +154,10 @@ export function parseContentMod(raw: string): ModPackResult {
         version: manifest.version,
         gameVersion: manifest.gameVersion,
         description: manifest.description,
-        dependencies: manifest.dependencies.map((item) => ({ ...item })),
-        conflicts: [...manifest.conflicts],
+        dependencies: dependencies.map((item) => ({ ...item })),
+        conflicts: [...conflicts],
       },
-      content: { worldObjects: value.content.worldObjects as WorldObjectArchetype[] },
+      content: { worldObjects },
     },
   };
 }
