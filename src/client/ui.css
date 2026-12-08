@@ -337,6 +337,74 @@ h2,
   color: var(--teal);
   font-size: .84em;
 }
+.network-management {
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid rgba(57, 169, 181, 0.55);
+  background: rgba(36, 42, 57, 0.72);
+}
+.network-management h3 {
+  margin-top: 0;
+}
+.network-cable-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 12px;
+}
+.network-cable-controls label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: var(--sky);
+  font-size: .84em;
+}
+.network-cable-controls select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--teal);
+  background: #171923;
+  color: var(--sand);
+  padding: 8px;
+  font: .9em Karla, sans-serif;
+}
+.network-cable-controls button {
+  align-self: end;
+}
+.network-status {
+  margin: 10px 0;
+  color: var(--teal);
+  font-size: .84em;
+}
+.network-links {
+  display: grid;
+  gap: 6px;
+}
+.network-link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid rgba(140, 167, 176, .25);
+  padding-top: 7px;
+  color: var(--sand);
+  font-size: .82em;
+}
+.network-link-row span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.network-link-row button {
+  flex-shrink: 0;
+}
+@media (max-width: 560px) {
+  .network-cable-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .network-link-row {
+    align-items: flex-start;
+  }
+}
 .world-menu button {
   border: 1px solid var(--teal);
   background: #242A39;
