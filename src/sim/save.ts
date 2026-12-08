@@ -107,6 +107,8 @@ function isWorldObject(value: unknown): value is WorldObjectInstance {
         Number.isFinite(radio.volume) && radio.volume >= 0 && radio.volume <= 1 &&
         typeof radio.powered === 'boolean' &&
         !!radio.battery && typeof radio.battery.def === 'string' &&
+        Object.prototype.hasOwnProperty.call(PARTS, radio.battery.def) &&
+        PARTS[radio.battery.def as keyof typeof PARTS].slot === 'battery' &&
         Number.isFinite(radio.battery.condition) && radio.battery.condition >= 0 && radio.battery.condition <= 1 &&
         Number.isFinite(radio.battery.charge) && radio.battery.charge >= 0 && radio.battery.charge <= 1 &&
         Array.isArray(radio.connections) && radio.connections.every(isAssemblyConnection) &&

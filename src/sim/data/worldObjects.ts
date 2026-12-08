@@ -7,6 +7,7 @@
  */
 
 import type { Rng } from '../rng';
+import type { PartId } from './modules';
 
 export type ObjectFamily =
   | 'gadget'
@@ -89,7 +90,7 @@ export interface WorldObjectInstance {
     frequencyMHz: number;
     volume: number;
     powered: boolean;
-    battery: { def: string; condition: number; charge: number };
+    battery: { def: PartId; condition: number; charge: number };
     connections: Array<{
       id: string;
       a: { componentId: string; interfaceId: string };

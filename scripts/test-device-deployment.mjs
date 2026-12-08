@@ -67,7 +67,16 @@ try {
   const parsed = parseSave(JSON.stringify(createSave(sim.state)));
   assert.ok(parsed, 'deployed radio should survive strict save parsing');
   assert.equal(parsed.state.world.objects.find((item) => item.id === radio.id).deployedRadio.battery.charge, pausedCharge);
-  console.log('Device deployment tests passed: assembly validation, battery consumption, power toggle and save/load validation.');
+
+  sim.send({ type: 'inspect' });
+  sim.step();
+  assert.equal(sim.state.world.objects.some((item) => item.id === radio.id), false, 'Inspect should pick up a deployed radio');
+  assert.equal(sim.state.player.inventory.recoveredComponents.length, 5, 'pickup should return every original component');
+  assert.equal(sim.state.player.inventory.parts.length, 1, 'pickup should return the fitted battery');
+  assert.equal(sim.state.player.inventory.parts[0].charge, pausedCharge, 'battery charge should be preserved on pickup');
+  const recoveredSave = parseSave(JSON.stringify(createSave(sim.state)));
+  assert.ok(recoveredSave, 'picked-up radio components should survive save parsing');
+  console.log('Device deployment tests passed: assembly validation, tuning, volume, battery use, power toggle, pickup and save/load.');
 } finally {
   await server.close();
 }

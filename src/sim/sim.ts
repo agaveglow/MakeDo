@@ -693,6 +693,12 @@ export class Sim {
       if (object) {
         if (object.deployedRadio) {
           object.deployedRadio.powered = !object.deployedRadio.powered;
+          if (!object.deployedRadio.powered) {
+            object.deployedRadio.state = 'unpowered';
+            object.deployedRadio.stationName = null;
+            object.deployedRadio.signalQuality = 0;
+            object.deployedRadio.audioLevel = 0;
+          }
           return;
         }
         object.opened = !object.opened;
@@ -1039,6 +1045,21 @@ export class Sim {
     const p = this.state.player;
     if (p.inVehicle) return;
     const object = this.nearestWorldObject();
+    if (object?.deployedRadio) {
+      const radio = object.deployedRadio;
+      const recovered = object.components.map((component) => ({
+        ...structuredClone(component), recovered: true,
+        interfaces: [...component.interfaces], faults: [...component.faults],
+      }));
+      if (p.inventory.recoveredComponents.length + recovered.length > 500 ||
+          p.inventory.parts.length >= 100) return;
+      p.inventory.recoveredComponents.push(...recovered);
+      p.inventory.parts.push({
+        def: radio.battery.def, condition: radio.battery.condition, charge: radio.battery.charge,
+      });
+      this.state.world.objects = this.state.world.objects.filter((item) => item.id !== object.id);
+      return;
+    }
     if (object?.opened) {
       const component = object.components.find((part) => !part.recovered);
       if (component) {
@@ -1150,6 +1171,7 @@ export class Sim {
         const battery = Math.round(radio.battery.charge * 100);
         const reception = radio.stationName ? radio.stationName + ' · ' + radio.frequencyMHz.toFixed(1) + ' MHz' : radio.state.toUpperCase();
         out.push({ control: 'interact', text: (radio.powered ? 'Switch radio off' : 'Switch radio on') + ' · ' + reception + ' · battery ' + battery + '%' });
+        out.push({ control: 'inspect', text: 'Pick up radio and recover its components and battery' });
         out.push({ control: 'radioTuneDown', text: 'Tune down 0.1 MHz' });
         out.push({ control: 'radioTuneUp', text: 'Tune up 0.1 MHz' });
         out.push({ control: 'radioVolumeDown', text: 'Lower volume 5%' });

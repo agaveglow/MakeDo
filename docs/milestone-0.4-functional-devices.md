@@ -59,7 +59,7 @@ A missing or faulty path must prevent the corresponding behaviour. A connected b
 - A powered but incomplete device reports its faults and never claims to be receiving.
 - Device state is deterministic for identical assembly and environment inputs.
 - Battery consumption and generator charging are driven by simulation time, not UI frame rate.
-- Deploying and saving a device preserves component identity and ownership. (Pickup/recovery of deployed devices remains outstanding.)
+- Deploying and saving a device preserves component identity and ownership. (Inspect picks up the device and returns the exact components and remaining battery charge; moving/repositioning remains outstanding.)
 - Existing vehicle, salvage, electronics, survey, save-slot and workbench regression tests remain green.
 
 ## Design constraints
