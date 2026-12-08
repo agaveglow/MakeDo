@@ -247,6 +247,12 @@ export function parseSave(raw: string): SaveFile | undefined {
           !Number.isFinite(link.condition) || link.condition < 0 || link.condition > 1) return undefined;
       const aPort = link.a.deviceId + ':' + link.a.port, bPort = link.b.deviceId + ':' + link.b.port;
       if (usedNetworkPorts.has(aPort) || usedNetworkPorts.has(bPort)) return undefined;
+      const endpointPorts=(deviceId:string)=>{
+        const device=candidate.world.objects.find(object=>object.id===deviceId);
+        if(!device)return 0;
+        return device.deployedSwitch?.portCount??(device.deployedCamera||device.deployedRecorder?1:0);
+      };
+      if(link.a.port>endpointPorts(link.a.deviceId)||link.b.port>endpointPorts(link.b.deviceId))return undefined;
       usedNetworkPorts.add(aPort); usedNetworkPorts.add(bPort); networkLinkIds.add(link.id);
     }
     candidate.world.mapId ??= 'graft';
