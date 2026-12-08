@@ -7,7 +7,7 @@ import { RULES, Sim, clockParts } from '../sim/sim';
 import { createSave, LEGACY_SAVE_KEYS, parseSave, SAVE_KEY } from '../sim/save';
 import { deleteSaveSlot, listSaveSlots, readSaveSlot, renameSaveSlot, writeSaveSlot } from '../sim/saveSlots';
 import type { GameState } from '../sim/types';
-import { connectAssemblyComponents, createDeviceAssembly, installRecoveredComponent, returnAssemblyComponent, toBuildInstance, validateDeviceAssembly, type DeviceAssembly } from '../sim/deviceAssembly';
+import { compatibleInterfacePairs, connectAssemblyComponents, createDeviceAssembly, installRecoveredComponent, returnAssemblyComponent, toBuildInstance, validateDeviceAssembly, type DeviceAssembly } from '../sim/deviceAssembly';
 import { diagnoseAssembly } from '../sim/componentDiagnostics';
 import { shared } from './clearLine';
 import { Input } from './input';
@@ -395,10 +395,12 @@ async function start() {
     elAssemblyInterface.replaceChildren();
     const left = selected.find((component) => component.id === elAssemblyLeft.value);
     const right = selected.find((component) => component.id === elAssemblyRight.value);
-    const common = left && right ? left.interfaces.filter((value) => right.interfaces.includes(value)) : [];
-    for (const value of common) elAssemblyInterface.appendChild(makeOption(value, value));
-    elAssemblyInterface.disabled = common.length === 0;
-    elWorkbench.querySelector('.assembly-connect')!.toggleAttribute('disabled', common.length === 0);
+    const pairs = left && right ? compatibleInterfacePairs(left.interfaces, right.interfaces) : [];
+    for (const pair of pairs) {
+      elAssemblyInterface.appendChild(makeOption(pair.label, pair.aInterface + '::' + pair.bInterface));
+    }
+    elAssemblyInterface.disabled = pairs.length === 0;
+    elWorkbench.querySelector('.assembly-connect')!.toggleAttribute('disabled', pairs.length === 0);
     elAssemblyParts.replaceChildren();
     for (const component of selected) {
       const row = document.createElement('div');
@@ -486,9 +488,11 @@ async function start() {
   elAssemblyLeft.addEventListener('change', refreshInterfaceOptions);
   elAssemblyRight.addEventListener('change', refreshInterfaceOptions);
   q('.assembly-connect').addEventListener('click', () => {
+    const [leftInterface, rightInterface] = elAssemblyInterface.value.split('::');
+    if (!leftInterface || !rightInterface) { elAssemblyStatus.textContent = 'Select a compatible interface pair first.'; return; }
     const result = connectAssemblyComponents(deviceAssembly,
-      { componentId: elAssemblyLeft.value, interfaceId: elAssemblyInterface.value },
-      { componentId: elAssemblyRight.value, interfaceId: elAssemblyInterface.value });
+      { componentId: elAssemblyLeft.value, interfaceId: leftInterface },
+      { componentId: elAssemblyRight.value, interfaceId: rightInterface });
     if (result.issues.length) { elAssemblyStatus.textContent = result.issues.join(' '); return; }
     deviceAssembly = result.assembly;
     persistDeviceAssembly();
