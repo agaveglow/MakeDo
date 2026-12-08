@@ -70,6 +70,7 @@ export function buildMoorlandDepot(seed: number, modArchetypes: WorldObjectArche
     { id: 'moor-salvage-components', kind: 'components' as const, x: 45, z: -12, amount: 3 },
     { id: 'moor-salvage-timber', kind: 'timber' as const, x: -18, z: -25, amount: 4 },
     { id: 'moor-salvage-fuel', kind: 'fuel' as const, x: 12, z: 18, amount: 2 },
+    { id: 'moor-salvage-patch-leads', kind: 'cables' as const, x: 39, z: -15, amount: 3 },
     { id: 'moor-salvage-copper', kind: 'components' as const, x: -40, z: -28, amount: 4 },
   ];
 
