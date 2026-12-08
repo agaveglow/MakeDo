@@ -25,6 +25,7 @@ export function repairComponent(
     issues.push('Repair stock must be a non-negative whole number.');
   }
   if (issues.length) return { component, componentsRemaining: Math.max(0, Math.floor(availableComponents || 0)), repairedFault: null, conditionGain: 0, issues };
+  if (!Number.isFinite(component.condition) || component.condition < 0 || component.condition > 1) issues.push('Component condition is invalid; repair was not applied.');
   if (!component.recovered) issues.push('Recover the component before servicing it.');
   if (availableComponents < 1) issues.push('One unit of workshop components stock is required.');
   if (component.condition >= 1) issues.push('This component is already at maximum condition.');
