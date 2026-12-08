@@ -136,6 +136,7 @@ async function start() {
   scene.fog = new THREE.Fog(0xdceff0, shared.uFogNear.value, shared.uFogFar.value);
   const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 600);
   let monitoredCameraId: string | null = null;
+  let monitoredRecorderId: string | null = null;
   const feedCamera = new THREE.PerspectiveCamera(90, window.innerWidth / window.innerHeight, 0.1, 120);
 
   window.addEventListener('resize', () => {
@@ -195,6 +196,7 @@ async function start() {
         <button type="button" data-touch-control="survey" data-touch-group="always">SCAN</button>
         <button type="button" data-touch-control="cameraView" data-touch-group="walking">CCTV</button>
         <button type="button" data-touch-control="cameraHistory" data-touch-group="walking">HISTORY</button>
+        <button type="button" data-touch-control="cameraNext" data-touch-group="walking">NEXT CAM</button>
         <button type="button" data-touch-control="radioTuneDown" data-touch-group="walking">TUNE −</button>
         <button type="button" data-touch-control="radioTuneUp" data-touch-group="walking">TUNE +</button>
         <button type="button" data-touch-control="radioVolumeDown" data-touch-group="walking">VOL −</button>
@@ -357,7 +359,7 @@ async function start() {
   const elTouchControls = q('.touch-controls');
   const elTouchStick = q('.touch-stick');
   const elTouchKnob = q('.touch-stick-knob');
-  const touchControlNames = ['interact', 'inspect', 'survey', 'cameraView', 'cameraHistory', 'handbrake', 'run', 'tow', 'buildMode', 'buildPlace', 'buildDismantle', 'buildPieceNext', 'buildRotateRight', 'buildPartNext', 'buildRepair', 'buildRepairPart', 'buildReplacePart'] as const;
+  const touchControlNames = ['interact', 'inspect', 'survey', 'cameraView', 'cameraHistory', 'cameraNext', 'handbrake', 'run', 'tow', 'buildMode', 'buildPlace', 'buildDismantle', 'buildPieceNext', 'buildRotateRight', 'buildPartNext', 'buildRepair', 'buildRepairPart', 'buildReplacePart'] as const;
   for (const control of touchControlNames) {
     const button = hud.querySelector(`[data-touch-control="${control}"]`);
     if (!button) continue;
@@ -1053,6 +1055,7 @@ async function start() {
       elRadioResult.textContent = result.message + ' The radio exists in memory, but the recovery save could not be written. Save the world before leaving.';
     }
   });
+  const recorderDeployButton=document.createElement('button');recorderDeployButton.type='button';recorderDeployButton.className='recorder-deploy';recorderDeployButton.textContent='Deploy network video recorder';recorderDeployButton.addEventListener('click',()=>{persistDeviceAssembly();const result=sim.deployNetworkRecorder(deviceAssembly.id);if(!result.ok){elRadioResult.textContent=result.message;return;}try{localStorage.setItem(SAVE_KEY,JSON.stringify(createSave(sim.state)));window.alert(result.message+'\\nThe world will reload to place the recorder in the scene.');window.location.reload();}catch{elRadioResult.textContent=result.message+' The recorder exists in memory, but the recovery save could not be written.';}});q('.radio-deploy').parentElement?.appendChild(recorderDeployButton);
   const cameraDeployButton=document.createElement('button');cameraDeployButton.type='button';cameraDeployButton.className='camera-deploy';cameraDeployButton.textContent='Deploy security camera';cameraDeployButton.addEventListener('click',()=>{persistDeviceAssembly();const result=sim.deploySecurityCamera(deviceAssembly.id);if(!result.ok){elRadioResult.textContent=result.message;return;}try{localStorage.setItem(SAVE_KEY,JSON.stringify(createSave(sim.state)));window.alert(result.message+'\\nThe world will reload to place the camera in the scene.');window.location.reload();}catch{elRadioResult.textContent=result.message+' The camera exists in memory, but the recovery save could not be written.';}});q('.radio-deploy').parentElement?.appendChild(cameraDeployButton);
   elRadioFrequency.addEventListener('input', refreshRadioReadout);
   elRadioVolume.addEventListener('input', refreshRadioReadout);
@@ -1285,20 +1288,30 @@ async function start() {
     const driving = p.inVehicle ? sim.vehicle(p.inVehicle) : undefined;
     if(input.pressed('cameraHistory')&&monitoredCameraId)showCameraHistory=!showCameraHistory;
     if(input.pressed('cameraView')){
-      if(monitoredCameraId)monitoredCameraId=null;
+      if(monitoredCameraId){monitoredCameraId=null;monitoredRecorderId=null;showCameraHistory=false;}
       else {
         const nearest=sim.state.world.objects.filter(o=>o.deployedCamera?.powered&&o.deployedCamera.state==='online')
           .map(o=>({object:o,distance:Math.hypot(p.x-o.x,p.z-o.z)})).filter(v=>v.distance<=2.4).sort((a,b)=>a.distance-b.distance)[0]?.object;
-        if(nearest)monitoredCameraId=nearest.id;
-        else cameraFeedLabel.textContent='NO ONLINE CAMERA WITHIN REACH';
+        if(nearest){monitoredCameraId=nearest.id;monitoredRecorderId=null;}
+        else {
+          const recorder=sim.state.world.objects.filter(o=>o.deployedRecorder?.powered&&o.deployedRecorder.state==='online')
+            .map(o=>({object:o,distance:Math.hypot(p.x-o.x,p.z-o.z)})).filter(v=>v.distance<=2.4).sort((a,b)=>a.distance-b.distance)[0]?.object;
+          const cameras=recorder?sim.recorderCameras(recorder.id):[];
+          if(recorder&&cameras.length){monitoredRecorderId=recorder.id;monitoredCameraId=cameras[0].id;showCameraHistory=false;}
+          else cameraFeedLabel.textContent='NO ONLINE CAMERA OR RECORDER WITHIN REACH';
+        }
       }
+    }
+    if(input.pressed('cameraNext')&&monitoredRecorderId&&monitoredCameraId){
+      const cameras=sim.recorderCameras(monitoredRecorderId),index=cameras.findIndex(o=>o.id===monitoredCameraId);
+      if(cameras.length)monitoredCameraId=cameras[(index+1+cameras.length)%cameras.length].id;
     }
     elTouchControls.querySelectorAll<HTMLElement>('[data-touch-group]').forEach((button) => {
       const group = button.dataset.touchGroup;
       const hidden = group === 'driving' ? !driving
         : group === 'walking' ? !!driving
           : group === 'build' ? !constructionMode : false;
-      button.classList.toggle('hidden', hidden || (button.dataset.touchControl==='cameraHistory'&&!monitoredCameraId));
+      button.classList.toggle('hidden', hidden || ((button.dataset.touchControl==='cameraHistory'||button.dataset.touchControl==='cameraNext')&&!monitoredCameraId) || (button.dataset.touchControl==='cameraNext'&&!monitoredRecorderId));
     });
     if (now - lastRadioRefresh >= 250) { refreshRadioReadout(); lastRadioRefresh = now; }
 
@@ -1587,13 +1600,15 @@ async function start() {
     let activeCamera: THREE.Camera = camera;
     if(monitoredCameraId){
       const source=sim.state.world.objects.find(o=>o.id===monitoredCameraId),device=source?.deployedCamera;
-      if(!source||!device||!device.powered||device.state!=='online')monitoredCameraId=null;
+      const recorderValid=!monitoredRecorderId||sim.recorderCameras(monitoredRecorderId).some(o=>o.id===monitoredCameraId);
+      if(!source||!device||!device.powered||device.state!=='online'||!recorderValid){monitoredCameraId=null;monitoredRecorderId=null;showCameraHistory=false;}
       else{
         feedCamera.position.set(source.x,source.y,source.z);
         const pitch=device.pitch??-0.08,horizontal=12*Math.cos(pitch);feedCamera.fov=device.fieldOfViewDegrees;feedCamera.updateProjectionMatrix();feedCamera.lookAt(source.x+Math.sin(device.yaw)*horizontal,source.y+Math.sin(pitch)*12,source.z+Math.cos(device.yaw)*horizontal);
         activeCamera=feedCamera;
         const detections=device.detectedTargets.length?device.detectedTargets.join(', '):'NO MOTION IN VIEW';
-        cameraFeedLabel.textContent='LIVE CCTV · '+source.name+' · '+Math.round(device.fieldOfViewDegrees)+'° · REC '+(device.recordings?.length??0)+' · '+detections+' · DRAG PAN/TILT · SCROLL ZOOM · Y / HISTORY · O EXIT';
+        const remote=monitoredRecorderId?sim.state.world.objects.find(o=>o.id===monitoredRecorderId):undefined;
+        cameraFeedLabel.textContent=(remote?'REMOTE CCTV · '+remote.name+' → ':'LIVE CCTV · ')+source.name+' · '+Math.round(device.fieldOfViewDegrees)+'° · REC '+(device.recordings?.length??0)+' · '+detections+' · DRAG PAN/TILT · SCROLL ZOOM · Y HISTORY · '+(remote?'PAGEDOWN NEXT · ':'')+'O EXIT';
         const history=(device.recordings??[]).slice(-6).reverse();
         cameraHistoryPanel.textContent='RECENT MOTION EVENTS\\n'+(history.length?history.map(event=>{const day=Math.floor(event.timeHours/24)+1,hour=Math.floor(event.timeHours%24),minute=Math.floor((event.timeHours%1)*60);return 'D'+day+' '+String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+'  '+event.targets.join(', ');}).join('\\n'):'No events recorded');
       }

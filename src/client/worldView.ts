@@ -134,6 +134,12 @@ function worldObjectVisual(instance: WorldObjectInstance): THREE.Group {
       sector.visible = false;
       group.add(sector);
     }
+  } else if (instance.archetypeId === 'networkRecorder') {
+    addBox(0.38,0.16,0.32,'slate',0,0,0);
+    addBox(0.31,0.095,0.012,'ink',0,0.018,0.168);
+    addBox(0.24,0.052,0.008,'teal',0,0.02,0.177);
+    addBox(0.045,0.045,0.012,'gritstone',0.13,-0.035,0.17);
+    for(let i=0;i<4;i++)addBox(0.018,0.018,0.008,'cream',-0.11+i*0.055,-0.045,0.17);
   } else {
     addBox(instance.dimensions.width, instance.dimensions.height, instance.dimensions.depth, 'slate', 0, 0, 0);
   }
