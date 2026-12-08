@@ -60,6 +60,9 @@ const world = {
   assert.equal(upper.construction?.supported, true);
   assert.ok(base.construction?.memberConnections?.frame?.includes(`${upper.id}:sheet`), 'wall frames should join to panel sheets');
   assert.ok(base.construction?.memberConnections?.fixings?.includes(`${upper.id}:mounts`), 'wall fixings should join to panel mounts');
+  assert.equal(base.construction?.joints?.find((joint) => joint.otherId === upper.id)?.type, 'resting', 'overlapping stacked pieces should form a bearing joint');
+  assert.equal(base.construction?.joints?.find((joint) => joint.otherId === neighbour.id)?.type, 'nailed', 'side-by-side timber walls should use a nailed joint');
+  assert.equal(upper.construction?.joints?.find((joint) => joint.otherId === base.id)?.strength, 35, 'resting joints should expose their gameplay strength rating');
   assert.equal(floating.construction?.supported, false);
 
   // Attachment requires real connection members and fasteners, not just nearby footprints.
@@ -72,6 +75,8 @@ const world = {
   assert.ok(jointBase.construction?.connections.includes(jointUpper.id));
   assert.ok(jointBase.construction?.memberConnections?.frame?.includes(`${jointUpper.id}:frame`), 'the frame should record its specific frame-to-frame joint');
   assert.ok(jointBase.construction?.memberConnections?.fixings?.includes(`${jointUpper.id}:fixings`), 'the fasteners should record their own joint');
+  assert.equal(jointBase.construction?.joints?.[0]?.type, 'nailed');
+  assert.equal(jointBase.construction?.joints?.[0]?.condition, 100);
   removeConstructionComponent(jointBase, 'fixings');
   refreshConstructionConnections(jointTest);
   assert.ok(!jointBase.construction?.connections.includes(jointUpper.id), 'missing fixings should break the structural joint');
