@@ -404,7 +404,7 @@ export class Sim {
     }
 
     // With no recovered item selected, E removes the next installed module or part.
-    for (let i = 0 as 0 | 1 | 2 | 3; i < 4; i = (i + 1) as 0 | 1 | 2 | 3) {
+    for (const i of [0, 1, 2, 3] as const) {
       const wheel = target.wheels[i];
       if (!wheel) continue;
       p.inventory.modules.push({ ref: { ...wheel }, wheelIndex: i });
