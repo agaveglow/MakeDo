@@ -2,11 +2,12 @@
 // same format can be used by a future desktop build or hosted simulation.
 
 import { MODULES, PARTS } from './data/modules';
-import type { PartRef, RecoveredModule, GameState } from './types';
+import { newCircuitBoard } from './data/electronics';
+import type { CircuitBoard, PartRef, RecoveredModule, GameState } from './types';
 
-export const SAVE_VERSION = 4;
-export const SAVE_KEY = 'makedo.save.v4';
-export const LEGACY_SAVE_KEYS = ['makedo.save.v3'] as const;
+export const SAVE_VERSION = 5;
+export const SAVE_KEY = 'makedo.save.v5';
+export const LEGACY_SAVE_KEYS = ['makedo.save.v4', 'makedo.save.v3'] as const;
 
 export interface SaveFile {
   version: typeof SAVE_VERSION;
@@ -48,6 +49,31 @@ function isRecoveredModule(value: unknown): value is RecoveredModule {
   return true;
 }
 
+/** Validate the small, self-contained electronics project before loading it. */
+function isCircuitBoard(value: unknown): value is CircuitBoard {
+  if (!value || typeof value !== 'object') return false;
+  const board = value as Partial<CircuitBoard>;
+  if (!Array.isArray(board.components) || !Array.isArray(board.connections)) return false;
+  if (!Number.isInteger(board.sourceIndex) || !Number.isInteger(board.targetIndex)) return false;
+  const ids = new Set<string>();
+  for (const part of board.components) {
+    if (!part || typeof part.id !== 'string' || ids.has(part.id)) return false;
+    if (!['battery', 'switch', 'resistor', 'led'].includes(part.kind)) return false;
+    if (!Number.isFinite(part.condition) || part.condition < 0 || part.condition > 1) return false;
+    if (part.closed !== undefined && typeof part.closed !== 'boolean') return false;
+    ids.add(part.id);
+  }
+  for (const wire of board.connections) {
+    if (!wire?.a || !wire?.b || !ids.has(wire.a.componentId) || !ids.has(wire.b.componentId)) return false;
+    if (![0, 1].includes(wire.a.terminal) || ![0, 1].includes(wire.b.terminal)) return false;
+    if (wire.a.componentId === wire.b.componentId) return false;
+  }
+  if (board.lastTest && (!['incomplete', 'open', 'short', 'reversed', 'powered'].includes(board.lastTest.status) ||
+      typeof board.lastTest.message !== 'string' || !Number.isFinite(board.lastTest.voltage) ||
+      !Number.isFinite(board.lastTest.testedAt))) return false;
+  return true;
+}
+
 /** Parse and minimally validate untrusted save text before it reaches the sim. */
 export function parseSave(raw: string): SaveFile | undefined {
   try {
@@ -56,7 +82,7 @@ export function parseSave(raw: string): SaveFile | undefined {
 
     const save = value as { version?: number; savedAt?: unknown; state?: unknown };
     const state = save.state;
-    if ((save.version !== 3 && save.version !== SAVE_VERSION) || !state || typeof state !== 'object') return undefined;
+    if (![3, 4, SAVE_VERSION].includes(save.version ?? -1) || !state || typeof state !== 'object') return undefined;
     if (typeof save.savedAt !== 'string') return undefined;
 
     const candidate = state as GameState;
@@ -73,6 +99,8 @@ export function parseSave(raw: string): SaveFile | undefined {
     if (!inventory.parts.every(isPartRef)) return undefined;
     // Version 3 predates recovered major modules; migrate it as an empty module bag.
     if (save.version === 3) inventory.modules = [];
+    if (save.version !== SAVE_VERSION) candidate.circuit = newCircuitBoard();
+    if (!isCircuitBoard(candidate.circuit)) return undefined;
     if (!Array.isArray(inventory.modules) || !inventory.modules.every(isRecoveredModule)) return undefined;
     if (!Number.isFinite(candidate.clock)) return undefined;
 
