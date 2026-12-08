@@ -623,3 +623,131 @@ Validation should be deterministic and testable. Requirement evaluators should c
 
 This separation allows the same creator to support tools, vehicles, electronics, robots, machines and science-fiction inventions without a separate recipe system for every item family.
 
+## Procedural worlds, buildings and recoverable object ecosystems
+
+### World-generation direction
+
+MakeDo should grow from the current authored Garage Street prototype into a seeded, procedurally generated world. Generation should create places that feel coherent and explorable rather than scattering unrelated buildings and loot containers across a map.
+
+The seed should determine a reproducible world layout. The same seed and generation version should recreate the same region, while different seeds produce different layouts, building combinations, object populations, damage patterns and discoveries. Important authored locations, story locations and player-owned property can remain deliberately placed where narrative or gameplay requires them.
+
+Generation should be layered:
+
+1. **Region layout:** terrain, roads, paths, waterways, boundaries, settlements and industrial zones.
+2. **District planning:** residential streets, commercial centres, industrial estates, rural properties, service yards, research sites and abandoned areas.
+3. **Building placement:** choose building footprints, orientation, construction style, access points and surrounding space appropriate to the district.
+4. **Building construction:** assemble buildings from reusable structural modules rather than treating every building as one opaque block.
+5. **Interior layout:** generate rooms, corridors, stairs, doors, windows, service spaces, furniture and infrastructure that fit the building's purpose.
+6. **Object population:** place plausible furniture, equipment, tools, appliances, machinery, personal effects, containers and loose materials.
+7. **Condition and events:** determine wear, damage, repairs, abandonment, contamination, power state, missing parts and signs of previous activity.
+8. **Discovery and persistence:** keep generated identities stable so a visited, searched, dismantled or modified location remains changed after saving and reloading.
+
+Generation should use reusable modules and constraints. A warehouse needs loading access, storage space and structural supports; a house needs rooms and domestic infrastructure; a workshop needs work areas, power and equipment. Randomness chooses among plausible arrangements, not whether basic architectural logic exists.
+
+### Buildings are assembled systems
+
+Buildings should be made from individually represented structural and service elements:
+- Foundations, floors, walls, partitions, ceilings and roof sections.
+- Doors, windows, shutters, stairs, ladders and access hatches.
+- Structural beams, columns, supports, braces and damaged sections.
+- Electrical supply, distribution boards, wiring, sockets, lights and backup power.
+- Plumbing, heating, ventilation, drainage and environmental controls.
+- Security systems, cameras, alarms, locks, access panels and network equipment.
+- Furniture, fixtures, storage, work surfaces and installed machinery.
+
+Not every element needs full simulation from the beginning. The data model should nevertheless allow an element to be inspected, damaged, repaired, removed or replaced independently where gameplay calls for it. Structural and service dependencies should matter: removing a support can destabilise a structure; cutting power can disable equipment; breaking a pipe can affect nearby spaces.
+
+Interiors must be real navigable spaces with meaningful access and occlusion. A building should not be an inaccessible box with a loot menu behind its door.
+
+### Every recoverable object has an identity
+
+The world should populate with object instances, not generic loot containers. An object instance is based on an archetype but receives its own identity and state.
+
+An object instance should support:
+- Archetype and model/geometry definition.
+- Unique instance ID and world location.
+- Manufacturer, model, age or provenance where relevant to the fiction.
+- Materials, dimensions, mass and physical properties.
+- Installed component instances and their assembly relationships.
+- Condition per component, not just one overall health value.
+- Specific faults, damage, missing parts and modifications.
+- Power state, stored energy, configuration, firmware or data where relevant.
+- Fasteners, access panels, connectors and dismantling methods.
+- Recovery history and whether components have already been removed.
+
+An archetype describes a family, such as a portable radio, cordless drill, desktop computer, generator, camera, vehicle, weapon or industrial controller. It does not dictate the exact state of every instance. Two radios can have different circuit boards, batteries, speakers, aerials, casing materials, faults and levels of wear.
+
+### Custom parts and component-level recovery
+
+Objects should be assembled from reusable component definitions and unique component instances. Components should expose their real properties and interfaces to the simulation.
+
+Examples:
+- A radio can contain a casing, speaker, antenna, tuning controls, circuit board, capacitors, resistors, integrated circuits, wiring, battery contacts and fasteners.
+- A damaged power tool can contain a motor, gearbox, trigger, battery pack, switchgear, chuck, bearings, casing and damaged cable.
+- A computer can contain a motherboard, processor, memory, storage, power supply, cooling system, connectors and expansion devices.
+- A vehicle can contain the existing modular rig components plus additional electrical, interior, control and body systems.
+- A weapon or other specialised device can be treated as a complete engineered object with its own component definitions, condition, interfaces, maintenance and safe handling rules, rather than a generic inventory icon.
+
+Recovery should preserve the identity and condition of the actual component instance. Removing a corroded motor should give the player that motor, with its measured condition and faults; it should not award a generic "motor part". If the player repairs or modifies it, those changes remain attached to that instance.
+
+Component definitions should be reusable across different object families. A switch, bearing, connector, motor or power cell may appear in many different devices. Compatibility should be based on properties and interfaces, not only matching names.
+
+### Damage should create different engineering problems
+
+Damage is localised and descriptive. Possible states include:
+- Cracked, bent, dented, warped or missing structural pieces.
+- Corrosion, contamination, moisture ingress and worn surfaces.
+- Burnt traces, failed components, damaged insulation and broken conductors.
+- Seized bearings, stripped threads, broken gears and worn mechanisms.
+- Flat, degraded, leaking or unstable power sources.
+- Broken displays, controls, sensors, connectors and protective covers.
+- Missing fasteners, improvised repairs, mismatched replacement parts and previous modifications.
+
+Damage must have consequences. A cracked casing may reduce protection; a bent shaft may introduce vibration; a burnt circuit may interrupt a signal; a seized bearing may prevent movement. Cosmetic damage can remain cosmetic, but any functional effect should be represented explicitly.
+
+The same damage should influence recovery choices. A careful dismantling approach may preserve a fragile board or connector, while prying or cutting may make the operation faster but damage nearby parts. Tools, access, skill, material and object condition determine the outcome.
+
+### Loot is the result of the world, not a reward table
+
+Object populations should follow the location's purpose, history and condition. A domestic property, repair shop, research laboratory, vehicle depot and abandoned factory should have different object ecosystems.
+
+Use generation rules to determine plausible object families and then construct individual instances. Avoid a generic crate that randomly awards unrelated high-value items. A container can hold objects, but those objects should have a reason to be there.
+
+Variation can come from:
+- Different manufacturers, product generations and component revisions.
+- Alternate component suppliers and quality grades.
+- Different material choices and construction methods.
+- Unique wear, faults, modifications and missing components.
+- Different contents, storage arrangements and signs of previous occupants.
+- Rare experimental devices or unusual materials placed in locations that support their discovery.
+
+Weapons, tools, gadgets, machinery and everyday objects should all follow the same instance/component framework. Their gameplay roles differ, but they should not require separate abstract loot systems.
+
+### Generated content must be reproducible and persistent
+
+Procedural generation must be deterministic for a given seed and generation version. Use stable sub-seeds or deterministic ID derivation for districts, buildings, interiors and object populations so adding a new decorative detail does not reshuffle every object in the world.
+
+Once the player interacts with a generated location, save its changed state:
+- Removed or recovered components.
+- Opened, locked, broken or repaired access points.
+- Moved or modified objects.
+- Damage, power and environmental state.
+- Player-built structures and installed equipment.
+- Discovered information and experimental observations.
+
+Use a generation version alongside the world seed. Save migrations should preserve existing authored worlds and player progress when the generation system evolves.
+
+### Implementation sequence
+
+Build this as a set of playable vertical slices:
+
+- **W0 — Seeded region variation:** deterministic terrain features, roads, district boundaries and points of interest while preserving the current Garage Street as a known test location.
+- **W1 — Modular building generator:** reusable shells, footprints, entrances, windows, roof variants and collision.
+- **W2 — Navigable interiors:** room graphs, partitions, doors, stairs, furniture and interior visibility.
+- **W3 — Object archetypes and instances:** unique IDs, component trees, condition, damage and world placement.
+- **W4 — Physical dismantling:** inspect, access, remove fasteners, open covers, disconnect and recover individual components with tool-dependent outcomes.
+- **W5 — Persistent generated world:** save changed buildings and object/component states with versioned migrations.
+- **W6 — Population and discovery depth:** larger object families, unusual gadgets, weapons, machinery, rare materials, environmental stories and experimental finds.
+
+The first end-to-end proof should be a generated workshop or small industrial building containing a damaged electronic device. The player enters, inspects the device, chooses how to open it, removes and tests individual components, then reuses a recovered component in a player-built device. This single loop validates world generation, interiors, object identity, damage, physical recovery, component simulation and creative construction together.
+
