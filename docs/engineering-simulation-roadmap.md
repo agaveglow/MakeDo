@@ -246,3 +246,16 @@ The interaction remains deliberately contextual: the player must be on foot, clo
 ### Axle-specific handling refinement
 
 The planar vehicle solver now uses rear-axle grip more heavily for lateral stability, while the handbrake shifts the response towards the front axle. Front tyre grip also limits available braking force because the current service-brake parts represent the front brake assembly. This is still an arcade-scale approximation, not a wheel-contact or suspension simulation.
+
+### Major module recovery and fitting
+
+The component loop now extends beyond batteries and brake parts:
+
+- Inspecting a wreck recovers one available wheel, engine, gearbox or body shell before moving on to its small service parts.
+- Recovered wheels retain their original corner index, so the player can fit them back into the corresponding position.
+- The workbench fits or swaps recovered engines, gearboxes, body shells and wheels. Displaced modules return to inventory.
+- With no recovered item carried, the workbench can remove installed modules and return them to inventory for later swaps.
+- Inventory and HUD now track recovered modules separately from small service parts.
+- Save format v4 adds module inventory and migrates existing v3 saves with an empty module bag.
+
+Structural frames are intentionally not loose inventory items yet: they define the rig's foundation and need a dedicated chassis-building workflow rather than a quick slot swap.
