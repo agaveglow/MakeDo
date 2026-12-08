@@ -25,7 +25,7 @@ Outputs:
 - Signal quality, audio level and estimated power draw.
 - Explicit faults and a player-readable explanation.
 
-The function currently provides the simulation seam and isolated regression tests. It is not yet connected to the in-world radio UI, a battery object, a station transmitter or audible playback.
+The function now drives a live receiver test in the recovered-component workbench. The client supplies the player's current position and a seeded signal sample from `src/sim/radioEnvironment.ts`; tuning and volume update the receiver result. The current test uses a clearly labelled 12 V workshop supply. It does not yet drain a fitted device battery, deploy a radio into the world or produce audible playback.
 
 ### Required component paths
 
@@ -42,17 +42,17 @@ A missing or faulty path must prevent the corresponding behaviour. A connected b
 
 1. **Simulation foundation** — radio operation contract, deterministic reception/tuning model, fault gating and regression tests. (Started.)
 2. **World power integration** — battery charge, voltage under load, consumption over simulation time, charging from the existing generator.
-3. **Signal environment** — seeded radio stations/transmitters with range, obstruction and signal strength; no global always-on reception.
-4. **Player interaction** — recoverable radio can be reassembled, deployed, switched on, tuned and adjusted in the world.
+3. **Signal environment** — seeded radio stations/transmitters with range, obstruction and signal strength; no global always-on reception. (Implemented as a deterministic world query and connected to the workbench receiver test.)
+4. **Player interaction** — recoverable radio can be reassembled, deployed, switched on, tuned and adjusted in the world. (Tuning and volume controls now work in the live workbench test; physical deployment remains outstanding.)
 5. **Feedback** — readable state, station, signal quality, power draw and faults; audio presentation can follow later without coupling audio playback to simulation rules.
 6. **Deployment lifecycle** — place, pick up, move, save/load and repair deployed devices without duplicating component ownership.
 7. **Second device** — apply the same contract to a security camera (sensor → processor → network/power) after radio deployment is stable.
 
 ## Acceptance criteria
 
-- A complete healthy radio receives a station only when the tuning frequency is within the defined capture range.
+- A complete healthy radio receives a station only when the tuning frequency is within the defined capture range. (Workbench receiver test implemented.)
 - An off-frequency radio does not report a station or produce audio output.
-- Signal strength affects reception quality and audio level.
+- Signal strength affects reception quality and audio level. (Seeded distance and obstruction model implemented; audio is represented as a level, not played.)
 - Volume affects audio output and power draw.
 - Missing power prevents operation.
 - Missing, damaged or faulty aerial, receiver, controls or speaker prevents full reception/audio behaviour.
