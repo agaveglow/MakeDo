@@ -2,6 +2,7 @@
 
 import type { ModId, ModSlot, ModuleId, PartId, PartSlot } from './data/modules';
 import type { ObjectComponentInstance, WorldObjectInstance } from './data/worldObjects';
+import type { SurveyRecord } from './survey';
 // Units: metres. The ground is the X/Z plane; Y is up.
 // Heading (yaw) is in radians: 0 faces +Z, positive turns towards +X.
 
@@ -270,6 +271,8 @@ export interface GameState {
   generator: GeneratorState;
   /** Game clock in in-game hours since the start of day 1 (8.0 = 08:00 on day 1). */
   clock: number;
+  /** Recent local survey records, newest last. */
+  surveys: SurveyRecord[];
   /** The tow rope, when one vehicle is towing another. */
   tow?: TowLink;
 }
@@ -306,6 +309,8 @@ export type Action =
   | { type: 'interact' }
   /** Recover one component from an opened nearby world object, or a vehicle wreck. */
   | { type: 'inspect' }
+  /** Run a local scan with the carried survey instrument. */
+  | { type: 'survey' }
   /** Hook up or unhook the tow rope. */
   | { type: 'tow' }
   /** Select the source component at the electronics bench. */
