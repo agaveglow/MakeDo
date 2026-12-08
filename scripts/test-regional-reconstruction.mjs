@@ -3,7 +3,7 @@ import { createServer } from 'vite';
 
 const server = await createServer({ configFile: false, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
 try {
-  const { planRegionalOperation } = await server.ssrLoadModule('/src/sim/regionalReconstruction.ts');
+  const { planRegionalOperation, regenerateRegionalTerrain } = await server.ssrLoadModule('/src/sim/regionalReconstruction.ts');
   const { createSurveyTargets } = await server.ssrLoadModule('/src/sim/survey.ts');
   const { buildGarageStreet } = await server.ssrLoadModule('/src/sim/world/garageStreet.ts');
   const machine = { maxRadius: 20, powerCapacity: 2000, surveyResolution: 0.5, controlStability: 0.9, capabilities: ['survey', 'reconstruct', 'clear'] };
@@ -66,6 +66,37 @@ try {
   assert.equal(impossible.feasible, false);
   assert.ok(impossible.diagnostics.length >= 4);
   assert.equal(entities[0].x, 2, 'planning must not mutate world state');
+
+  const terrainWorld = buildGarageStreet(551);
+  terrainWorld.blocks.push({ id: 'player-build:terrain-test-wall', x: 2, z: 2, w: 1, h: 2, d: 0.2, color: 'teal' });
+  terrainWorld.ground.push(
+    { id: 'regional-ground:old:0:0', x: 2, z: 2, w: 4, d: 4, color: 'rust', layer: 3, regionalProvenance: 'generated' },
+    { id: 'regional-ground:outside:0:0', x: 50, z: 50, w: 4, d: 4, color: 'rust', layer: 3, regionalProvenance: 'generated' },
+  );
+  const terrainRequest = { id: 'yard-regeneration', centre: { x: 0, z: 0 }, radius: 12, profile: 'moorland', seed: 771 };
+  const terrain = regenerateRegionalTerrain(terrainWorld, terrainRequest);
+  assert.equal(terrain.applied, true, terrain.diagnostics.join(' '));
+  assert.ok(terrain.createdGroundIds.length > 0, 'a valid region should create terrain cells');
+  assert.ok(terrain.replacedGroundIds.includes('regional-ground:old:0:0'));
+  assert.ok(terrain.world.ground.some((ground) => ground.id === 'road'), 'authored road must remain');
+  assert.ok(terrain.world.blocks.some((block) => block.id === 'player-build:terrain-test-wall'), 'player construction must remain');
+  assert.ok(terrain.world.ground.some((ground) => ground.id === 'regional-ground:outside:0:0'), 'generated cells outside the radius must remain');
+  for (const ground of terrain.world.ground.filter((item) => terrain.createdGroundIds.includes(item.id))) {
+    for (const [cx, cz] of [[ground.x - ground.w / 2, ground.z - ground.d / 2], [ground.x + ground.w / 2, ground.z - ground.d / 2], [ground.x - ground.w / 2, ground.z + ground.d / 2], [ground.x + ground.w / 2, ground.z + ground.d / 2]]) {
+      assert.ok(Math.hypot(cx, cz) <= terrainRequest.radius, 'generated terrain cells must stay within the selected radius');
+    }
+  }
+  const rerun = regenerateRegionalTerrain(terrain.world, terrainRequest);
+  assert.equal(rerun.applied, true);
+  assert.deepEqual(rerun.replacedGroundIds.sort(), [...terrain.createdGroundIds].sort(), 'rerunning the same operation replaces its previous cells');
+  assert.deepEqual(
+    rerun.world.ground.filter((ground) => rerun.createdGroundIds.includes(ground.id)),
+    terrain.world.ground.filter((ground) => terrain.createdGroundIds.includes(ground.id)),
+    'same world and region seed must reproduce identical terrain cells',
+  );
+  const invalidTerrain = regenerateRegionalTerrain(terrainWorld, { ...terrainRequest, profile: 'unknown' });
+  assert.equal(invalidTerrain.applied, false);
+  assert.equal(invalidTerrain.world, terrainWorld, 'invalid operations must not return a changed world');
   console.log('Regional reconstruction checks passed: radius, capabilities, preview, provenance protection, costs, diagnostics and non-mutating plans.');
 } finally {
   await server.close();
