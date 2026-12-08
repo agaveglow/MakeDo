@@ -350,7 +350,10 @@ async function start() {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     const p = sim.state.player;
-    if (input.pressed('menu') && !menuOpen) openWorldMenu();
+    if (input.pressed('menu')) {
+      if (menuOpen) closeWorldMenu();
+      else openWorldMenu();
+    }
     if (menuOpen) {
       input.endFrame();
       renderer.render(scene, camera);
