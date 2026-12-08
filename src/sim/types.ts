@@ -219,7 +219,7 @@ export interface Npc {
   color: PaletteKey;
 }
 
-export type ResourceKind = 'scrap' | 'timber' | 'components' | 'fuel';
+export type ResourceKind = 'scrap' | 'timber' | 'components' | 'fuel' | 'cables';
 
 /** A recoverable pile of materials in the world. */
 export interface SalvagePile {
@@ -238,6 +238,8 @@ export interface Inventory {
   components: number;
   /** Salvaged fuel cans for generators. */
   fuel: number;
+  /** Recovered 25 m Ethernet patch leads ready to connect network devices. */
+  cables: number;
   /** Recovered small service parts, ready to fit at a workbench. */
   parts: PartRef[];
   /** Recovered engines, gearboxes, body shells and wheels. */
@@ -265,10 +267,22 @@ export interface World {
   salvage: SalvagePile[];
   /** Individually simulated gadgets, tools and machinery placed in the world. */
   objects: WorldObjectInstance[];
+  /** Physical Ethernet patch leads joining device ports; absent on legacy saves. */
+  networkLinks?: NetworkCableLink[];
   /** Mod pack IDs this world was created with; optional for older saves. */
   modIds?: string[];
   /** Where the player starts. */
   spawn: { x: number; z: number; rot: number };
+}
+
+export interface NetworkCableLink {
+  id: string;
+  a: { deviceId: string; port: number };
+  b: { deviceId: string; port: number };
+  /** Installed cable length, in metres. */
+  lengthMetres: number;
+  /** Cable condition; links below 20% no longer carry network traffic. */
+  condition: number;
 }
 
 export interface PlayerState {
