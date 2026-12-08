@@ -58,7 +58,32 @@ try {
   const invalidModSave = structuredClone(loaded);
   invalidModSave.state.world.modIds = ['Bad ID'];
   assert.equal(parseSave(JSON.stringify(invalidModSave)), undefined, 'invalid world mod IDs must be rejected');
-  const invalidMapSave = structuredClone(loaded);
+  const settlementSave = structuredClone(loaded);
+  const survivor = settlementSave.state.world.npcs.find((npc) => npc.populationOrigin === 'generated');
+  assert.ok(survivor, 'test world contains a generated survivor for settlement persistence');
+  settlementSave.state.world.settlements = [{
+    id: 'settlement:test:1', name: 'North Camp', x: 12, z: 18, radius: 12,
+    tier: 'camp', foundedAtHours: 8, shelterBuilt: true, shelterCapacity: 2, residentIds: [survivor.id],
+  }];
+  survivor.recruitmentStatus = 'settled';
+  survivor.settlementId = 'settlement:test:1';
+  const parsedSettlement = parseSave(JSON.stringify(settlementSave));
+  assert.ok(parsedSettlement, 'valid settlement and resident references survive save validation');
+  assert.equal(parsedSettlement.state.world.settlements[0].residentIds[0], survivor.id);
+  assert.equal(parsedSettlement.state.world.npcs.find((npc) => npc.id === survivor.id).settlementId, 'settlement:test:1');
+  const orphanedResident = structuredClone(settlementSave);
+  orphanedResident.state.world.settlements[0].residentIds = [];
+  assert.equal(parseSave(JSON.stringify(orphanedResident)), undefined, 'settled NPCs cannot load without a matching resident record');
+  const duplicatedResident = structuredClone(settlementSave);
+  duplicatedResident.state.world.settlements.push({ ...duplicatedResident.state.world.settlements[0], id: 'settlement:test:2', residentIds: [survivor.id] });
+  assert.equal(parseSave(JSON.stringify(duplicatedResident)), undefined, 'a survivor cannot be assigned to two settlements');
+  const missingSettlement = structuredClone(settlementSave);
+  missingSettlement.state.world.settlements = [];
+  assert.equal(parseSave(JSON.stringify(missingSettlement)), undefined, 'settled NPCs cannot reference a missing settlement');
+  const invalidShelter = structuredClone(settlementSave);
+  invalidShelter.state.world.settlements[0].shelterCapacity = 20;
+  assert.equal(parseSave(JSON.stringify(invalidShelter)), undefined, 'shelter capacity must match its built state');
+    const invalidMapSave = structuredClone(loaded);
   invalidMapSave.state.world.mapId = 'unknown-map';
   assert.equal(parseSave(JSON.stringify(invalidMapSave)), undefined, 'unknown map preset IDs must be rejected');
   const legacyModSave = structuredClone(loaded);
@@ -66,6 +91,7 @@ try {
   delete legacyModSave.state.world.mapId;
   const migratedModSave = parseSave(JSON.stringify(legacyModSave));
   assert.deepEqual(migratedModSave.state.world.modIds, [], 'older saves migrate to an empty mod dependency list');
+  assert.deepEqual(migratedModSave.state.world.settlements, [], 'older saves migrate with no player-founded settlements');
   assert.equal(migratedModSave.state.world.mapId, 'graft', 'older saves migrate to the original Graft map preset');
 
   assert.equal(renameSaveSlot(storage, 'slot-a', 'Workshop world').name, 'Workshop world');
