@@ -80,6 +80,8 @@ export class Sim {
   private wantCircuitSource = false;
   private wantCircuitTarget = false;
   private wantCircuitConnect = false;
+  private wantRadioTune = 0;
+  private wantRadioVolume = 0;
   /** Rope span last step, to tell if the towed car is catching up. */
   private lastRopeSpan?: number;
   /** Seconds since the game started; drives the towed car's sway. */
@@ -173,6 +175,23 @@ export class Sim {
     this.state.player.inventory.parts.splice(batteryIndex, 1);
     this.state.deviceAssemblies = this.state.deviceAssemblies.filter((item) => item.id !== assemblyId);
     return { ok: true as const, object, message: 'Radio deployed with ' + PARTS[battery.def].name + '. Its battery will drain in game time while switched on.' };
+  }
+
+  /** Tune or change volume on the nearest deployed radio within arm's reach. */
+  private adjustNearestRadio(tuneDirection: -1 | 0 | 1, volumeDirection: -1 | 0 | 1) {
+    const player = this.state.player;
+    const radioObject = this.state.world.objects
+      .filter((object) => !!object.deployedRadio)
+      .map((object) => ({ object, distance: Math.hypot(player.x - object.x, player.z - object.z) }))
+      .filter((item) => item.distance <= 2.4)
+      .sort((a, b) => a.distance - b.distance)[0]?.object;
+    if (!radioObject?.deployedRadio) return false;
+    const radio = radioObject.deployedRadio;
+    if (tuneDirection) {
+      radio.frequencyMHz = Math.round(Math.max(87.5, Math.min(108, radio.frequencyMHz + tuneDirection * 0.1)) * 10) / 10;
+    }
+    if (volumeDirection) radio.volume = Math.max(0, Math.min(1, Math.round((radio.volume + volumeDirection * 0.05) * 100) / 100));
+    return true;
   }
 
   /** Update deployed radios at a fixed one-second cadence, independent of render frame rate. */
@@ -418,6 +437,12 @@ export class Sim {
       case 'circuitConnect':
         this.wantCircuitConnect = true;
         break;
+      case 'radioTune':
+        this.wantRadioTune += action.direction;
+        break;
+      case 'radioVolume':
+        this.wantRadioVolume += action.direction;
+        break;
     }
   }
 
@@ -469,6 +494,16 @@ export class Sim {
     if (this.wantCircuitSource) { this.wantCircuitSource = false; this.cycleCircuitSelection('source'); }
     if (this.wantCircuitTarget) { this.wantCircuitTarget = false; this.cycleCircuitSelection('target'); }
     if (this.wantCircuitConnect) { this.wantCircuitConnect = false; this.connectCircuit(); }
+    if (this.wantRadioTune) {
+      const direction = Math.sign(this.wantRadioTune) as -1 | 1;
+      this.wantRadioTune = 0;
+      this.adjustNearestRadio(direction, 0);
+    }
+    if (this.wantRadioVolume) {
+      const direction = Math.sign(this.wantRadioVolume) as -1 | 1;
+      this.wantRadioVolume = 0;
+      this.adjustNearestRadio(0, direction);
+    }
 
     // Vehicles: controls in, physics step, positions out.
     for (const v of s.world.vehicles) {
@@ -1110,6 +1145,17 @@ export class Sim {
     const p = this.state.player;
     if (!p.inVehicle) {
       const object = this.nearestWorldObject();
+      if (object?.deployedRadio) {
+        const radio = object.deployedRadio;
+        const battery = Math.round(radio.battery.charge * 100);
+        const reception = radio.stationName ? radio.stationName + ' · ' + radio.frequencyMHz.toFixed(1) + ' MHz' : radio.state.toUpperCase();
+        out.push({ control: 'interact', text: (radio.powered ? 'Switch radio off' : 'Switch radio on') + ' · ' + reception + ' · battery ' + battery + '%' });
+        out.push({ control: 'radioTuneDown', text: 'Tune down 0.1 MHz' });
+        out.push({ control: 'radioTuneUp', text: 'Tune up 0.1 MHz' });
+        out.push({ control: 'radioVolumeDown', text: 'Lower volume 5%' });
+        out.push({ control: 'radioVolumeUp', text: 'Raise volume 5%' });
+        return out;
+      }
       if (object) {
         const next = object.components.find((part) => !part.recovered);
         out.push({ control: 'interact', text: object.opened ? `Close ${object.name}` : `Open ${object.name} for inspection (${Math.round(object.condition * 100)}% condition)` });

@@ -49,6 +49,14 @@ try {
   assert.ok(radio.deployedRadio.battery.charge < initialCharge, 'radio battery should drain from simulation time');
   assert.ok(['searching', 'weak-signal', 'receiving'].includes(radio.deployedRadio.state));
 
+  const initialFrequency = radio.deployedRadio.frequencyMHz;
+  const initialVolume = radio.deployedRadio.volume;
+  sim.send({ type: 'radioTune', direction: 1 });
+  sim.send({ type: 'radioVolume', direction: 1 });
+  sim.step();
+  assert.equal(radio.deployedRadio.frequencyMHz, Math.round((initialFrequency + 0.1) * 10) / 10);
+  assert.equal(radio.deployedRadio.volume, initialVolume + 0.05);
+
   sim.send({ type: 'interact' });
   sim.step();
   assert.equal(radio.deployedRadio.powered, false, 'Interact should switch a deployed radio off');
