@@ -6,7 +6,7 @@ import { buildStaticColliders, distanceToBox, resolveCircle, vehicleBox, type Bo
 import { canDrive, canRoll, canStart, frameDef, rigProblems, rigStats, wheelDef } from './rig';
 import { PARTS } from './data/modules';
 import { Physics, bodyYaw, initPhysics } from './physics';
-import type { Action, GameState, Hint, PartSlot, Place, SalvagePile, Station, Vehicle } from './types';
+import type { Action, GameState, Hint, Place, SalvagePile, Station, Vehicle } from './types';
 import { generateWorld } from './world/generate';
 
 export const RULES = {
@@ -361,7 +361,7 @@ export class Sim {
     if (!target) return false;
     for (let i = 0; i < p.inventory.parts.length; i++) {
       const part = p.inventory.parts[i];
-      const slot: PartSlot = PARTS[part.def].slot;
+      const slot = PARTS[part.def].slot;
       if (target.parts[slot]) continue;
       target.parts[slot] = { ...part };
       p.inventory.parts.splice(i, 1);
