@@ -322,7 +322,7 @@ export function refreshConstructionConnections(blocks: Block[]): void {
     for (const { joint, lower } of candidates) {
       const allocated = allocations.get(joint.id) ?? 0;
       const overloaded = capacityFailed || allocated > joint.strength;
-      joint.loadDemand = capacityFailed ? Math.max(allocated, joint.strength) : allocated;
+      joint.loadDemand = capacityFailed ? allocated + remaining / candidates.length : allocated;
       joint.overloaded = overloaded;
       const reciprocal = (joints.get(lower.id) ?? []).find((candidate) => candidate.otherId === block.id);
       if (reciprocal) {
