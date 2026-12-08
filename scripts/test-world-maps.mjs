@@ -7,11 +7,24 @@ try {
   const graft = generateWorld(41021);
   const moor = generateWorld(41021, [], 'moorland-depot');
   const moorAgain = generateWorld(41021, [], 'moorland-depot');
+  const { getStartingLocations } = await server.ssrLoadModule('/src/sim/world/startLocations.ts');
+  assert.equal(getStartingLocations('graft').length, 3, 'Graft exposes three starting sites');
+  assert.equal(getStartingLocations('moorland-depot').length, 3, 'Moorland exposes three starting sites');
+  assert.deepEqual(generateWorld(41021).startLocation, generateWorld(41021).startLocation, 'generator-selected starts are deterministic');
+  const alternateStart = generateWorld(41021, [], 'graft', 'graft-east-road');
+  assert.notDeepEqual(alternateStart.spawn, graft.spawn, 'changing the start does not silently retain the preset spawn');
+  assert.deepEqual(alternateStart.objects, graft.objects, 'start selection does not change the seed-generated world objects');
+  assert.equal(generateWorld(41021, [], 'graft', 'graft-east-road').startLocation.id, 'graft-east-road', 'manual Graft site selection is honoured');
+  assert.equal(generateWorld(41021, [], 'moorland-depot', 'moor-wreck-yard').startLocation.id, 'moor-wreck-yard', 'manual Moorland site selection is honoured');
 
   assert.equal(graft.mapId, 'graft');
   assert.equal(graft.name, 'Garage Street, Graft');
+  assert.equal(graft.generationVersion, 1);
+  assert.equal(graft.startLocation.id, 'graft-yard');
+  assert.deepEqual(graft.spawn, { x: graft.startLocation.x, z: graft.startLocation.z, rot: Math.PI });
   assert.equal(moor.mapId, 'moorland-depot');
   assert.equal(moor.name, 'Moorland Service Depot');
+  assert.equal(moor.startLocation.id, 'moor-depot-yard');
   assert.notDeepEqual(moor.bounds, graft.bounds, 'map presets should have distinct world bounds');
   assert.notDeepEqual(moor.places.map((place) => place.id), graft.places.map((place) => place.id));
   assert.ok(moor.stations.some((station) => station.kind === 'deviceWorkbench'));
@@ -30,7 +43,7 @@ try {
     moorAgain.objects.map((object) => ({ id: object.id, condition: object.condition, components: object.components.map((part) => part.def) })),
     'the same map preset and seed must reproduce the same object state',
   );
-  console.log('World map checks passed: both presets, core gameplay stations, salvage, vehicles and deterministic seeded object state.');
+  console.log('World map checks passed: both presets, deterministic object state, and manual/generator-selected starting locations.');
 } finally {
   await server.close();
 }

@@ -252,7 +252,15 @@ export interface Inventory {
 
 export type WorldMapId = 'graft' | 'moorland-depot';
 
+export interface WorldStartFactors { resources: number; shelter: number; roads: number; infrastructure: number; people: number; }
+
+export interface WorldStartLocation { id: string; name: string; x: number; z: number; factors: WorldStartFactors; }
+
 export interface World {
+  /** Generator schema version used to create the baseline world. */
+  generationVersion?: number;
+  /** Selected start-site descriptor; independent of the world seed. */
+  startLocation?: WorldStartLocation;
   seed: number;
   /** Stable generator preset ID; absent on legacy saves until migration. */
   mapId?: WorldMapId;

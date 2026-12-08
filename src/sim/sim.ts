@@ -96,13 +96,13 @@ export class Sim {
   private constructionCollapseEvents: string[] = [];
 
   /** Make a new game from a seed. Async because the physics engine has to load. */
-  static async create(seed: number, savedState?: GameState, modArchetypes: WorldObjectArchetype[] = [], mapId: WorldMapId = 'graft'): Promise<Sim> {
+  static async create(seed: number, savedState?: GameState, modArchetypes: WorldObjectArchetype[] = [], mapId: WorldMapId = 'graft', startSelectionId = 'generator'): Promise<Sim> {
     await initPhysics();
-    return new Sim(seed, savedState, modArchetypes, mapId);
+    return new Sim(seed, savedState, modArchetypes, mapId, startSelectionId);
   }
 
-  private constructor(seed: number, savedState?: GameState, modArchetypes: WorldObjectArchetype[] = [], mapId: WorldMapId = 'graft') {
-    const world = savedState?.world ?? generateWorld(seed, modArchetypes, mapId);
+  private constructor(seed: number, savedState?: GameState, modArchetypes: WorldObjectArchetype[] = [], mapId: WorldMapId = 'graft', startSelectionId = 'generator') {
+    const world = savedState?.world ?? generateWorld(seed, modArchetypes, mapId, startSelectionId);
     this.state = savedState ?? {
       world,
       player: { x: world.spawn.x, z: world.spawn.z, rot: world.spawn.rot, speed: 0, inventory: { scrap: 0, timber: 0, components: 0, fuel: 0, cables: 0, parts: [], modules: [], recoveredComponents: [] } },

@@ -258,6 +258,13 @@ export function parseSave(raw: string): SaveFile | undefined {
     }
     candidate.world.mapId ??= 'graft';
     if (!['graft', 'moorland-depot'].includes(candidate.world.mapId)) return undefined;
+    candidate.world.generationVersion ??= 1;
+    if (!Number.isInteger(candidate.world.generationVersion) || candidate.world.generationVersion < 1 || candidate.world.generationVersion > 100) return undefined;
+    if (candidate.world.startLocation !== undefined) {
+      const start = candidate.world.startLocation;
+      if (!start || typeof start.id !== 'string' || !start.id || typeof start.name !== 'string' || !start.name || !Number.isFinite(start.x) || !Number.isFinite(start.z) || !start.factors ||
+          !['resources', 'shelter', 'roads', 'infrastructure', 'people'].every((key) => Number.isInteger(start.factors[key as keyof typeof start.factors]) && start.factors[key as keyof typeof start.factors] >= 1 && start.factors[key as keyof typeof start.factors] <= 5)) return undefined;
+    }
     candidate.world.modIds ??= [];
     if (!Array.isArray(candidate.world.modIds) || candidate.world.modIds.length > 64 ||
         !candidate.world.modIds.every((id) => typeof id === 'string' && /^[a-z0-9][a-z0-9.-]{1,63}$/.test(id)) ||

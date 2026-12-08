@@ -154,7 +154,8 @@ This is a planned architecture, not a claim that the current two authored preset
 - [x] Add a recoverable network recorder and powered eight-port switch to Moorland, alongside its existing camera and patch-lead salvage.
 - [ ] Bring remaining salvage, service and exploration opportunities into closer parity between maps.
 - [ ] Add a generation profile system for region scale, terrain/biome mix, roads, structures, resources, NPC/group density and settlement distribution.
-- [ ] Add player-selected or generator-selected starting locations with a preview and meaningful site factors.
+- [x] Add player-selected or deterministic generator-selected starting locations with saved site metadata and suitability factors.
+- [ ] Add an in-menu starting-site preview with custom weighted preferences and a fuller factor comparison.
 - [ ] Add custom start preferences and balanced/challenge presets.
 - [ ] Add seed entry, random seed generation, saved seed library, and validated seed import/export, distinct from full save import/export.
 - [ ] Add a more substantial explorable district to both presets.

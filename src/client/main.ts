@@ -8,7 +8,8 @@ import { createSave, LEGACY_SAVE_KEYS, parseSave, SAVE_KEY } from '../sim/save';
 import { deleteSaveSlot, listSaveSlots, readSaveSlot, renameSaveSlot, writeSaveSlot } from '../sim/saveSlots';
 import { getEnabledModLoadOrder, installModPack, readModLibrary, removeModPack, setEnabledModSet, setModEnabled } from '../sim/modLibrary';
 import { resolveModLoadOrder } from '../sim/mods';
-import type { GameState } from '../sim/types';
+import type { GameState, WorldMapId } from '../sim/types';
+import { getStartingLocations } from '../sim/world/startLocations';
 import { compatibleInterfacePairs, connectAssemblyComponents, createDeviceAssembly, installRecoveredComponent, returnAssemblyComponent, toBuildInstance, validateDeviceAssembly, type DeviceAssembly } from '../sim/deviceAssembly';
 import { diagnoseAssembly } from '../sim/componentDiagnostics';
 import { repairComponent } from '../sim/componentRepair';
@@ -91,13 +92,16 @@ async function start() {
     // Storage can be disabled or full; the game remains playable without it.
   }
   let pendingSeed = 0;
-  let pendingMapId: 'graft' | 'moorland-depot' = 'graft';
+  let pendingMapId: WorldMapId = 'graft';
+  let pendingStartId = 'generator';
   try {
     pendingSeed = Number(localStorage.getItem('makedo.pending-world-seed'));
     localStorage.removeItem('makedo.pending-world-seed');
     const storedMapId = localStorage.getItem('makedo.pending-world-map');
     if (storedMapId === 'moorland-depot') pendingMapId = 'moorland-depot';
     localStorage.removeItem('makedo.pending-world-map');
+    pendingStartId = localStorage.getItem('makedo.pending-world-start') || 'generator';
+    localStorage.removeItem('makedo.pending-world-start');
   } catch {
     // Storage can be disabled; fall back to the default seed and map.
   }
@@ -121,6 +125,7 @@ async function start() {
     savedState,
     initialModArchetypes,
     pendingMapId,
+    pendingStartId,
   );
   if (!savedState) sim.state.world.modIds = initialModIds;
 
@@ -257,6 +262,10 @@ async function start() {
               <option value="moorland-depot">Moorland Service Depot</option>
             </select>
           </label>
+          <label>Starting location
+            <select class="new-world-start"><option value="generator">Let generator choose (balanced)</option></select>
+          </label>
+          <div class="new-world-start-preview" aria-live="polite">The generator will select a balanced starting site using this world's seed.</div>
           <label>World seed
             <input class="new-world-seed" type="number" min="1" max="2147483647" step="1" placeholder="Random seed">
           </label>
@@ -805,6 +814,22 @@ async function start() {
   const newWorldPanel = q('.new-world-panel');
   const newWorldMap = q('.new-world-map') as HTMLSelectElement;
   const newWorldSeed = q('.new-world-seed') as HTMLInputElement;
+  const newWorldStart = q('.new-world-start') as HTMLSelectElement;
+  const newWorldStartPreview = q('.new-world-start-preview');
+  const refreshStartOptions = () => {
+    const mapId: WorldMapId = newWorldMap.value === 'moorland-depot' ? 'moorland-depot' : 'graft';
+    const previous = newWorldStart.value || 'generator';
+    newWorldStart.replaceChildren(new Option('Let generator choose (balanced)', 'generator'));
+    for (const site of getStartingLocations(mapId)) newWorldStart.add(new Option(site.name, site.id));
+    newWorldStart.value = [...newWorldStart.options].some(option => option.value === previous) ? previous : 'generator';
+    const selected = getStartingLocations(mapId).find(site => site.id === newWorldStart.value);
+    newWorldStartPreview.textContent = selected
+      ? `${selected.description}. Resources ${selected.factors.resources}/5 · shelter ${selected.factors.shelter}/5 · roads ${selected.factors.roads}/5 · infrastructure ${selected.factors.infrastructure}/5 · nearby people ${selected.factors.people}/5.`
+      : 'The generator will select a balanced starting site deterministically from this world seed.';
+  };
+  newWorldMap.addEventListener('change', refreshStartOptions);
+  newWorldStart.addEventListener('change', refreshStartOptions);
+  refreshStartOptions();
   const newWorldStatus = q('.new-world-status');
   q('.menu-new').addEventListener('click', () => {
     if (!menuOpen) openWorldMenu();
@@ -821,6 +846,7 @@ async function start() {
   q('.new-world-generate').addEventListener('click', () => {
     const mapId = newWorldMap.value === 'moorland-depot' ? 'moorland-depot' : newWorldMap.value === 'graft' ? 'graft' : undefined;
     const seed = newWorldSeed.value.trim() ? Number(newWorldSeed.value) : Math.floor(Math.random() * 2_000_000_000) + 1;
+    const startId = newWorldStart.value || 'generator';
     if (!mapId || !Number.isInteger(seed) || seed < 1 || seed > 2_147_483_647) {
       newWorldStatus.textContent = 'Enter a whole-number seed between 1 and 2147483647, or leave it blank for a random seed.';
       return;
@@ -832,6 +858,7 @@ async function start() {
       for (const key of LEGACY_SAVE_KEYS) localStorage.removeItem(key);
       localStorage.setItem('makedo.pending-world-seed', String(seed));
       localStorage.setItem('makedo.pending-world-map', mapId);
+      localStorage.setItem('makedo.pending-world-start', startId);
       window.location.reload();
     } catch {
       suppressExitSave = false;
