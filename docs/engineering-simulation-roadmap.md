@@ -226,3 +226,13 @@ The first station workflow is functional: at the workbench, a recovered small pa
 ### Current test boundary
 
 No local TypeScript check, Vite build or in-game validation has been completed for this pass. The GitHub branch is the implementation source of truth until a working local checkout is available. Treat all new handling and station changes as unverified until the player build is tested.
+
+### Service bench interaction
+
+The mechanical workbench now supports the full small-part exchange loop:
+
+- Fit a recovered part into its matching service slot.
+- Swap an installed part for a recovered replacement; the displaced part returns to inventory.
+- Remove an installed battery, exhaust section, brake pad set or caliper into inventory when no recovered part is being carried.
+
+The interaction remains deliberately contextual: the player must be on foot, close to the workbench, and have a player-owned rig within reach. The HUD hint describes the next available operation.
