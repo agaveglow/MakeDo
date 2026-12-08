@@ -239,6 +239,8 @@ h2,
   right: 14px;
   min-width: 210px;
   max-width: 310px;
+  max-height: 34vh;
+  overflow-y: auto;
   white-space: pre-line;
   line-height: 1.5;
   font-size: 0.82em;
