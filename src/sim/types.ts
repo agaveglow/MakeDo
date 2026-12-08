@@ -45,6 +45,8 @@ export interface ConstructionState {
   connections: string[];
   supported: boolean;
   components?: ConstructionSubcomponent[];
+  /** Derived member-to-member joints, keyed by local component ID; rebuilt from geometry. */
+  memberConnections?: Record<string, string[]>;
   /** Time spent without structural support; persisted so collapse progresses across saves. */
   unsupportedSeconds?: number;
   /** A collapsed piece is non-solid rubble and cannot transmit support. */
