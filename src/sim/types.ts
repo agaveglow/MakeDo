@@ -78,7 +78,7 @@ export interface Place {
   sign?: { x: number; y: number; z: number; rot: number; w: number };
 }
 
-/** A work station placed on a plot (workbench, trolley jack, generator; later the lift and the rest). */
+/** A physical workshop station. Each discipline has its own equipment and interaction rules. */
 export type StationKind = 'workbench' | 'trolleyJack' | 'generator' | 'lift' | 'toolWall' | 'partsShelf' | 'electronicsBench';
 export interface Station {
   id: string;
