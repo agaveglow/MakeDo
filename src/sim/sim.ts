@@ -5,7 +5,7 @@
 import { buildStaticColliders, distanceToBox, resolveCircle, vehicleBox, type Box } from './collision';
 import { canDrive, canRoll, canStart, frameDef, rigProblems, rigStats, wheelDef } from './rig';
 import { MODULES, PARTS } from './data/modules';
-import type { WorldObjectInstance } from './data/worldObjects';
+import type { WorldObjectArchetype, WorldObjectInstance } from './data/worldObjects';
 import { CIRCUIT_BUILD_ORDER, CIRCUIT_COMPONENTS, connectCircuitComponents, newCircuitBoard, testCircuit } from './data/electronics';
 import { advanceGenerator } from './data/generator';
 import { Physics, bodyYaw, initPhysics } from './physics';
@@ -84,13 +84,13 @@ export class Sim {
   private constructionCollapseEvents: string[] = [];
 
   /** Make a new game from a seed. Async because the physics engine has to load. */
-  static async create(seed: number, savedState?: GameState): Promise<Sim> {
+  static async create(seed: number, savedState?: GameState, modArchetypes: WorldObjectArchetype[] = []): Promise<Sim> {
     await initPhysics();
-    return new Sim(seed, savedState);
+    return new Sim(seed, savedState, modArchetypes);
   }
 
-  private constructor(seed: number, savedState?: GameState) {
-    const world = savedState?.world ?? generateWorld(seed);
+  private constructor(seed: number, savedState?: GameState, modArchetypes: WorldObjectArchetype[] = []) {
+    const world = savedState?.world ?? generateWorld(seed, modArchetypes);
     this.state = savedState ?? {
       world,
       player: { x: world.spawn.x, z: world.spawn.z, rot: world.spawn.rot, speed: 0, inventory: { scrap: 0, timber: 0, components: 0, fuel: 0, parts: [], modules: [], recoveredComponents: [] } },
