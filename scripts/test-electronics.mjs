@@ -137,11 +137,34 @@ try {
   assert.equal(currentSave.state.player.inventory.fuel, 2);
   assert.equal(currentSave.state.generator.fuelHours, 1.5);
 
+
+  const versionSeven = parseSave(JSON.stringify({ version: 7, savedAt: '2026-12-08T00:00:00.000Z', state: currentState }));
+  assert.ok(versionSeven);
+  assert.deepEqual(versionSeven.state.deviceAssemblies, [], 'v7 saves migrate with an empty device assembly list');
+
+  const assemblyState = structuredClone(currentState);
+  assemblyState.deviceAssemblies = [{
+    id: 'assembly-save-test',
+    name: 'Saved prototype',
+    components: [{
+      id: 'saved-part-001', slot: 'receiver', def: 'receiver-board', name: 'Receiver board',
+      material: 'circuit-board', interfaces: ['power.dc'], condition: 0.8, faults: [], recovered: true,
+    }],
+    connections: [],
+    tests: [],
+  }];
+  const versionEight = parseSave(JSON.stringify({ version: 8, savedAt: '2026-12-08T00:00:00.000Z', state: assemblyState }));
+  assert.ok(versionEight);
+  assert.equal(versionEight.state.deviceAssemblies[0].components[0].id, 'saved-part-001');
+  const invalidAssembly = structuredClone(assemblyState);
+  invalidAssembly.deviceAssemblies[0].components[0].condition = 1.5;
+  assert.equal(parseSave(JSON.stringify({ version: 8, savedAt: '2026-12-08T00:00:00.000Z', state: invalidAssembly })), undefined);
+
   const invalidGenerator = structuredClone(currentState);
   invalidGenerator.generator = { running: true, fuelHours: 0 };
   assert.equal(parseSave(JSON.stringify({ version: 6, savedAt: '2026-12-08T00:00:00.000Z', state: invalidGenerator })), undefined);
 
-  console.log('Regression checks passed: circuit continuity/faults, reversible wiring, generator fuel/charging/drain, and v3–v6 save migration/validation.');
+  console.log('Regression checks passed: circuit continuity/faults, reversible wiring, generator fuel/charging/drain, and v3–v7 migration, v8 assembly persistence and validation.');
 
 
 } finally {
