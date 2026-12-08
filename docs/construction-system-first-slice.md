@@ -37,7 +37,7 @@ Dismantling returns 60% of the material cost, rounded down with a minimum refund
 
 ## Known limitations / next steps
 
-- Placement is currently projected a fixed distance in front of the player; a cursor/raycast placement tool and ghost validity colouring are next.
+- Placement is currently projected a fixed distance in front of the player. A wireframe ghost shows the target piece in teal when valid and rust when blocked; cursor/raycast placement is next.
 - The overlap test is deliberately conservative and uses a simple footprint-radius check rather than full oriented-box SAT.
 - No support, load, attachment, fastener, weld, wiring or pipe simulation yet.
 - Pieces are catalogue-level blocks; the next step is to add sections and individual part identities beneath each constructed object.
@@ -52,6 +52,6 @@ Dismantling returns 60% of the material cost, rounded down with a minimum refund
 - [x] Constructed pieces are part of the saved world block list.
 - [x] Runtime collision is added/removed for solid pieces.
 - [ ] Full rotated footprint collision validation.
-- [ ] Visual placement preview with valid/invalid state.
+- [x] Visual placement preview with valid/invalid state.
 - [ ] Structural support and attachment graph.
 - [ ] Section/part hierarchy and per-part condition.
