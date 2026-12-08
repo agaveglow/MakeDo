@@ -225,12 +225,16 @@ function salvageObject(pile: SalvagePile): THREE.Group {
       const can = box(0.3,0.34,0.22,i%2?'rust':'terracotta'); can.position.set(x,y+0.05,z); g.add(can);
       const cap = box(0.09,0.05,0.09,'ink'); cap.position.set(x+0.1,y+0.25,z); g.add(cap);
       const handle = box(0.2,0.045,0.07,'cream'); handle.position.set(x,y+0.25,z); g.add(handle);
+    } else if (pile.kind === 'cables') {
+      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.035, 8, 20), new THREE.MeshStandardMaterial({ color: PALETTE.teal, roughness: 0.72 }));
+      coil.rotation.x = Math.PI / 2; coil.position.set(x, y + 0.08, z); g.add(coil);
+      const spool = box(0.08, 0.2, 0.08, 'gritstone'); spool.position.set(x, y + 0.08, z); g.add(spool);
     } else {
       const timber=box(0.78,0.16,0.2,i%2?'moor':'sand'); timber.rotation.y=i*0.12; timber.position.set(x,y,z); g.add(timber);
       const end=box(0.12,0.18,0.22,'rust'); end.position.set(x-0.27,y,z); g.add(end);
     }
   }
-  const tag=box(0.16,0.26,0.06,pile.kind==='components'?'teal':pile.kind==='scrap'?'terracotta':pile.kind==='fuel'?'rust':'sage'); tag.position.set(0.66,0.13,-0.28); g.add(tag);
+  const tag=box(0.16,0.26,0.06,pile.kind==='components'||pile.kind==='cables'?'teal':pile.kind==='scrap'?'terracotta':pile.kind==='fuel'?'rust':'sage'); tag.position.set(0.66,0.13,-0.28); g.add(tag);
   return g;
 }
 
