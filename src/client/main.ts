@@ -765,6 +765,7 @@ async function start() {
   const newWorldSeed = q('.new-world-seed') as HTMLInputElement;
   const newWorldStatus = q('.new-world-status');
   q('.menu-new').addEventListener('click', () => {
+    if (!menuOpen) openWorldMenu();
     newWorldPanel.classList.remove('hidden');
     newWorldSeed.value = '';
     newWorldStatus.textContent = 'Select a preset and seed, then generate the world.';
