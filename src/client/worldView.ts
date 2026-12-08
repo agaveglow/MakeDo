@@ -186,6 +186,7 @@ function stationObject(s: Station): THREE.Object3D {
     case 'lift':
       for(const side of [-1,1]){add(box(0.48,3.6,0.52,'slate'),side*1.7,0,0);add(box(0.72,0.12,0.78,'ink'),side*1.7,0,0);add(box(0.16,2.9,0.12,'teal'),side*1.7,0.35,0.28);add(box(0.18,0.14,1.6,'terracotta'),side*1.35,0.35,0.8);add(box(0.18,0.14,1.6,'terracotta'),side*1.35,0.35,-0.8);}
       add(box(3.85,0.25,0.38,'slate'),0,3.6,0);add(box(0.3,0.34,0.3,'ink'),1.7,1.2,0.3);add(box(0.16,0.12,0.05,'teal'),1.7,1.25,0.47);break;
+    case 'deviceWorkbench':
     case 'workbench':
       add(box(2.75,0.78,0.86,'slate'),0,0,0);add(box(2.85,0.12,0.96,'gritstone'),0,0.78,0);
       for(const x of [-1.15,1.15]){add(box(0.1,0.78,0.86,'ink'),x,0,0);add(box(0.08,0.045,0.08,'cream'),x,0.88,-0.34);add(box(0.08,0.045,0.08,'cream'),x,0.88,0.34);}
