@@ -658,15 +658,20 @@ export class Sim {
     return best;
   }
 
-  private useAssemblyWorkbench(): boolean {
-    const station = this.nearestWorkbench();
-    if (!station) return false;
+  private nearestDeviceWorkbench(): Station | undefined {
     const p = this.state.player;
-    const nearbyRig = this.state.world.vehicles.some((vehicle) =>
-      !vehicle.wreck && vehicle.owner === 'player'
-      && distanceToBox(station.x, station.z, vehicleBox(vehicle)) < 4.5);
-    if (nearbyRig) return false;
-    if (Math.hypot(p.x - station.x, p.z - station.z) >= 1.9) return false;
+    let best: Station | undefined;
+    let bestD = 1.9;
+    for (const station of this.state.world.stations) {
+      if (station.kind !== 'deviceWorkbench') continue;
+      const d = Math.hypot(p.x - station.x, p.z - station.z);
+      if (d < bestD) { best = station; bestD = d; }
+    }
+    return best;
+  }
+
+  private useAssemblyWorkbench(): boolean {
+    if (!this.nearestDeviceWorkbench()) return false;
     this.assemblyWorkbenchRequested = true;
     return true;
   }
@@ -858,6 +863,10 @@ export class Sim {
     if (electronics.length) return electronics;
     const generator = this.generatorHint();
     if (generator) { out.push({ control: 'interact', text: generator }); return out; }
+    if (this.nearestDeviceWorkbench()) {
+      out.push({ control: 'interact', text: 'Open recovered-device assembly workbench' });
+      return out;
+    }
     const bench = this.workbenchHint();
     if (bench) { out.push({ control: 'interact', text: bench }); return out; }
     const v = this.nearestDrivable();
