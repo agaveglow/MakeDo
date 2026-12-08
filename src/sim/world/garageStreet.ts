@@ -41,6 +41,7 @@ export function buildGarageStreet(seed: number, modArchetypes: WorldObjectArchet
     instantiateWorldObject('cordlessDrill', 'yard-drill-001', createRng(seed ^ 0x4452494c), { x: 59.2, z: -18.0, y: 0.9 }),
     instantiateWorldObject('desktopComputer', 'yard-computer-001', createRng(seed ^ 0x434f4d50), { x: 58.5, z: -26.3, y: 0.9 }),
     instantiateWorldObject('securityCamera', 'yard-camera-001', createRng(seed ^ 0x43414d45), { x: 48.5, z: -7.5, y: 2.1 }),
+    instantiateWorldObject('networkRecorder', 'yard-recorder-001', createRng(seed ^ 0x4e565231), { x: 53.0, z: -28.0, y: 0.9 }),
   ];
 
   // Content packs contribute a small, deterministic set of recoverable finds.

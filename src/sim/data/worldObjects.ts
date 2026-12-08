@@ -183,6 +183,23 @@ export const WORLD_OBJECTS: Record<string, WorldObjectArchetype> = {
       { slot: 'mount', required: true, options: [component('camera-adjustable-mount', 'Adjustable camera mount', 'aluminium', ['mounting.bracket'], [0.2, 1], ['bent bracket', 'stripped thread'])] },
     ],
   },
+  networkRecorder: {
+    id: 'networkRecorder',
+    name: 'Network video recorder',
+    family: 'security',
+    description: 'A recoverable CCTV recorder with network, storage and monitor interfaces.',
+    dimensions: { width: 0.38, height: 0.16, depth: 0.32 },
+    materials: ['steel', 'aluminium', 'plastic', 'circuit-board'],
+    possibleDamage: ['damaged drive bay', 'failed network port', 'cracked display', 'power fault'],
+    components: [
+      { slot: 'chassis', required: true, options: [component('nvr-steel-chassis', 'Recorder chassis', 'steel', ['mounting.frame'], [0.3, 1], ['bent case', 'damaged drive bay'])] },
+      { slot: 'processor', required: true, options: [component('nvr-processor-board', 'Recorder processor board', 'circuit-board', ['power.dc', 'data.storage', 'data.network', 'video.output', 'input.control'], [0.2, 1], ['failed processor', 'corroded connector'])] },
+      { slot: 'storage', required: true, options: [component('nvr-storage-drive', 'Recorder storage drive', 'steel', ['data.storage', 'power.dc'], [0.2, 1], ['drive fault', 'damaged connector'])] },
+      { slot: 'network-interface', required: true, options: [component('nvr-ethernet-interface', 'Recorder Ethernet interface', 'copper', ['data.ethernet', 'power.poe'], [0.2, 1], ['damaged port', 'failed magnetics'])] },
+      { slot: 'display', required: true, options: [component('nvr-display-panel', 'Recorder display panel', 'glass', ['video.input'], [0.2, 1], ['cracked panel', 'backlight fault'])] },
+      { slot: 'controls', required: true, options: [component('nvr-control-panel', 'Recorder control panel', 'plastic', ['input.control'], [0.2, 1], ['stuck button', 'damaged control board'])] },
+    ],
+  },
   fieldSidearm: {
     id: 'fieldSidearm',
     name: 'Field sidearm',
