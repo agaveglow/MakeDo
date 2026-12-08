@@ -6,6 +6,7 @@ try {
   const { CONSTRUCTION_PIECES, checkConstructionPlacement, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent, removeConstructionComponent, replaceConstructionComponent, advanceConstructionStability } =
     await server.ssrLoadModule('/src/sim/construction.ts');
   const { buildBlockVisual, highlightConstructionComponent } = await server.ssrLoadModule('/src/client/worldView.ts');
+  const { buildStaticColliders } = await server.ssrLoadModule('/src/sim/collision.ts');
 const world = {
     bounds: { minX: -20, maxX: 20, minZ: -20, maxZ: 20 },
     blocks: [], vehicles: [],
@@ -125,6 +126,7 @@ const world = {
   assert.ok(newlyCollapsed.includes(coreWall.id), 'unsupported core should collapse after three seconds');
   assert.equal(coreWall.construction?.collapsed, true);
   assert.equal(coreWall.solid, false);
+  assert.equal(buildStaticColliders({ blocks: coreChain, stations: [] }).length, 0, 'collapsed pieces must no longer block on-foot movement');
   assert.equal(removeConstructionComponent(coreWall, 'cladding').ok, false, 'collapsed structures cannot be stripped as standing pieces');
   assert.equal(replaceConstructionComponent(coreWall, 'frame').ok, false, 'collapsed structures must be dismantled rather than repaired in place');
   assert.equal(repairConstruction(coreWall).ok, false);
