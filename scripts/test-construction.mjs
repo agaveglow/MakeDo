@@ -134,6 +134,22 @@ const world = {
   assert.equal(loadedStack[0]?.construction?.joints?.[0]?.overloaded, false);
   assert.equal(loadedStack[1]?.construction?.supported, true, 'removing excess structure should restore support');
 
+  // A wide floor can transfer its load through two independent foundations.
+  const leftSupport = createConstructionBlock('player-build:timber-wall:shared:left', 'timber-wall', 24, 8, 0);
+  const rightSupport = createConstructionBlock('player-build:timber-wall:shared:right', 'timber-wall', 25.4, 8, 0);
+  const sharedFloor = createConstructionBlock('player-build:timber-floor:shared:deck', 'timber-floor', 24.7, 8, 0);
+  sharedFloor.y = 2.4;
+  const sharedSupportTest = [leftSupport, rightSupport, sharedFloor];
+  refreshConstructionConnections(sharedSupportTest);
+  const leftBearing = leftSupport.construction?.joints?.find((joint) => joint.otherId === sharedFloor.id);
+  const rightBearing = rightSupport.construction?.joints?.find((joint) => joint.otherId === sharedFloor.id);
+  assert.equal(sharedFloor.construction?.supported, true, 'a deck should remain supported by two foundations');
+  assert.ok(leftBearing && rightBearing, 'the deck should form a bearing joint with each foundation');
+  assert.equal(leftBearing.loadDemand, 1.5, 'the deck load should be split evenly across the first foundation');
+  assert.equal(rightBearing.loadDemand, 1.5, 'the deck load should be split evenly across the second foundation');
+  assert.equal(leftBearing.overloaded, false);
+  assert.equal(rightBearing.overloaded, false);
+
   // A badly damaged foundation stops carrying support; repair restores the support chain.
   assert.equal(damageConstruction(base, 90), 10);
   refreshConstructionConnections(structure);
