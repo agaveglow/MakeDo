@@ -53,7 +53,7 @@ const world = {
   floating.y = 3;
   const structure = [base, neighbour, upper, floating];
   refreshConstructionConnections(structure);
-  assert.deepEqual(base.construction?.connections, [neighbour.id, upper.id]);
+  assert.deepEqual(base.construction?.connections, [upper.id, neighbour.id]);
   assert.equal(base.construction?.supported, true);
   assert.equal(neighbour.construction?.supported, true);
   assert.equal(upper.construction?.supported, true);
