@@ -16,6 +16,7 @@
     "test:world-objects": "node scripts/test-world-objects.mjs",
     "test:save-slots": "node scripts/test-save-slots.mjs",
     "test:regional-reconstruction": "node scripts/test-regional-reconstruction.mjs",
+    "test:regional-machine": "node scripts/test-regional-machine.mjs",
     "test:survey": "node scripts/test-survey.mjs",
     "test:component-repair": "node scripts/test-component-repair.mjs",
     "test:assembly-bench": "node scripts/test-assembly-bench.mjs",
