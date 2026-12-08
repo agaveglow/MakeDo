@@ -125,6 +125,10 @@ const world = {
   assert.ok(newlyCollapsed.includes(coreWall.id), 'unsupported core should collapse after three seconds');
   assert.equal(coreWall.construction?.collapsed, true);
   assert.equal(coreWall.solid, false);
+  assert.equal(removeConstructionComponent(coreWall, 'cladding').ok, false, 'collapsed structures cannot be stripped as standing pieces');
+  assert.equal(replaceConstructionComponent(coreWall, 'frame').ok, false, 'collapsed structures must be dismantled rather than repaired in place');
+  assert.equal(repairConstruction(coreWall).ok, false);
+  assert.equal(repairConstructionComponent(coreWall, 'frame').ok, false);
   assert.equal(advanceConstructionStability(coreChain, 1), [], 'collapsed pieces must not emit repeated collapse events');
   const rubbleVisual = buildBlockVisual(coreWall);
   let rubbleMeshes = 0;
