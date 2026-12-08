@@ -259,3 +259,16 @@ The component loop now extends beyond batteries and brake parts:
 - Save format v4 adds module inventory and migrates existing v3 saves with an empty module bag.
 
 Structural frames are intentionally not loose inventory items yet: they define the rig's foundation and need a dedicated chassis-building workflow rather than a quick slot swap.
+
+### Electronics bench vertical slice
+
+The electronics bench now has a persistent, playable circuit-building loop:
+
+- Salvaged electronic components are consumed to fit a 12 V battery, toggle switch, 470 Ω resistor and indicator LED.
+- Components expose two terminals. The player selects source and target components and connects their first free terminals; repeating the same pair removes that wire.
+- The circuit solver traces continuity from battery positive through the component chain and back to battery negative.
+- Diagnostics distinguish incomplete boards, open circuits, short/overcurrent conditions, reversed LED polarity, discharged batteries and a powered circuit.
+- The switch is interactive, battery charge is separate from component condition, and the test reports voltage/current estimates.
+- Circuit components, connections, selection and last test persist in save format v5. Existing v3 and v4 saves migrate to an empty circuit board.
+
+This is a first electrical vertical slice, not yet a general-purpose schematic editor. Arbitrary component catalogues, pin-level electronics, voltage-drop networks and signal logic remain later stages.
