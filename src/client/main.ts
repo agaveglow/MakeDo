@@ -7,7 +7,7 @@ import { RULES, Sim, clockParts } from '../sim/sim';
 import { createSave, LEGACY_SAVE_KEYS, parseSave, SAVE_KEY } from '../sim/save';
 import { deleteSaveSlot, listSaveSlots, readSaveSlot, renameSaveSlot, writeSaveSlot } from '../sim/saveSlots';
 import type { GameState } from '../sim/types';
-import { addAssemblyComponent, connectAssemblyComponents, createDeviceAssembly, removeAssemblyComponent, toBuildInstance, validateDeviceAssembly, type DeviceAssembly } from '../sim/deviceAssembly';
+import { connectAssemblyComponents, createDeviceAssembly, installRecoveredComponent, returnAssemblyComponent, toBuildInstance, validateDeviceAssembly, type DeviceAssembly } from '../sim/deviceAssembly';
 import { diagnoseAssembly } from '../sim/componentDiagnostics';
 import { shared } from './clearLine';
 import { Input } from './input';
@@ -398,10 +398,10 @@ async function start() {
       remove.type = 'button';
       remove.textContent = 'Return to inventory';
       remove.addEventListener('click', () => {
-        const returned = deviceAssembly.components.find((item) => item.id === component.id);
-        if (!returned) return;
-        sim.state.player.inventory.recoveredComponents.push(structuredClone(returned));
-        deviceAssembly = removeAssemblyComponent(deviceAssembly, component.id);
+        const result = returnAssemblyComponent(deviceAssembly, sim.state.player.inventory.recoveredComponents, component.id);
+        if (result.issues.length) { elAssemblyStatus.textContent = result.issues.join(' '); return; }
+        deviceAssembly = result.assembly;
+        sim.state.player.inventory.recoveredComponents = result.inventory;
         persistDeviceAssembly();
         refreshAssemblyControls();
       });
@@ -423,12 +423,10 @@ async function start() {
     if (opening) refreshAssemblyControls();
   });
   q('.assembly-add').addEventListener('click', () => {
-    const component = sim.state.player.inventory.recoveredComponents.find((item) => item.id === elAssemblyInventory.value);
-    if (!component) { elAssemblyStatus.textContent = 'No recovered component selected.'; return; }
-    const result = addAssemblyComponent(deviceAssembly, component);
+    const result = installRecoveredComponent(deviceAssembly, sim.state.player.inventory.recoveredComponents, elAssemblyInventory.value);
     if (result.issues.length) { elAssemblyStatus.textContent = result.issues.join(' '); return; }
     deviceAssembly = result.assembly;
-    sim.state.player.inventory.recoveredComponents = sim.state.player.inventory.recoveredComponents.filter((item) => item.id !== component.id);
+    sim.state.player.inventory.recoveredComponents = result.inventory;
     persistDeviceAssembly();
     refreshAssemblyControls();
   });
