@@ -16,6 +16,7 @@ import { simulateRadio } from '../sim/deviceOperation';
 import { radioSignalAt } from '../sim/radioEnvironment';
 import { checkConstructionPlacement, CONSTRUCTION_PIECES, createConstructionBlock } from '../sim/construction';
 import { runAssemblyBenchTests } from '../sim/assemblyBenchTests';
+import { validateRegionalMachineAssembly } from '../sim/regionalReconstruction';
 import { shared } from './clearLine';
 import { Input } from './input';
 import { lightingAt } from './palette';
@@ -240,6 +241,8 @@ async function start() {
         <button class="assembly-diagnose" type="button">Run component diagnostics</button>
         <button class="assembly-bench-test" type="button">Run structural bench tests</button>
         <button class="assembly-validate" type="button">Validate assembly</button>
+        <button class="assembly-regional-check" type="button">Check reconstruction controller</button>
+        <div class="assembly-regional-results" aria-live="polite"></div>
         <div class="assembly-tests" aria-live="polite"></div>
         <div class="assembly-diagnostics" aria-live="polite"></div>
         <section class="radio-test">
@@ -879,6 +882,27 @@ async function start() {
     const unavailable = build.capabilities.filter((capability) => !capability.available);
     const lines = structural.concat(unavailable.map((capability) => capability.capability + ' is unavailable because its component is faulty or below the condition threshold.'));
     elAssemblyStatus.textContent = lines.length ? 'NOT READY · ' + lines.join(' ') : 'STRUCTURALLY VALID · All installed components are recovered, connected and free of reported faults. Operating tests are still required.';
+  });
+  q('.assembly-regional-check').addEventListener('click', () => {
+    const report = validateRegionalMachineAssembly(deviceAssembly);
+    const output = q('.assembly-regional-results');
+    output.replaceChildren();
+    const notice = document.createElement('p');
+    notice.textContent = 'Prototype assembly validation only. This does not establish field power, operating radius, terrain control, material conversion or safe operation.';
+    output.appendChild(notice);
+    for (const check of report.checks) {
+      const row = document.createElement('article');
+      row.className = 'assembly-bench-result';
+      const heading = document.createElement('strong');
+      heading.textContent = (check.passed ? 'PASS · ' : 'NEEDS WORK · ') + check.label;
+      const detail = document.createElement('p');
+      detail.textContent = check.detail;
+      row.append(heading, detail);
+      output.appendChild(row);
+    }
+    elAssemblyStatus.textContent = report.readyForPrototype
+      ? 'REGIONAL MACHINE · PROTOTYPE READY. Next: define and test the field assembly and its operating envelope.'
+      : 'REGIONAL MACHINE · INCOMPLETE. ' + report.issues.join(' ');
   });
   q('.assembly-reset').addEventListener('click', () => {
     for (const component of deviceAssembly.components) {
