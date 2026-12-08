@@ -1,0 +1,115 @@
+/**
+ * Pure planning rules for player-programmed regional technology.
+ * This module does not mutate the world. It produces a reviewable change set;
+ * the simulation will later execute accepted plans as staged jobs.
+ */
+
+export type RegionalMode = 'survey' | 'restore' | 'reconstruct' | 'repurpose' | 'clear' | 'terraform';
+export type RegionEntityKind = 'terrain' | 'building' | 'utility' | 'object' | 'resource';
+
+export interface RegionEntity {
+  id: string;
+  kind: RegionEntityKind;
+  x: number;
+  z: number;
+  /** Generated baseline, player-created, authored, or protected. */
+  provenance: 'generated' | 'player' | 'authored' | 'protected';
+  /** Whether the operation may move, modify or remove this entity. */
+  protected?: boolean;
+}
+
+export interface RegionalMachine {
+  maxRadius: number;
+  powerCapacity: number;
+  surveyResolution: number;
+  controlStability: number;
+  capabilities: RegionalMode[];
+}
+
+export interface RegionalProgram {
+  mode: RegionalMode;
+  center: { x: number; z: number };
+  radius: number;
+  targetProfile?: string;
+  preservePlayerBuilds: boolean;
+  preserveAuthored: boolean;
+  requestedResolution: number;
+  availablePower: number;
+  availableMaterials: number;
+}
+
+export type PlannedChange =
+  | { entityId: string; action: 'preserve'; reason: string }
+  | { entityId: string; action: 'modify'; reason: string }
+  | { entityId: string; action: 'remove'; reason: string };
+
+export interface RegionalPlan {
+  mode: RegionalMode;
+  affectedEntityIds: string[];
+  changes: PlannedChange[];
+  estimatedPower: number;
+  estimatedMaterials: number;
+  estimatedWorkUnits: number;
+  feasible: boolean;
+  diagnostics: string[];
+}
+
+const MODES: RegionalMode[] = ['survey', 'restore', 'reconstruct', 'repurpose', 'clear', 'terraform'];
+
+/** Build a deterministic preview. No world entities are changed by this function. */
+export function planRegionalOperation(
+  program: RegionalProgram,
+  machine: RegionalMachine,
+  entities: readonly RegionEntity[],
+): RegionalPlan {
+  const diagnostics: string[] = [];
+  const changes: PlannedChange[] = [];
+  const validNumber = (n: number) => Number.isFinite(n);
+  if (!MODES.includes(program.mode)) diagnostics.push('Unknown operating mode.');
+  if (!validNumber(program.center.x) || !validNumber(program.center.z)) diagnostics.push('A valid survey centre is required.');
+  if (!validNumber(program.radius) || program.radius <= 0) diagnostics.push('Radius must be greater than zero.');
+  if (!validNumber(machine.maxRadius) || machine.maxRadius <= 0 || program.radius > machine.maxRadius) diagnostics.push('Requested radius exceeds the machine operating envelope.');
+  if (!machine.capabilities.includes(program.mode)) diagnostics.push(`Machine is not configured for ${program.mode} operations.`);
+  if (!validNumber(program.requestedResolution) || program.requestedResolution <= 0 || program.requestedResolution < machine.surveyResolution) diagnostics.push('Requested resolution exceeds available survey accuracy.');
+  if (!validNumber(program.availablePower) || program.availablePower < 0 || !validNumber(machine.powerCapacity) || program.availablePower > machine.powerCapacity) diagnostics.push('Available power exceeds machine capacity or is invalid.');
+  if (!validNumber(program.availableMaterials) || program.availableMaterials < 0) diagnostics.push('Available material quantity is invalid.');
+  if (['reconstruct', 'repurpose'].includes(program.mode) && !program.targetProfile?.trim()) diagnostics.push('A target profile is required for this operation.');
+
+  const inside = entities.filter((entity) => Math.hypot(entity.x - program.center.x, entity.z - program.center.z) <= program.radius);
+  for (const entity of inside) {
+    const protectedByPolicy = entity.protected || entity.provenance === 'protected' ||
+      (program.preservePlayerBuilds && entity.provenance === 'player') ||
+      (program.preserveAuthored && entity.provenance === 'authored');
+    if (protectedByPolicy) {
+      changes.push({ entityId: entity.id, action: 'preserve', reason: entity.protected || entity.provenance === 'protected' ? 'Explicitly protected world element.' : 'Preservation rule.' });
+      continue;
+    }
+    if (program.mode === 'survey') {
+      changes.push({ entityId: entity.id, action: 'preserve', reason: 'Survey operations observe but do not alter the world.' });
+    } else if (program.mode === 'clear') {
+      changes.push({ entityId: entity.id, action: 'remove', reason: 'Selected by the clear-and-reclaim operation.' });
+    } else {
+      changes.push({ entityId: entity.id, action: 'modify', reason: `Selected for ${program.mode} operation.` });
+    }
+  }
+
+  const modifiable = changes.filter((change) => change.action !== 'preserve').length;
+  const area = Math.PI * Math.max(0, program.radius) ** 2;
+  const estimatedWorkUnits = Math.ceil(area * (program.requestedResolution > 0 ? 1 / program.requestedResolution : 1) + modifiable * 3);
+  const estimatedPower = Math.ceil(area * 0.8 + modifiable * 5);
+  const estimatedMaterials = ['survey'].includes(program.mode) ? 0 : Math.ceil(area * 0.15 + modifiable * 2);
+  if (program.availablePower < estimatedPower) diagnostics.push(`Insufficient power: estimated ${estimatedPower}, available ${Math.floor(program.availablePower)}.`);
+  if (program.availableMaterials < estimatedMaterials) diagnostics.push(`Insufficient materials: estimated ${estimatedMaterials}, available ${Math.floor(program.availableMaterials)}.`);
+  if (machine.controlStability < 0.5 && program.radius > machine.maxRadius * 0.5) diagnostics.push('Control stability is too low for reliable operation at this radius.');
+
+  return {
+    mode: program.mode,
+    affectedEntityIds: inside.map((entity) => entity.id),
+    changes,
+    estimatedPower,
+    estimatedMaterials,
+    estimatedWorkUnits,
+    feasible: diagnostics.length === 0,
+    diagnostics,
+  };
+}
