@@ -38,6 +38,8 @@ jobs:
         run: npm run test:world-objects
       - name: Test item creator validation
         run: npm run test:item-creator
+      - name: Test recovered-component assembly
+        run: npm run test:device-assembly
       - name: Test save slot lifecycle
         run: npm run test:save-slots
       - name: Test regional reconstruction planning
