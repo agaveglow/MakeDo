@@ -477,3 +477,149 @@ The simulation must support extension without turning the core crafting system i
 
 The conventional engineering layer must remain playable and useful throughout the game. Advanced technology should expand what can be built, not make basic tools, mechanics, electronics and fabrication obsolete.
 
+## Item Creator: functional requirements and open construction
+
+### Core contract
+
+Every buildable item has a **functional specification**: a description of what the item must do, the minimum capabilities required to do it, and the conditions under which it is expected to work.
+
+The specification is not a fixed ingredient list. It defines outcomes and constraints. Players may choose different components, layouts, materials, mechanisms and technologies as long as the actual construction satisfies the required capabilities.
+
+The item creator must keep these separate:
+1. **Intended function:** what the player wants the item to do.
+2. **Minimum requirements:** the capabilities and constraints needed for that function.
+3. **Chosen implementation:** the actual components, geometry, materials, connections and software.
+4. **Measured performance:** what the completed construction can really do.
+
+A blueprint is a proposal for an implementation. The physical build and its measured behaviour are authoritative.
+
+### Functional specification model
+
+An item definition should describe:
+- Purpose and one or more functional behaviours.
+- Required capabilities, expressed as testable conditions rather than exact part names.
+- Required interfaces and compatible connection types.
+- Structural and geometric constraints.
+- Power, energy, thermal and material constraints where relevant.
+- Operating envelope: load, range, speed, precision, duration, environment or other applicable limits.
+- Safety and failure constraints where appropriate.
+- Test procedures and measurable acceptance thresholds.
+- Optional capabilities and upgrade targets.
+- Appearance guidance, kept separate from functional requirements.
+
+Requirements should be composable. A remote control might require power delivery, user input, processing and signal transmission. A drone might require a structure, propulsion, control, sensing, power and stable flight. A speculative device can add new capability types without changing the overall creator contract.
+
+### Requirements are capability-based, not ingredient-based
+
+A requirement should ask for a capability such as:
+- Supply a stable voltage and enough current for the intended load.
+- Detect a specified physical input within a defined range.
+- Convert electrical power into controlled rotational motion.
+- Transmit a signal that a compatible receiver can detect at the required range.
+- Support a specified load without unacceptable deformation.
+- Maintain an operating temperature within component limits.
+- Provide a valid control path from input to output.
+
+It should not demand a particular named component if multiple implementations are viable. A player might satisfy a motion requirement with a conventional motor, a geared actuator or a fictional field-based mechanism, provided the implementation exposes the necessary interface and passes the relevant tests.
+
+Exact parts may still be required where the design genuinely depends on a unique interface, material or discovered technology. Such restrictions must be explained by the engineering, not arbitrary recipe rules.
+
+### Three validation layers
+
+**1. Structural validation**
+- Are components physically placed and attached?
+- Do dimensions, clearances and mounting points make sense?
+- Are fasteners, joints and supports adequate for the expected loads?
+- Are access, serviceability, ventilation and moving-part clearances acceptable?
+
+**2. Functional validation**
+- Are the required capabilities present?
+- Are interfaces compatible and correctly connected?
+- Can energy, force, signals, materials or data flow through the required system?
+- Are the control and software paths complete?
+- Are operating limits and dependencies satisfied?
+
+**3. Operational validation**
+- Does the assembled item actually perform its intended behaviour?
+- Does it pass the specified tests under representative loads and conditions?
+- Does it remain stable over time?
+- What are its measured range, output, efficiency, precision, reliability and failure modes?
+
+Passing structural validation does not imply functional success. Passing a static functional check does not guarantee operational performance under load.
+
+### Build states and feedback
+
+The creator should communicate the build state without hiding the reasons:
+
+- **Incomplete:** one or more minimum requirements are absent.
+- **Invalid construction:** components or connections conflict with physical or interface constraints.
+- **Prototype:** the item can perform some behaviour but has not passed its acceptance tests.
+- **Functional:** all minimum acceptance criteria are met.
+- **Degraded or unstable:** it works, but performance is below target or faults emerge under certain conditions.
+- **Enhanced:** the minimum function works and additional capabilities or performance targets are achieved.
+
+The player should see which requirement is unmet, the evidence behind the result and a useful diagnostic path. Avoid a single opaque percentage or a generic red/green recipe indicator.
+
+### Performance envelopes and emergent results
+
+Minimum requirements establish the point at which an item can fulfil its intended purpose. They do not define its maximum potential.
+
+Performance should emerge from the actual build:
+- Component specifications and condition.
+- Material properties and geometry.
+- Connection quality and resistance.
+- Mechanical losses, friction, backlash and structural flex.
+- Power availability and conversion efficiency.
+- Thermal behaviour and cooling.
+- Firmware, control logic and calibration.
+- Environmental conditions and operating load.
+
+A remote that passes its basic transmission test might have a short range. A better antenna, cleaner power supply, improved receiver compatibility or different signal technology could extend that range. An actuator may technically work but be slow, weak or inefficient until its gearing, power delivery and control are improved.
+
+The creator should show measured performance and relevant bottlenecks so players can improve a design through engineering rather than arbitrary quality tiers.
+
+### Substitution, improvisation and alternative implementations
+
+- Accept any component combination that genuinely satisfies the required interfaces and tests.
+- Explain why a proposed substitution is unsuitable: voltage mismatch, insufficient load rating, incompatible signal, poor fit, inadequate thermal tolerance or another concrete reason.
+- Permit improvised alternatives where the physics allows them, while modelling the trade-offs in reliability, precision, time, wear or risk.
+- Allow optional subsystems to improve performance without being mandatory for the minimum function.
+- Let a player meet the same functional requirement through conventional or speculative technology.
+- Do not silently auto-correct polarity, wiring, geometry, code or assembly errors.
+
+### Example: handheld remote
+
+**Intended function:** a user presses a control and a compatible receiver detects the command.
+
+Minimum capabilities:
+- A power source and suitable power delivery.
+- A physical input that produces a readable state.
+- A controller or equivalent logic path that interprets the input.
+- A compatible signal-generation and transmission path.
+- A working antenna or other transmission interface.
+- Complete connections and valid configuration/firmware.
+- A successful end-to-end transmission test with a compatible receiver.
+
+The player may choose different batteries, controllers, switches, transmitter modules, antenna designs, layouts and casings. The blueprint can recommend a known-good design, but it must not require those exact parts when another implementation can meet the same specification.
+
+Possible measured outcomes:
+- Passes basic command transmission but has limited range.
+- Works intermittently because of a poor connection.
+- Transmits reliably but consumes excessive power.
+- Passes the basic test and gains extended range after antenna and power-system improvements.
+- Gains new functions through additional controls, sensors or experimental signal technology.
+
+### Data and implementation boundary
+
+Keep item specifications separate from physical item instances.
+
+- **Item specification:** functional requirements, acceptance tests, optional targets and descriptive metadata.
+- **Blueprint:** proposed assembly tree, parts, placements, connections, materials and operations.
+- **Build instance:** the actual physical components, geometry, connections, condition and configuration.
+- **Validation report:** requirement-by-requirement evidence, test readings, failures and measured performance.
+- **Appearance configuration:** cosmetic and finish choices, with only genuine physical effects influencing simulation.
+
+Validation should be deterministic and testable. Requirement evaluators should consume the build instance and simulation observations, then return structured evidence. The client presents that evidence but never decides whether the item works.
+
+This separation allows the same creator to support tools, vehicles, electronics, robots, machines and science-fiction inventions without a separate recipe system for every item family.
+
