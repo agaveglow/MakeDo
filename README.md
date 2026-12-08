@@ -56,6 +56,8 @@ A complete working circuit is a closed loop from battery positive, through the s
 - While running, the generator charges the electronics-board battery. A circuit left powered slowly drains its battery; the generator can replenish it.
 - The generator stops automatically when its fuel is exhausted or the board battery is full.
 
+See [the electronics and generator playtest checklist](docs/electronics-playtest-checklist.md) for the full build, wiring, fault and charging sequence.
+
 ### Wreck salvage
 
 Stand beside a wreck and press **F** to recover one component at a time. Available wheels, engines, gearboxes and body shells are recovered before small service parts. Wheel recovery retains the original corner position. Batteries, exhaust sections, brake pads and calipers keep their condition data. Stripped wrecks retain their missing-component state in the v4 local save. At the workbench, fit or swap recovered modules and service parts onto your player-owned rig.
