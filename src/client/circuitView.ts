@@ -54,8 +54,9 @@ function componentMesh(part: CircuitComponent, powered: boolean) {
     body.rotation.z = Math.PI / 2;
     body.position.y = 0.045;
     group.add(body);
+    const bandColor = part.resistanceOhms === 47 ? PALETTE.terracotta : part.resistanceOhms === 1000 ? PALETTE.teal : PALETTE.rust;
     for (const side of [-1, 1]) {
-      const band = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.052, 0.074), material(side < 0 ? PALETTE.rust : PALETTE.terracotta));
+      const band = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.052, 0.074), material(side < 0 ? bandColor : PALETTE.terracotta));
       band.position.set(side * 0.018, 0.045, 0);
       group.add(band);
     }
