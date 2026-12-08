@@ -39,7 +39,7 @@ const MATERIAL = new Set<ObjectMaterial>([
   'steel', 'aluminium', 'copper', 'plastic', 'rubber', 'glass',
   'circuit-board', 'ceramic', 'composite',
 ]);
-const VERSION = /^\\d+\\.\\d+\\.\\d+$/;
+const VERSION = /^\d+\.\d+\.\d+$/;
 const MOD_ID = /^[a-z0-9][a-z0-9.-]{1,63}$/;
 
 function record(value: unknown): value is Record<string, unknown> {
