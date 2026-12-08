@@ -481,6 +481,7 @@ async function start() {
   function closeWorldMenu() {
     menuOpen = false;
     elWorldMenu.classList.add('hidden');
+    newWorldPanel.classList.add('hidden');
     elMenuButton.textContent = 'MENU';
   }
 
