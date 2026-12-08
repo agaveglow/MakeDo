@@ -3,7 +3,7 @@
 
 import type { GameState } from './types';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const SAVE_KEY = 'makedo.save.v1';
 
 export interface SaveFile {
@@ -38,8 +38,11 @@ export function parseSave(raw: string): SaveFile | undefined {
     if (!Array.isArray(candidate.world.blocks) || !Array.isArray(candidate.world.places)) return undefined;
     if (!Array.isArray(candidate.world.ground) || !Array.isArray(candidate.world.plots)) return undefined;
     if (!Array.isArray(candidate.world.stations) || !Array.isArray(candidate.world.npcs)) return undefined;
+    if (!Array.isArray(candidate.world.salvage)) return undefined;
     if (!candidate.world.bounds || !candidate.world.spawn) return undefined;
     if (!candidate.player || !Number.isFinite(candidate.player.x) || !Number.isFinite(candidate.player.z)) return undefined;
+    const inventory = candidate.player.inventory;
+    if (!inventory || !Number.isFinite(inventory.scrap) || !Number.isFinite(inventory.timber) || !Number.isFinite(inventory.components)) return undefined;
     if (!Number.isFinite(candidate.clock)) return undefined;
 
     return { version: SAVE_VERSION, savedAt: save.savedAt, state: candidate };
