@@ -859,3 +859,6 @@ The workbench supports multiple named assembly projects in one world. Use **New 
 ### Explicit interface compatibility
 
 Connections now support a small, explicit compatibility registry rather than requiring every endpoint to have identical labels. Current pairs include DC power to a power input, receiver signal to an RF aerial, and audio output to speaker input. All other pairs still require an exact shared interface identifier; the system does not infer compatibility from vague labels. The starter radio component definitions expose the interfaces needed to create a connected structural radio assembly. This validates topology only: it does not yet simulate reception, amplification, audio output, voltage drop or power draw.
+
+
+Build capability evidence now also depends on topology: a recovered, fault-free component does not advertise an interface as available to a build unless that interface is actually connected in the assembly. This prevents a loose or dangling interface from satisfying a device requirement. The test suite includes a connected radio component topology as a structural example.
