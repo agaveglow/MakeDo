@@ -484,3 +484,5 @@ h2,
   margin-top: 6px;
   color: var(--teal);
 }
+
+.construction-feedback { margin-top: 4px; color: var(--sand); min-height: 1.2em; }
