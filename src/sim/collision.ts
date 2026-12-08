@@ -3,7 +3,7 @@
 
 import { STATIONS } from './data/stations';
 import { rigStats } from './rig';
-import type { Block, Vehicle, World } from './types';
+import type { Vehicle, World } from './types';
 import { constructionCollisionParts, constructionKindFromId } from './construction';
 
 export interface Box {
