@@ -34,11 +34,13 @@ const FIELD = { x0: 42, x1: 66, z0: -31, z1: -58 };
 const FIELD_GATE = { x0: 52, x1: 56 }; // from the yard into the wreck field
 
 export function buildGarageStreet(seed: number): World {
-  // The street is hand-built and ignores the seed for now (real generation comes in 0.7).
-  // Small decorative scatter still uses a seeded RNG, fixed so the street never changes.
-  const rng = createRng(0x9a4a6e);
+  // The landmark layout is authored; district dressing and object condition vary by seed.
+  const rng = createRng(seed ^ 0x9a4a6e);
   const objects = [
-    instantiateWorldObject('portableRadio', 'yard-radio-001', createRng(seed ^ 0x52414449), { x: 55.8, z: -29.2, y: 0.08 }),
+    instantiateWorldObject('portableRadio', 'yard-radio-001', createRng(seed ^ 0x52414449), { x: 55.8, z: -29.2, y: 0.9 }),
+    instantiateWorldObject('cordlessDrill', 'yard-drill-001', createRng(seed ^ 0x4452494c), { x: 59.2, z: -18.0, y: 0.9 }),
+    instantiateWorldObject('desktopComputer', 'yard-computer-001', createRng(seed ^ 0x434f4d50), { x: 58.5, z: -26.3, y: 0.9 }),
+    instantiateWorldObject('securityCamera', 'yard-camera-001', createRng(seed ^ 0x43414d45), { x: 48.5, z: -7.5, y: 2.1 }),
   ];
 
   const ground: Ground[] = [];
@@ -264,8 +266,7 @@ export function buildGarageStreet(seed: number): World {
   add({ x: 64.5, z: -28.5, w: 0.9, h: 0.9, d: 0.9, color: 'ink' });
   add({ x: 62.5, z: -29.2, w: 1.8, h: 0.7, d: 1.3, rot: 0.3, color: 'rust' });
 
-  // A damaged radio sits on a work surface: the first component-level salvage target.
-  add({ id: 'yard-radio-visual', x: 55.8, z: -29.2, y: 0.08, w: 0.28, h: 0.14, d: 0.18, color: 'ink', solid: false });
+  // Componentised objects are rendered from their archetypes by the world view.
 
   // Your dead box-van rig, in the middle of the yard.
   vehicles.push(deadBoxVan({ id: 'van', x: yardCx + 1, z: -18, rot: 0 }));
