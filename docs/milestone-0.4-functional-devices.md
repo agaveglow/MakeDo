@@ -91,7 +91,7 @@ The camera faces the direction the player is looking at placement, and its trans
 | Network data | Processor `data.network` ↔ Ethernet interface `data.ethernet` |
 | PoE power | Processor `power.dc` ↔ Ethernet interface `power.poe` |
 
-The network recorder provides a local yard LAN: online cameras within 30 metres can be viewed remotely from the recorder. It is not a full network simulation yet; physical cable routing, Ethernet switches, routers, network faults and multi-site access remain outstanding. Event history is metadata, not replayable video footage.
+The network recorder provides an experimental wireless yard mesh. Cameras within the recorder's configured range join directly; an online camera can relay the mesh to other online cameras within 24 metres. This allows multi-hop coverage without requiring every camera to sit inside the recorder's direct radius. A relay going offline disconnects cameras that depend on it. Physical cable routing, dedicated Ethernet switches, routers, detailed port faults and multi-site access remain outstanding. Event history is metadata, not replayable video footage.
 
 
 ## 0.4 playtest checklist
@@ -108,7 +108,7 @@ The network recorder provides a local yard LAN: online cameras within 30 metres 
 10. Switch the recorder off, charge it beside the generator, recover it and confirm the six components and remaining battery charge are returned.
 11. Repeat camera feed access and touch controls on a mobile-sized viewport.
 
-Known limits for this playtest: the recorder uses a simple 30 m logical yard-network radius rather than physical cable runs or switch topology. Event history is metadata rather than video footage. Radio output is still represented by reception/output levels rather than audible station playback.
+Known limits for this playtest: the recorder uses a logical wireless mesh rather than physical cable runs or switch topology. Each camera relay hop has a 24 m range. Event history is metadata rather than video footage. Radio output is still represented by reception/output levels rather than audible station playback.
 
 
 ### Camera event history
@@ -129,3 +129,10 @@ The starter yard now contains a salvageable network video recorder. Its six reco
 | Controls | Processor `input.control` ↔ controls `input.control` |
 
 Deploy it with a recovered battery. The recorder consumes power while online, mirrors camera event metadata into its own 128-event storage history, and can be switched off, recharged beside the generator and recovered. This is timestamped event metadata, not captured video. Approach it and use O / CCTV to open remote monitoring of online cameras within 30 metres. Page Down / NEXT CAM cycles cameras. Camera event history remains stored on each camera and is mirrored to the recorder while online; remote feed history is read from the recorder's copy.
+
+
+### Experimental camera mesh relaying
+
+Online, powered security cameras now act as improvised wireless repeaters for the yard recorder. The recorder's configured network range is the first-hop radius; each joined camera can extend the mesh by a further 24 metres. Reachability is resolved as a graph traversal, so chained cameras can carry the link beyond direct recorder range, while a failed or switched-off relay disconnects downstream cameras unless another path exists. The recorder mirrors event metadata from every reachable camera. This is an intentionally generous near-future gameplay abstraction: there are no cable items or switch-port management yet, and camera capture range remains separate from network relay range.
+
+Playtest: place or simulate one camera within the recorder's range and a second camera just outside it but within 24 metres of the first. Confirm both appear in remote CCTV. Switch off the first camera and confirm the second drops out; restore it and confirm the mesh reconnects.
