@@ -78,8 +78,17 @@ export function buildMoorlandDepot(seed: number, modArchetypes: WorldObjectArche
     instantiateWorldObject('portableRadio', 'moor-radio-001', createRng(seed ^ 0x52414449), { x: -10, z: -12, y: 0.7 }),
     instantiateWorldObject('cordlessDrill', 'moor-drill-001', createRng(seed ^ 0x4452494c), { x: 10, z: -13, y: 0.7 }),
     instantiateWorldObject('desktopComputer', 'moor-computer-001', createRng(seed ^ 0x434f4d50), { x: -30, z: -16, y: 0.8 }),
-    instantiateWorldObject('securityCamera', 'moor-camera-001', createRng(seed ^ 0x43414d45), { x: -21, z: 18, y: 2.1 }),
+    instantiateWorldObject('securityCamera', 'moor-camera-001', createRng(seed ^ 0x43414d45), { x: -21, z: -18, y: 2.1 }),
+    instantiateWorldObject('networkRecorder', 'moor-recorder-001', createRng(seed ^ 0x4e565231), { x: -58, z: -18, y: 0.9 }),
   ];
+  const relaySwitch = instantiateWorldObject('networkSwitch', 'moor-network-switch-001', createRng(seed ^ 0x53574954), { x: -34, z: -18, y: 0.45 });
+  relaySwitch.deployedSwitch = {
+    powered: true,
+    state: relaySwitch.components.every(part => part.condition >= 0.2 && part.faults.length === 0) ? 'online' : 'fault',
+    relayRangeMetres: 18,
+    portCount: 8,
+  };
+  objects.push(relaySwitch);
   const modObjects = modArchetypes.slice(0, 12).map((archetype, index) =>
     instantiateWorldObject(
       archetype.id,
