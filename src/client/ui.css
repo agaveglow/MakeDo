@@ -486,3 +486,71 @@ h2,
 }
 
 .construction-feedback { margin-top: 4px; color: var(--sand); min-height: 1.2em; white-space: pre-line; line-height: 1.45; }
+
+
+/* Touch-first controls: shown only on coarse-pointer devices. */
+.touch-controls {
+  position: absolute;
+  inset: auto 0 0;
+  height: 42vh;
+  min-height: 210px;
+  pointer-events: none;
+  z-index: 8;
+  touch-action: none;
+}
+.touch-stick {
+  position: absolute;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  width: clamp(112px, 30vw, 156px);
+  height: clamp(112px, 30vw, 156px);
+  border: 2px solid rgba(57, 169, 181, .8);
+  border-radius: 50%;
+  background: rgba(23, 25, 35, .48);
+  box-shadow: inset 0 0 0 10px rgba(57, 169, 181, .08);
+  pointer-events: auto;
+  touch-action: none;
+}
+.touch-stick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 42%;
+  height: 42%;
+  border-radius: 50%;
+  background: rgba(57, 169, 181, .72);
+  border: 1px solid var(--sand);
+  transform: translate(0, 0);
+  margin-left: -21%;
+  margin-top: -21%;
+  pointer-events: none;
+}
+.touch-actions {
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(2, minmax(68px, 88px));
+  gap: 7px;
+  pointer-events: auto;
+}
+.touch-actions button {
+  min-height: 42px;
+  border: 1px solid var(--teal);
+  border-radius: 5px;
+  background: rgba(23, 25, 35, .86);
+  color: var(--sand);
+  font: 700 .72em 'Josefin Sans', sans-serif;
+  letter-spacing: .04em;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.touch-actions button:active { background: #33414b; }
+@media (pointer: coarse) {
+  .click-to-play { width: min(90vw, 420px); }
+  .menu-button { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+  .world-menu { width: calc(100vw - 20px); max-height: 86dvh; padding: 16px; }
+  .save-slot-actions button, .world-menu button { min-height: 40px; }
+  .help { display: none !important; }
+}
