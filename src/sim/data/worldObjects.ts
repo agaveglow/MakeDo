@@ -106,8 +106,8 @@ export const WORLD_OBJECTS: Record<string, WorldObjectArchetype> = {
     possibleDamage: ['cracked casing', 'missing battery cover', 'water ingress', 'broken aerial'],
     components: [
       { slot: 'casing', required: true, options: [component('radio-case-polymer', 'Polymer radio casing', 'plastic', ['mounting.surface'], [0.2, 1], ['cracked', 'broken clips'])] },
-      { slot: 'receiver-board', required: true, options: [component('radio-rx-board-a', 'Analogue receiver board', 'circuit-board', ['power.dc', 'signal.receive'], [0.15, 1], ['corroded contacts', 'burnt trace', 'failed capacitor']), component('radio-rx-board-b', 'Compact receiver board', 'circuit-board', ['power.dc', 'signal.receive'], [0.25, 1], ['cracked solder joint', 'failed tuner'])] },
-      { slot: 'speaker', required: true, options: [component('small-speaker-8ohm', '8 Ω speaker', 'composite', ['audio.output'], [0.2, 1], ['torn cone', 'open coil'])] },
+      { slot: 'receiver-board', required: true, options: [component('radio-rx-board-a', 'Analogue receiver board', 'circuit-board', ['power.dc', 'signal.receive', 'audio.output', 'input.analog', 'mounting.surface'], [0.15, 1], ['corroded contacts', 'burnt trace', 'failed capacitor']), component('radio-rx-board-b', 'Compact receiver board', 'circuit-board', ['power.dc', 'signal.receive', 'audio.output', 'input.analog', 'mounting.surface'], [0.25, 1], ['cracked solder joint', 'failed tuner'])] },
+      { slot: 'speaker', required: true, options: [component('small-speaker-8ohm', '8 Ω speaker', 'composite', ['audio.input'], [0.2, 1], ['torn cone', 'open coil'])] },
       { slot: 'controls', required: true, options: [component('radio-control-set', 'Tuning and volume controls', 'plastic', ['input.analog'], [0.2, 1], ['worn potentiometer', 'broken knob'])] },
       { slot: 'aerial', required: true, options: [component('telescopic-aerial', 'Telescopic aerial', 'steel', ['rf.receive'], [0.1, 1], ['bent', 'broken connection'])] },
       { slot: 'battery-contacts', required: true, options: [component('battery-contact-pair', 'Battery contact pair', 'copper', ['power.input'], [0.15, 1], ['corroded', 'loose contact'])] },
