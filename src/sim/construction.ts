@@ -133,7 +133,18 @@ export function refreshConstructionConnections(blocks: Block[]): void {
   }
 
   const supported = new Set<string>();
-  const isSound = (block: Block) => (block.construction?.condition ?? 100) >= 20;
+  const structuralCore: Record<ConstructionPieceKind, string> = {
+    'timber-wall': 'frame',
+    'timber-floor': 'joists',
+    'timber-post': 'post',
+    'scrap-panel': 'sheet',
+  };
+  const isSound = (block: Block) => {
+    if ((block.construction?.condition ?? 100) < 20) return false;
+    const kind = constructionKindFromId(block.id);
+    const core = kind ? block.construction?.components?.find((part) => part.id === structuralCore[kind]) : undefined;
+    return !core || (core.installed !== false && core.condition >= 20);
+  };
   const queue = built.filter((block) => (block.y ?? 0) <= 0.05 && isSound(block)).map((block) => block.id);
   for (const id of queue) supported.add(id);
   while (queue.length) {
