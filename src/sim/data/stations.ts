@@ -11,6 +11,7 @@ export interface StationData {
 
 export const STATIONS: Record<StationKind, StationData> = {
   workbench: { name: 'Workbench', colliders: [{ x: 0, z: 0, w: 2.85, d: 0.96 }] },
+  deviceWorkbench: { name: 'Device assembly workbench', colliders: [{ x: 0, z: 0, w: 2.85, d: 0.96 }] },
   trolleyJack: { name: 'Trolley jack', colliders: [] },
   generator: { name: 'Salvaged generator', colliders: [{ x: 0, z: 0, w: 1.3, d: 0.8 }] },
   // 0.2
