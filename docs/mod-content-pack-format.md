@@ -70,3 +70,8 @@ Format v1 supports additional world-object archetypes. It does not yet add maps,
 A JSON pack can still contain misleading names or descriptions, so imported content should be treated as untrusted text and rendered with text nodes rather than HTML. Keep import size limits in the UI. Do not fetch remote code or assets automatically.
 
 The validator and dependency resolver are implemented in `src/sim/mods.ts` and covered by `npm run test:mods`. The in-game mod library, import/export UI, per-world enabled-mod list, and application of mod content to world generation are still future work. A save that depends on a missing mod must be warned about rather than silently loaded with missing content.
+
+
+## In-game library status
+
+The world-management menu includes a local mod library. Use **Import mod pack** to install a `.json` pack, then enable or uninstall it from the list. Packs are stored in the current browser's local storage, not synced between devices. Enabling currently records and validates the dependency-first load set; it does not yet inject content into the active world or persist a per-world mod list. Export/backup of the mod library is a later task.
