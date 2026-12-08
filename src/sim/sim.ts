@@ -391,7 +391,7 @@ export class Sim {
       return true;
     }
     const battery = this.state.circuit.components.find((part) => part.kind === 'battery');
-    if (battery && (battery.charge ?? 1) >= 1) return true;
+    if (!battery || (battery.charge ?? 1) >= 1) return true;
     if (generator.fuelHours <= 0) {
       if (this.state.player.inventory.fuel < 1) return true;
       this.state.player.inventory.fuel--;
@@ -410,7 +410,7 @@ export class Sim {
     if (!this.state.generator.running) return;
     this.state.generator.fuelHours = Math.max(0, this.state.generator.fuelHours - gameHours);
     if (battery) battery.charge = Math.min(1, (battery.charge ?? 1) + gameHours * 0.5);
-    if (this.state.generator.fuelHours <= 0) this.state.generator.running = false;
+    if (this.state.generator.fuelHours <= 0 || (battery && (battery.charge ?? 1) >= 1)) this.state.generator.running = false;
     if (battery && (battery.charge ?? 1) < 0.05 && this.state.circuit.lastTest?.status === 'powered') {
       this.state.circuit.lastTest = testCircuit(this.state.circuit, this.state.clock);
     }
@@ -421,7 +421,8 @@ export class Sim {
     const generator = this.state.generator;
     const battery = this.state.circuit.components.find((part) => part.kind === 'battery');
     if (generator.running) return `Stop generator (${generator.fuelHours.toFixed(1)} in-game hours fuel remaining)`;
-    if (battery && (battery.charge ?? 1) >= 0.999) return 'Generator idle: circuit battery is fully charged';
+    if (!battery) return 'Fit a battery at the electronics bench before charging';
+    if ((battery.charge ?? 1) >= 0.999) return 'Generator idle: circuit battery is fully charged';
     if (generator.fuelHours <= 0 && this.state.player.inventory.fuel < 1) return 'Generator: collect a fuel can';
     return `Start generator (${generator.fuelHours.toFixed(1)} hours stored)`;
   }
