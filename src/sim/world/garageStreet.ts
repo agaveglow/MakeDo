@@ -92,6 +92,7 @@ export function buildGarageStreet(seed: number, modArchetypes: WorldObjectArchet
     { id: 'salvage-scrap-yard', kind: 'scrap' as const, x: 60.3, z: -27.8, amount: 6 },
     { id: 'salvage-fuel-generator', kind: 'fuel' as const, x: 64.0, z: -22.0, amount: 2 },
     { id: 'salvage-components-pickup', kind: 'components' as const, x: 44.8, z: -39.5, amount: 2 },
+    { id: 'salvage-ethernet-coils', kind: 'cables' as const, x: 55.2, z: -30.2, amount: 4 },
     { id: 'salvage-scrap-halden', kind: 'scrap' as const, x: 63.0, z: -41.5, amount: 5 },
     { id: 'salvage-components-kestrel', kind: 'components' as const, x: 45.0, z: -52.5, amount: 4 },
     { id: 'salvage-timber-runner', kind: 'timber' as const, x: 64.0, z: -54.5, amount: 3 },
