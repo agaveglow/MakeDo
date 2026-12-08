@@ -10,6 +10,7 @@ import type { GameState } from '../sim/types';
 import { compatibleInterfacePairs, connectAssemblyComponents, createDeviceAssembly, installRecoveredComponent, returnAssemblyComponent, toBuildInstance, validateDeviceAssembly, type DeviceAssembly } from '../sim/deviceAssembly';
 import { diagnoseAssembly } from '../sim/componentDiagnostics';
 import { repairComponent } from '../sim/componentRepair';
+import { runAssemblyBenchTests } from '../sim/assemblyBenchTests';
 import { shared } from './clearLine';
 import { Input } from './input';
 import { lightingAt } from './palette';
@@ -171,7 +172,9 @@ async function start() {
         <div class="assembly-status" aria-live="polite"></div>
         <div class="assembly-parts"></div>
         <button class="assembly-diagnose" type="button">Run component diagnostics</button>
+        <button class="assembly-bench-test" type="button">Run structural bench tests</button>
         <button class="assembly-validate" type="button">Validate assembly</button>
+        <div class="assembly-tests" aria-live="polite"></div>
         <div class="assembly-diagnostics" aria-live="polite"></div>
         <button class="assembly-reset" type="button">Clear draft</button>
       </section>
@@ -544,6 +547,7 @@ async function start() {
             return;
           }
           deviceAssembly.components[index] = result.component;
+          deviceAssembly.tests = [];
           sim.state.player.inventory.components = result.componentsRemaining;
           persistDeviceAssembly();
           elAssemblyStatus.textContent = 'Serviced ' + result.component.name + ': resolved "' + result.repairedFault + '", condition +' + Math.round(result.conditionGain * 100) + '%. Remaining workshop stock: ' + result.componentsRemaining + '.';
@@ -554,6 +558,27 @@ async function start() {
       }
       output.appendChild(card);
     }
+  });
+  q('.assembly-bench-test').addEventListener('click', () => {
+    deviceAssembly.tests = runAssemblyBenchTests(deviceAssembly);
+    persistDeviceAssembly();
+    const output = q('.assembly-tests');
+    output.replaceChildren();
+    const notice = document.createElement('p');
+    notice.textContent = 'Structural and continuity checks only. These results do not simulate voltage, current, RF reception, audio output or mechanical load.';
+    output.appendChild(notice);
+    for (const test of deviceAssembly.tests) {
+      const row = document.createElement('article');
+      row.className = 'assembly-bench-result';
+      const heading = document.createElement('strong');
+      heading.textContent = (test.passed ? 'PASS · ' : 'FAIL · ') + test.label;
+      const detail = document.createElement('p');
+      detail.textContent = test.detail ?? test.description;
+      row.append(heading, detail);
+      output.appendChild(row);
+    }
+    const passed = deviceAssembly.tests.filter((test) => test.passed).length;
+    elAssemblyStatus.textContent = 'BENCH CHECKS · ' + passed + '/' + deviceAssembly.tests.length + ' passed. This is not an operational test.';
   });
   q('.assembly-validate').addEventListener('click', () => {
     persistDeviceAssembly();
