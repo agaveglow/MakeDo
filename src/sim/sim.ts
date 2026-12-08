@@ -1394,7 +1394,7 @@ export class Sim {
       if (pile) {
         out.push({
           control: 'interact',
-          text: `Collect 1 ${pile.kind} (${pile.amount} remaining)`,
+          text: `Collect 1 ${pile.kind === 'cables' ? 'Ethernet patch lead' : pile.kind} (${pile.amount} remaining)`,
         });
         return out;
       }
