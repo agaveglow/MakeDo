@@ -96,7 +96,7 @@ const world = {
   removeConstructionComponent(detailedWall, 'fixings');
   assert.equal(repairConstructionComponent(detailedWall, 'fixings').ok, false);
   assert.equal(repairConstruction(detailedWall).ok, false, 'whole-piece repair must not repair missing parts');
-  assert.equal(detailedWall.construction?.components?.find((part) => part.id === 'fixings')?.condition, 30);
+  assert.equal(detailedWall.construction?.components?.find((part) => part.id === 'fixings')?.condition, 0);
 
 
   const coreWall = createConstructionBlock('player-build:timber-wall:1:13', 'timber-wall', 0, 12, 0);
