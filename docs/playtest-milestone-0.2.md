@@ -1,5 +1,8 @@
 # MakeDo 0.2 Playtest Candidate
 
+> **Historical milestone record.** This document describes an earlier development snapshot and its controls, save version and known limitations may be obsolete. Use [the current whole-project review](whole-project-review-and-catch-up-plan.md) and [0.4 major playtest checklist](playtest-0.4.md) for the current branch status. Do not use this historical checklist as evidence that the current build has passed a playtest.
+
+
 ## Purpose
 
 This is the next coherent playtest target after the 0.1 workshop prototype. It brings together named world saves, a world-management menu, local surveying and a more populated component-salvage yard.
