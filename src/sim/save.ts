@@ -182,6 +182,8 @@ export function parseSave(raw: string): SaveFile | undefined {
     if (!Array.isArray(candidate.world.salvage)) return undefined;
     // Older saves predate componentised world objects, recovered components and mod metadata.
     candidate.world.objects ??= [];
+    candidate.world.mapId ??= 'graft';
+    if (!['graft', 'moorland-depot'].includes(candidate.world.mapId)) return undefined;
     candidate.world.modIds ??= [];
     if (!Array.isArray(candidate.world.modIds) || candidate.world.modIds.length > 64 ||
         !candidate.world.modIds.every((id) => typeof id === 'string' && /^[a-z0-9][a-z0-9.-]{1,63}$/.test(id)) ||
