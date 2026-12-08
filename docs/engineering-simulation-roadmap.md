@@ -236,3 +236,9 @@ The mechanical workbench now supports the full small-part exchange loop:
 - Remove an installed battery, exhaust section, brake pad set or caliper into inventory when no recovered part is being carried.
 
 The interaction remains deliberately contextual: the player must be on foot, close to the workbench, and have a player-owned rig within reach. The HUD hint describes the next available operation.
+
+### Save integrity and build checks
+
+- Save parsing now rejects unknown recovered-part IDs, out-of-range condition/charge values, malformed part flags and negative material counts before loading inventory into the simulation.
+- Added a GitHub Actions workflow for dependency installation, TypeScript checking and production bundling on feature-branch pushes and pull requests to `main`.
+- The workflow has been committed, but no run result is available yet. The project remains unverified until CI or a local build completes.
