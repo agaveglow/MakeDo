@@ -164,7 +164,7 @@ async function start() {
     </div>
     <div class="click-to-play panel">
       <h1>Make Do</h1>
-      <p>Get it running &middot; an empty yard on the edge of Graft &middot; prototype 0.1</p>
+      <p>Get it running &middot; an empty yard on the edge of Graft &middot; prototype 0.2 · workshop and salvage sandbox</p>
       <p><b>Click to start</b></p>
     </div>
   `;
