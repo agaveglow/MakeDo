@@ -24,7 +24,7 @@ export function readModLibrary(storage: Pick<Storage, 'getItem'>): ModLibraryRes
     const entries: ModLibraryEntry[] = [];
     const ids = new Set<string>();
     for (const value of values) {
-      if (!value || typeof value !== 'object' || typeof (value as ModLibraryEntry).raw !== 'string') {
+      if (!value || typeof value !== 'object' || typeof (value as { raw?: unknown }).raw !== 'string') {
         return { ok: false, error: 'A stored mod entry is damaged. Export or clear the browser data only if you understand the consequences.' };
       }
       const entry = value as { raw: string; installedAt?: unknown };
@@ -79,7 +79,7 @@ export function setModEnabled(storage: Pick<Storage, 'getItem' | 'setItem'>, id:
   const current = readModLibrary(storage);
   if (!current.ok) return current;
   if (!current.entries!.some((entry) => entry.pack.manifest.id === id)) return { ok: false, error: 'This mod is not installed.' };
-  const ids = new Set(current.enabledIds);
+  const ids = new Set(current.enabledIds!);
   if (enabled) ids.add(id); else ids.delete(id);
   const enabledIds = [...ids].sort();
   const validation = resolveModLoadOrder(current.entries!.map((entry) => entry.pack), enabledIds);
