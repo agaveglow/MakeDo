@@ -3,7 +3,7 @@ import { createServer } from 'vite';
 
 const server = await createServer({ configFile: false, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
 try {
-  const { CONSTRUCTION_PIECES, checkConstructionPlacement, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent, removeConstructionComponent, replaceConstructionComponent } =
+  const { CONSTRUCTION_PIECES, checkConstructionPlacement, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent, removeConstructionComponent, replaceConstructionComponent, advanceConstructionStability } =
     await server.ssrLoadModule('/src/sim/construction.ts');
   const { buildBlockVisual, highlightConstructionComponent } = await server.ssrLoadModule('/src/client/worldView.ts');
 const world = {
@@ -110,8 +110,24 @@ const world = {
   assert.equal(replaceConstructionComponent(coreWall, 'frame').ok, true);
   refreshConstructionConnections(coreChain);
   assert.equal(upperWall.construction?.supported, true);
-
-
+  assert.deepEqual(advanceConstructionStability(coreChain, 2.5), [], 'unsupported pieces should remain unstable before the collapse threshold');
+  assert.equal(coreWall.construction?.unsupportedSeconds, 2.5);
+  assert.equal(replaceConstructionComponent(coreWall, 'frame').ok, true);
+  refreshConstructionConnections(coreChain);
+  assert.deepEqual(advanceConstructionStability(coreChain, 0.5), [], 'restored support should reset the instability timer');
+  assert.equal(coreWall.construction?.unsupportedSeconds, 0);
+  removeConstructionComponent(coreWall, 'frame');
+  refreshConstructionConnections(coreChain);
+  assert.deepEqual(advanceConstructionStability(coreChain, 2.5), []);
+  const newlyCollapsed = advanceConstructionStability(coreChain, 0.5);
+  assert.ok(newlyCollapsed.includes(coreWall.id), 'unsupported core should collapse after three seconds');
+  assert.equal(coreWall.construction?.collapsed, true);
+  assert.equal(coreWall.solid, false);
+  assert.equal(advanceConstructionStability(coreChain, 1), [], 'collapsed pieces must not emit repeated collapse events');
+  const rubbleVisual = buildBlockVisual(coreWall);
+  let rubbleMeshes = 0;
+  rubbleVisual.traverse((object) => { if (object instanceof Object && object.type === 'Mesh') rubbleMeshes++; });
+  assert.ok(rubbleMeshes >= 3, 'collapsed pieces should render as debris rather than a standing assembly');
 
 
 
