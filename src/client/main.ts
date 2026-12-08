@@ -177,6 +177,7 @@ async function start() {
   const elWorldMenu = q('.world-menu');
   const elSaveSlots = q('.save-slots');
   let menuOpen = false;
+  let suppressExitSave = false;
   const elClick = q('.click-to-play');
   const elWalkHelp = q('.walk-help');
   const elDriveHelp = q('.drive-help');
@@ -226,6 +227,7 @@ async function start() {
         makeButton('Load', () => {
           const save = readSaveSlot(localStorage, slot.id);
           if (!save) { window.alert('This save could not be read.'); refreshSaveSlots(); return; }
+          suppressExitSave = true;
           localStorage.setItem(SAVE_KEY, JSON.stringify(save));
           window.location.reload();
         }),
@@ -266,6 +268,7 @@ async function start() {
   q('.menu-new').addEventListener('click', () => {
     if (!window.confirm('Start a new world? Your named save slots will be kept.')) return;
     const seed = Math.floor(Math.random() * 2_000_000_000) + 1;
+    suppressExitSave = true;
     localStorage.removeItem(SAVE_KEY);
     for (const key of LEGACY_SAVE_KEYS) localStorage.removeItem(key);
     localStorage.setItem('makedo.pending-world-seed', String(seed));
@@ -536,6 +539,7 @@ async function start() {
   requestAnimationFrame(frame);
 
   const saveOnExit = () => {
+    if (suppressExitSave) return;
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(createSave(sim.state)));
     } catch {
