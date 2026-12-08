@@ -56,6 +56,8 @@ jobs:
         run: npm run test:component-repair
       - name: Test save slot lifecycle
         run: npm run test:save-slots
+      - name: Test safe data-only mod packs
+        run: npm run test:mods
       - name: Test regional reconstruction planning
         run: npm run test:regional-reconstruction
       - name: Test survey instrument
