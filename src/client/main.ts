@@ -156,21 +156,21 @@ async function start() {
     <div class="touch-controls hidden" aria-label="Touch game controls">
       <div class="touch-stick" aria-label="Movement joystick"><div class="touch-stick-knob"></div></div>
       <div class="touch-actions">
-        <button type="button" data-touch-control="interact">USE</button>
-        <button type="button" data-touch-control="inspect">INSPECT</button>
-        <button type="button" data-touch-control="survey">SCAN</button>
-        <button type="button" data-touch-control="handbrake">BRAKE</button>
-        <button type="button" data-touch-control="buildMode">BUILD</button>
-        <button type="button" data-touch-control="buildPlace">PLACE</button>
-        <button type="button" data-touch-control="buildDismantle">REMOVE</button>
-        <button type="button" data-touch-control="run">RUN</button>
-        <button type="button" data-touch-control="tow">TOW</button>
-        <button type="button" data-touch-control="buildPieceNext">PIECE</button>
-        <button type="button" data-touch-control="buildRotateRight">ROTATE</button>
-        <button type="button" data-touch-control="buildPartNext">PART</button>
-        <button type="button" data-touch-control="buildRepair">REPAIR</button>
-        <button type="button" data-touch-control="buildRepairPart">FIX PART</button>
-        <button type="button" data-touch-control="buildReplacePart">REPLACE</button>
+        <button type="button" data-touch-control="interact" data-touch-group="always">USE</button>
+        <button type="button" data-touch-control="inspect" data-touch-group="always">INSPECT</button>
+        <button type="button" data-touch-control="survey" data-touch-group="always">SCAN</button>
+        <button type="button" data-touch-control="handbrake" data-touch-group="driving">BRAKE</button>
+        <button type="button" data-touch-control="buildMode" data-touch-group="always">BUILD</button>
+        <button type="button" data-touch-control="buildPlace" data-touch-group="build">PLACE</button>
+        <button type="button" data-touch-control="buildDismantle" data-touch-group="build">REMOVE</button>
+        <button type="button" data-touch-control="run" data-touch-group="walking">RUN</button>
+        <button type="button" data-touch-control="tow" data-touch-group="walking">TOW</button>
+        <button type="button" data-touch-control="buildPieceNext" data-touch-group="build">PIECE</button>
+        <button type="button" data-touch-control="buildRotateRight" data-touch-group="build">ROTATE</button>
+        <button type="button" data-touch-control="buildPartNext" data-touch-group="build">PART</button>
+        <button type="button" data-touch-control="buildRepair" data-touch-group="build">REPAIR</button>
+        <button type="button" data-touch-control="buildRepairPart" data-touch-group="build">FIX PART</button>
+        <button type="button" data-touch-control="buildReplacePart" data-touch-group="build">REPLACE</button>
       </div>
     </div>
     <div class="construction-panel panel hidden"><strong>BUILD MODE</strong><div class="construction-piece">1 Timber wall · 2 Timber floor · 3 Support post · 4 Scrap panel</div><div>Z / C rotate · P place · F inspect parts · N/M select · L repair · K remove · J replace · U repair piece · X dismantle · B exit</div><div class="construction-status">Select a piece and place it in front of you.</div><div class="construction-feedback" aria-live="polite"></div></div>
@@ -1019,6 +1019,13 @@ async function start() {
       return;
     }
     const driving = p.inVehicle ? sim.vehicle(p.inVehicle) : undefined;
+    elTouchControls.querySelectorAll<HTMLElement>('[data-touch-group]').forEach((button) => {
+      const group = button.dataset.touchGroup;
+      const hidden = group === 'driving' ? !driving
+        : group === 'walking' ? !!driving
+          : group === 'build' ? !constructionMode : false;
+      button.classList.toggle('hidden', hidden);
+    });
     if (now - lastRadioRefresh >= 250) { refreshRadioReadout(); lastRadioRefresh = now; }
 
     // Look around.
