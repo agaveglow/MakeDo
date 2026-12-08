@@ -5,10 +5,11 @@ import { MODULES, PARTS } from './data/modules';
 import { newCircuitBoard } from './data/electronics';
 import type { CircuitBoard, PartRef, RecoveredModule, GameState } from './types';
 import type { ObjectComponentInstance, WorldObjectInstance } from './data/worldObjects';
+import type { SurveyRecord } from './survey';
 
-export const SAVE_VERSION = 6;
-export const SAVE_KEY = 'makedo.save.v6';
-export const LEGACY_SAVE_KEYS = ['makedo.save.v5', 'makedo.save.v4', 'makedo.save.v3'] as const;
+export const SAVE_VERSION = 7;
+export const SAVE_KEY = 'makedo.save.v7';
+export const LEGACY_SAVE_KEYS = ['makedo.save.v6', 'makedo.save.v5', 'makedo.save.v4', 'makedo.save.v3'] as const;
 
 export interface SaveFile {
   version: typeof SAVE_VERSION;
@@ -78,6 +79,20 @@ function isWorldObject(value: unknown): value is WorldObjectInstance {
 }
 
 /** Validate the small, self-contained electronics project before loading it. */
+function isSurveyRecord(value: unknown): value is SurveyRecord {
+  if (!value || typeof value !== 'object') return false;
+  const record = value as Partial<SurveyRecord>;
+  if (typeof record.id !== 'string' || typeof record.instrumentId !== 'string' || !record.centre ||
+      !Number.isFinite(record.centre.x) || !Number.isFinite(record.centre.z) ||
+      !Number.isFinite(record.radius) || record.radius <= 0 || !Number.isFinite(record.resolution) || record.resolution <= 0 ||
+      !Number.isFinite(record.surveyedAt) || !Array.isArray(record.findings) || !Array.isArray(record.diagnostics)) return false;
+  if (!record.diagnostics.every((item) => typeof item === 'string')) return false;
+  return record.findings.every((finding) => !!finding && typeof finding.entityId === 'string' &&
+    ['terrain', 'structure', 'utility', 'object', 'resource'].includes(finding.kind) &&
+    Number.isFinite(finding.distance) && finding.distance >= 0 && Number.isFinite(finding.confidence) &&
+    finding.confidence >= 0 && finding.confidence <= 1 &&
+    ['trace', 'outline', 'identified', 'detailed'].includes(finding.detailLevel));
+}
 function isGeneratorState(value: unknown): value is GameState['generator'] {
   if (!value || typeof value !== 'object') return false;
   const generator = value as Partial<GameState['generator']>;
@@ -128,7 +143,7 @@ export function parseSave(raw: string): SaveFile | undefined {
     const save = value as { version?: number; savedAt?: unknown; state?: unknown };
     const version = save.version;
     const state = save.state;
-    if (version === undefined || ![3, 4, 5, SAVE_VERSION].includes(version) || !state || typeof state !== 'object') return undefined;
+    if (version === undefined || ![3, 4, 5, 6, SAVE_VERSION].includes(version) || !state || typeof state !== 'object') return undefined;
     if (typeof save.savedAt !== 'string') return undefined;
 
     const candidate = state as GameState;
@@ -154,6 +169,8 @@ export function parseSave(raw: string): SaveFile | undefined {
     // Version 3 predates recovered major modules; migrate it as an empty module bag.
     if (version === 3) inventory.modules = [];
     if (version < 5) candidate.circuit = newCircuitBoard();
+    candidate.surveys ??= [];
+    if (!Array.isArray(candidate.surveys) || candidate.surveys.length > 20 || !candidate.surveys.every(isSurveyRecord)) return undefined;
     if (!isCircuitBoard(candidate.circuit) || !isGeneratorState(candidate.generator)) return undefined;
     if (!Array.isArray(inventory.modules) || !inventory.modules.every(isRecoveredModule)) return undefined;
     if (!Number.isFinite(candidate.clock)) return undefined;
