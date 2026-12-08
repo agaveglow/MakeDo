@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 
 const server = await createServer({
-  configFile: './vite.config.ts',
+  configFile: false,
   logLevel: 'error',
   server: { middlewareMode: true },
   appType: 'custom',
