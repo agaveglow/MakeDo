@@ -235,3 +235,19 @@ This proves the architecture before attempting large-scale terrain or settlement
 ## Current implementation boundary
 
 The current prototype has a single authored Garage Street world and a versioned local save snapshot. It does not yet have a world-selection menu, multiple save slots, configurable procedural maps, region/chunk persistence, survey devices or reconstruction technology. This document defines the intended direction; these features must be implemented and tested incrementally rather than represented as already playable.
+
+
+## Implemented planning foundation
+
+The first pure simulation-side planning module now exists at `src/sim/regionalReconstruction.ts`.
+
+It currently provides:
+- Typed regional modes: survey, restore, reconstruct, repurpose, clear and terraform.
+- A machine capability profile with maximum radius, power capacity, survey resolution and control stability.
+- A program definition with centre, radius, target profile, preservation rules, requested resolution and available resources.
+- A deterministic preview of in-radius entities and proposed preserve/modify/remove actions.
+- Estimated power, material and work-unit costs.
+- Feasibility diagnostics for unsupported modes, range, accuracy, power, materials, missing target profiles and low stability.
+- Explicit preservation of protected entities, with configurable protection for player-built and authored content.
+
+The planner is deliberately non-mutating. It does not yet execute jobs, alter terrain or structures, consume inventory, or connect to an in-world machine. Those remain later integration stages. Regression tests cover the preview and safety rules in `scripts/test-regional-reconstruction.mjs` and CI runs them through `test:regional-reconstruction`.
