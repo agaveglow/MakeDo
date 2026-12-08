@@ -487,7 +487,10 @@ export function repairConstruction(block: Block): { ok: boolean; material?: 'tim
   const state = block.construction ?? { kind, condition: 100, connections: [], supported: true };
   if (state.collapsed) return { ok: false, condition: state.condition, reason: 'This structure has collapsed; dismantle the rubble first.' };
   const parts = state.components ?? SUBCOMPONENTS[kind].map((part) => ({ ...part, condition: state.condition }));
-  const installedParts = parts.filter((part) => part.installed !== false);
+  if (parts.some((part) => part.installed === false)) {
+    return { ok: false, condition: state.condition, reason: 'Replace missing subcomponents before repairing the whole piece.' };
+  }
+  const installedParts = parts;
   if (installedParts.every((part) => part.condition >= 100)) return { ok: false, condition: 100, reason: 'This component is already in good condition.' };
   for (const part of installedParts) part.condition = Math.min(100, part.condition + 25);
   const condition = parts.reduce((sum, part) => sum + part.condition, 0) / parts.length;
