@@ -44,6 +44,17 @@ export function buildGarageStreet(seed: number): World {
   const stations: Station[] = [];
   const vehicles: Vehicle[] = [];
   const npcs: Npc[] = [];
+  // A compact salvage workshop: every station is a distinct physical machine.
+  // The layout leaves a clear approach to the van and keeps the lean-to accessible.
+  stations.push(
+    { id: 'yard-workbench', kind: 'workbench', plotId: 'player-plot', x: 54.2, z: -28.2, rot: 0 },
+    { id: 'yard-tool-wall', kind: 'toolWall', plotId: 'player-plot', x: 59.0, z: -29.0, rot: 0 },
+    { id: 'yard-parts-shelf', kind: 'partsShelf', plotId: 'player-plot', x: 63.0, z: -28.8, rot: 0 },
+    { id: 'yard-generator', kind: 'generator', plotId: 'player-plot', x: 63.0, z: -23.0, rot: 0 },
+    { id: 'yard-trolley-jack', kind: 'trolleyJack', plotId: 'player-plot', x: 48.0, z: -22.5, rot: 0 },
+    { id: 'yard-lift', kind: 'lift', plotId: 'player-plot', x: 55.5, z: -23.0, rot: 0 },
+  );
+
   const salvage = [
     { id: 'salvage-timber-lean-to', kind: 'timber' as const, x: 47.2, z: -26.5, amount: 4 },
     { id: 'salvage-scrap-yard', kind: 'scrap' as const, x: 60.3, z: -27.8, amount: 6 },
