@@ -17,6 +17,14 @@ try {
   const { listSaveSlots, writeSaveSlot, readSaveSlot, renameSaveSlot, deleteSaveSlot } = await server.ssrLoadModule('/src/sim/saveSlots.ts');
   const storage = new MemoryStorage();
   const sim = await Sim.create(90210);
+  sim.state.deviceAssemblies.push({
+    id: 'persistent-assembly', name: 'Saved prototype',
+    components: [{
+      id: 'component-in-build', slot: 'receiver', def: 'receiver-board', name: 'Receiver board',
+      material: 'circuit-board', interfaces: ['power.dc'], condition: 0.82, faults: [], recovered: true,
+    }],
+    connections: [], tests: [],
+  });
   const save = createSave(sim.state, '2026-12-08T12:00:00.000Z');
 
   const first = writeSaveSlot(storage, 'slot-a', 'First world', save);
@@ -27,6 +35,7 @@ try {
   assert.ok(loaded);
   assert.equal(loaded.state.world.seed, 90210);
   assert.equal(loaded.state.world.objects[0].id, 'yard-radio-001');
+  assert.equal(loaded.state.deviceAssemblies[0].components[0].id, 'component-in-build', 'named saves preserve assembled component identities');
 
   assert.equal(renameSaveSlot(storage, 'slot-a', 'Workshop world').name, 'Workshop world');
   assert.equal(listSaveSlots(storage)[0].name, 'Workshop world');
