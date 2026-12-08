@@ -3,7 +3,9 @@ import { createServer } from 'vite';
 
 const server = await createServer({ configFile: false, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
 try {
-  const { performSurvey } = await server.ssrLoadModule('/src/sim/survey.ts');
+  const { performSurvey, createSurveyTargets, HAND_SCANNER } = await server.ssrLoadModule('/src/sim/survey.ts');
+  const { Sim } = await server.ssrLoadModule('/src/sim/sim.ts');
+  const { createSave, parseSave, SAVE_VERSION } = await server.ssrLoadModule('/src/sim/save.ts');
   const instrument = {
     id: 'hand-scanner-01', range: 30, resolution: 1,
     detection: { terrain: 0.9, structure: 1, utility: 0.8, object: 0.95, resource: 0.5 },
@@ -26,7 +28,28 @@ try {
   assert.ok(invalid.diagnostics.some((message) => message.includes('range')));
   const blind = performSurvey(request, { ...instrument, detection: { object: 1 } }, entities);
   assert.equal(blind.findings.length, 0, 'unsupported categories should not be reported');
-  console.log('Survey checks passed: range, detection, confidence, sorting, diagnostics and non-mutating scans.');
+
+  const targets = createSurveyTargets({
+    ground: [{ id: 'yard-ground', x: 0, z: 0 }],
+    blocks: [{ id: 'shed-wall', x: 3, z: 0, solid: true }, { id: 'paint-mark', x: 4, z: 0, solid: false }],
+    stations: [{ id: 'generator', x: 5, z: 0 }],
+    objects: [{ id: 'radio', x: 6, z: 0 }],
+    vehicles: [{ id: 'player-van', x: 7, z: 0, owner: 'player' }],
+    salvage: [{ id: 'scrap-pile', x: 8, z: 0, amount: 2 }],
+  });
+  assert.deepEqual(targets.map((target) => target.id), ['yard-ground', 'shed-wall', 'generator', 'radio', 'player-van', 'scrap-pile']);
+  assert.equal(targets.find((target) => target.id === 'player-van').provenance, 'player');
+
+  const sim = await Sim.create(77);
+  sim.send({ type: 'survey' });
+  sim.step();
+  assert.equal(sim.state.surveys.length, 1, 'survey action should create a persistent scan record');
+  const saved = createSave(sim.state, '2026-12-08T16:00:00.000Z');
+  const restored = parseSave(JSON.stringify(saved));
+  assert.equal(SAVE_VERSION, 7);
+  assert.equal(restored.state.surveys.length, 1, 'survey history should survive save parsing');
+  assert.equal(restored.state.surveys[0].instrumentId, HAND_SCANNER.id);
+  console.log('Survey checks passed: world indexing, range, detection, confidence, sorting, diagnostics, simulation action and save persistence.');
 } finally {
   await server.close();
 }
