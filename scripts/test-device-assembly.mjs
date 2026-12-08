@@ -5,7 +5,7 @@ const server = await createServer({ configFile: false, logLevel: 'error', server
 try {
   const {
     createDeviceAssembly, addAssemblyComponent, connectAssemblyComponents,
-    removeAssemblyComponent, installRecoveredComponent, returnAssemblyComponent,
+    removeAssemblyComponent, installRecoveredComponent, returnAssemblyComponent, compatibleInterfacePairs,
     validateDeviceAssembly, toBuildInstance,
   } = await server.ssrLoadModule('/src/sim/deviceAssembly.ts');
 
@@ -14,7 +14,7 @@ try {
     interfaces, condition: 0.8, faults: [], recovered: true, ...overrides,
   });
   const board = recovered('receiver-board', ['power.dc', 'signal.receive']);
-  const speaker = recovered('speaker', ['audio.output']);
+  const speaker = recovered('speaker', ['audio.input']);
   const aerial = recovered('aerial', ['rf.receive']);
 
   let assembly = createDeviceAssembly('bench-build-001', 'Radio experiment');
@@ -39,7 +39,10 @@ try {
   result = connectAssemblyComponents(assembly,
     { componentId: board.id, interfaceId: 'signal.receive' },
     { componentId: aerial.id, interfaceId: 'rf.receive' });
-  assert.match(result.issues.join(' '), /Interface mismatch/);
+  assert.deepEqual(result.issues, [], 'RF receive output should connect to the receiver signal input');
+  assembly = result.assembly;
+  assert.equal(assembly.connections[0].a.interfaceId, 'signal.receive');
+  assert.equal(assembly.connections[0].b.interfaceId, 'rf.receive');
 
   const input = recovered('input-control', ['input.analog']);
   assembly = addAssemblyComponent(assembly, input).assembly;
@@ -63,6 +66,35 @@ try {
   assert.equal(assembly.components.some((component) => component.id === 'speaker'), false);
   assert.equal(assembly.connections.some((connection) => connection.a.componentId === 'speaker' || connection.b.componentId === 'speaker'), false);
 
+
+
+  const radioAssembly = createDeviceAssembly('radio-build', 'Portable radio reconstruction');
+  const radioParts = [
+    recovered('radio-board', ['power.dc', 'signal.receive', 'audio.output', 'input.analog', 'mounting.surface']),
+    recovered('radio-speaker', ['audio.input']),
+    recovered('radio-aerial', ['rf.receive']),
+    recovered('radio-controls', ['input.analog']),
+    recovered('radio-battery-contacts', ['power.input']),
+    recovered('radio-casing', ['mounting.surface']),
+  ];
+  let radio = radioAssembly;
+  for (const part of radioParts) radio = addAssemblyComponent(radio, part).assembly;
+  const radioLinks = [
+    ['radio-board', 'audio.output', 'radio-speaker', 'audio.input'],
+    ['radio-board', 'signal.receive', 'radio-aerial', 'rf.receive'],
+    ['radio-board', 'power.dc', 'radio-battery-contacts', 'power.input'],
+    ['radio-board', 'input.analog', 'radio-controls', 'input.analog'],
+    ['radio-board', 'mounting.surface', 'radio-casing', 'mounting.surface'],
+  ];
+  for (const [aId, aInterface, bId, bInterface] of radioLinks) {
+    const link = connectAssemblyComponents(radio,
+      { componentId: aId, interfaceId: aInterface },
+      { componentId: bId, interfaceId: bInterface });
+    assert.deepEqual(link.issues, [], 'radio interface pair should be connectable');
+    radio = link.assembly;
+  }
+  assert.equal(compatibleInterfacePairs(['power.dc'], ['power.input']).length, 1);
+  assert.deepEqual(validateDeviceAssembly(radio), [], 'a complete radio component set should form one connected structural assembly');
 
   const loose = [board, powerModule];
   const transferDraft = createDeviceAssembly('transfer-test', 'Inventory transfer');
@@ -95,7 +127,7 @@ try {
   const badBoard = recovered('bad-board', ['signal.receive'], { faults: ['burnt trace'] });
   const bad = addAssemblyComponent(faulty, badBoard).assembly;
   assert.equal(toBuildInstance(bad).capabilities[0].available, false);
-  console.log('Device assembly checks passed: inventory ownership transfers, duplicate prevention, interface matching, connectivity, removal and build validation.');
+  console.log('Device assembly checks passed: inventory ownership transfers, duplicate prevention, interface compatibility, radio assembly connectivity, inventory ownership, removal and build validation.');
 } finally {
   await server.close();
 }
