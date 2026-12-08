@@ -3,7 +3,7 @@ import { createServer } from 'vite';
 
 const server = await createServer({ configFile: false, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
 try {
-  const { installModPack, readModLibrary, setModEnabled, removeModPack, getEnabledModLoadOrder } = await server.ssrLoadModule('/src/sim/modLibrary.ts');
+  const { installModPack, readModLibrary, setModEnabled, setEnabledModSet, removeModPack, getEnabledModLoadOrder } = await server.ssrLoadModule('/src/sim/modLibrary.ts');
   const values = new Map();
   const storage = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
   const makePack = (id, dependencies = []) => JSON.stringify({
@@ -18,6 +18,10 @@ try {
   assert.equal(setModEnabled(storage, 'addon-pack', true).ok, false, 'dependencies must be enabled first');
   assert.equal(setModEnabled(storage, 'base-pack', true).ok, true);
   assert.equal(setModEnabled(storage, 'addon-pack', true).ok, true);
+  assert.equal(setEnabledModSet(storage, ['addon-pack']).ok, false, 'save mod set cannot omit a required dependency');
+  const restoredSet = setEnabledModSet(storage, ['addon-pack', 'base-pack']);
+  assert.equal(restoredSet.ok, true);
+  assert.deepEqual(restoredSet.enabledIds, ['base-pack', 'addon-pack'], 'save mod sets restore in dependency-first order');
   const loaded = getEnabledModLoadOrder(storage);
   assert.equal(loaded.ok, true);
   assert.deepEqual(loaded.packs.map((pack) => pack.manifest.id), ['base-pack', 'addon-pack']);
@@ -27,7 +31,7 @@ try {
   assert.equal(removeModPack(storage, 'addon-pack').ok, true);
   assert.equal(removeModPack(storage, 'base-pack').ok, true);
   assert.equal(readModLibrary(storage).entries.length, 0);
-  console.log('Mod library checks passed: validated installation, duplicate protection, dependency-safe enable/disable, load order and uninstall.');
+  console.log('Mod library checks passed: validated installation, duplicate protection, dependency-safe enable/disable, save mod-set restoration, load order and uninstall.');
 } finally {
   await server.close();
 }
