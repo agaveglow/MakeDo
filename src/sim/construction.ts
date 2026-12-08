@@ -1,4 +1,4 @@
-import type { Block, ConstructionSubcomponent, PaletteKey, World } from './types';
+import type { Block, ConstructionJoint, ConstructionSubcomponent, PaletteKey, World } from './types';
 
 export type ConstructionPieceKind = 'timber-wall' | 'timber-floor' | 'timber-post' | 'scrap-panel';
 
@@ -196,7 +196,8 @@ export function refreshConstructionConnections(blocks: Block[]): void {
   const built = blocks.filter((block) => constructionKindFromId(block.id));
   const connections = new Map<string, string[]>();
   const memberConnections = new Map<string, Record<string, string[]>>();
-  for (const block of built) memberConnections.set(block.id, {});
+  const joints = new Map<string, ConstructionJoint[]>();
+  for (const block of built) { memberConnections.set(block.id, {}); joints.set(block.id, []); }
   for (let i = 0; i < built.length; i++) {
     const block = built[i]!;
     for (let j = i + 1; j < built.length; j++) {
@@ -212,9 +213,35 @@ export function refreshConstructionConnections(blocks: Block[]): void {
 
       // Each real joint records which installed members meet across the interface.
       const pairs = jointMembers(block, other);
-      const hasStructure = pairs.some(([id]) => connectionRoles[constructionKindFromId(block.id)!][id] === 'structure');
-      const hasFastener = pairs.some(([id]) => connectionRoles[constructionKindFromId(block.id)!][id] === 'fastener');
-      if (!hasStructure || !hasFastener) continue;
+      const kind = constructionKindFromId(block.id)!;
+      const otherKind = constructionKindFromId(other.id)!;
+      const hasStructure = pairs.some(([id]) => connectionRoles[kind][id] === 'structure');
+      const hasFastener = pairs.some(([id]) => connectionRoles[kind][id] === 'fastener');
+      const contact = stackedContact ? 'stacked' : 'side';
+      // A stacked bearing surface can transfer compression without mechanical fasteners.
+      if (!hasStructure || (contact === 'side' && !hasFastener)) continue;
+      const type: ConstructionJoint['type'] = contact === 'stacked'
+        ? 'resting'
+        : kind === 'scrap-panel' && otherKind === 'scrap-panel'
+          ? 'bolted'
+          : kind === 'timber-wall' && otherKind === 'timber-wall'
+            ? 'nailed'
+            : 'bracketed';
+      const baseStrength = type === 'resting' ? 35 : type === 'nailed' ? 60 : type === 'bolted' ? 75 : 65;
+      const memberConditions = pairs.flatMap(([leftId, rightId]) => {
+        const leftPart = block.construction?.components?.find((part) => part.id === leftId);
+        const rightPart = other.construction?.components?.find((part) => part.id === rightId);
+        return [leftPart?.condition ?? block.construction?.condition ?? 100, rightPart?.condition ?? other.construction?.condition ?? 100];
+      });
+      const jointCondition = Math.min(...memberConditions);
+      const jointId = [block.id, other.id].sort().join('<->');
+      const jointData = (selfId: string, otherId: string, members: Array<{ local: string; remote: string }>): ConstructionJoint => ({
+        id: jointId, otherId, type, condition: jointCondition,
+        strength: Math.round(baseStrength * jointCondition / 100),
+        contact, members,
+      });
+      joints.get(block.id)!.push(jointData(block.id, other.id, pairs.map(([local, remote]) => ({ local, remote }))));
+      joints.get(other.id)!.push(jointData(other.id, block.id, pairs.map(([local, remote]) => ({ local: remote, remote: local }))));
       const left = memberConnections.get(block.id)!;
       const right = memberConnections.get(other.id)!;
       for (const [leftId, rightId] of pairs) {
@@ -266,6 +293,7 @@ export function refreshConstructionConnections(blocks: Block[]): void {
         : block.construction?.condition ?? 100,
       connections: linked,
       memberConnections: members,
+      joints: (joints.get(block.id) ?? []).sort((a, b) => a.id.localeCompare(b.id)),
       components: block.construction?.components,
       supported: supported.has(block.id),
       unsupportedSeconds: block.construction?.unsupportedSeconds ?? 0,
