@@ -1,0 +1,110 @@
+import type { CircuitBoard, CircuitComponent, CircuitConnection, CircuitTestResult } from '../types';
+
+export const CIRCUIT_COMPONENTS = {
+  battery: { name: '12 V battery', cost: 1, voltage: 12 },
+  switch: { name: 'Toggle switch', cost: 1, voltage: 0 },
+  resistor: { name: 'Current-limiting resistor', cost: 1, resistance: 220 },
+  led: { name: 'Indicator LED', cost: 1, voltage: 2 },
+} as const;
+
+export const CIRCUIT_BUILD_ORDER = ['battery', 'switch', 'resistor', 'led'] as const;
+export type CircuitKind = keyof typeof CIRCUIT_COMPONENTS;
+
+export function newCircuitBoard(): CircuitBoard {
+  return { components: [], connections: [], sourceIndex: 0, targetIndex: 1 };
+}
+
+function freeTerminal(board: CircuitBoard, componentId: string): 0 | 1 | undefined {
+  for (const terminal of [0, 1] as const) {
+    const used = board.connections.some((wire) =>
+      (wire.a.componentId === componentId && wire.a.terminal === terminal) ||
+      (wire.b.componentId === componentId && wire.b.terminal === terminal));
+    if (!used) return terminal;
+  }
+  return undefined;
+}
+
+/** Connect the first free terminal on each selected component. Each terminal accepts one wire. */
+export function connectCircuitComponents(board: CircuitBoard): boolean {
+  const a = board.components[board.sourceIndex];
+  const b = board.components[board.targetIndex];
+  if (!a || !b || a.id === b.id) return false;
+  const aTerminal = freeTerminal(board, a.id);
+  const bTerminal = freeTerminal(board, b.id);
+  if (aTerminal === undefined || bTerminal === undefined) return false;
+  const duplicate = board.connections.some((wire) =>
+    (wire.a.componentId === a.id && wire.b.componentId === b.id) ||
+    (wire.a.componentId === b.id && wire.b.componentId === a.id));
+  if (duplicate) return false;
+  board.connections.push({
+    a: { componentId: a.id, terminal: aTerminal },
+    b: { componentId: b.id, terminal: bTerminal },
+  });
+  board.lastTest = undefined;
+  return true;
+}
+
+function otherEnd(wire: CircuitConnection, componentId: string, terminal: 0 | 1) {
+  return wire.a.componentId === componentId && wire.a.terminal === terminal ? wire.b : wire.a;
+}
+
+/** Trace current from battery +, through the component chain, to battery -. */
+export function testCircuit(board: CircuitBoard, testedAt: number): CircuitTestResult {
+  const get = (kind: CircuitKind) => board.components.find((part) => part.kind === kind);
+  const battery = get('battery');
+  const toggle = get('switch');
+  const resistor = get('resistor');
+  const led = get('led');
+  if (!battery || !toggle || !resistor || !led || board.components.length !== 4) {
+    return { status: 'incomplete', message: 'Board incomplete: fit a battery, switch, resistor and LED', voltage: 0, testedAt };
+  }
+  const terminalUsed = (id: string, terminal: 0 | 1) => board.connections.some((wire) =>
+    (wire.a.componentId === id && wire.a.terminal === terminal) ||
+    (wire.b.componentId === id && wire.b.terminal === terminal));
+  if (board.connections.length < 4 ||
+      board.components.some((part) => !terminalUsed(part.id, 0) || !terminalUsed(part.id, 1))) {
+    return { status: 'open', message: 'Open circuit: one or more terminals are not connected', voltage: 0, testedAt };
+  }
+
+  const visited = new Set<string>();
+  let currentId = battery.id;
+  let terminal: 0 | 1 = 0; // battery terminal 0 is positive
+  for (let step = 0; step < 4; step++) {
+    const wire = board.connections.find((item) =>
+      (item.a.componentId === currentId && item.a.terminal === terminal) ||
+      (item.b.componentId === currentId && item.b.terminal === terminal));
+    if (!wire) return { status: 'open', message: 'Open circuit: current cannot leave the battery', voltage: 0, testedAt };
+    const next = otherEnd(wire, currentId, terminal);
+    if (next.componentId === battery.id) {
+      if (next.terminal !== 1 || visited.size !== 3) {
+        return { status: 'short', message: 'Short circuit: battery terminals are bridged incorrectly', voltage: 0, testedAt };
+      }
+      break;
+    }
+    const part = board.components.find((item) => item.id === next.componentId);
+    if (!part || visited.has(part.id)) {
+      return { status: 'short', message: 'Short circuit or duplicate connection detected', voltage: 0, testedAt };
+    }
+    visited.add(part.id);
+    if (part.kind === 'led' && next.terminal !== 0) {
+      return { status: 'reversed', message: 'LED polarity is reversed: swap its connections', voltage: 0, testedAt };
+    }
+    if (part.kind === 'switch' && !part.closed) {
+      return { status: 'open', message: 'Switch is open: close it to complete the circuit', voltage: 0, testedAt };
+    }
+    if (part.kind === 'resistor' && part.condition < 0.1) {
+      return { status: 'open', message: 'Resistor is damaged: replace it', voltage: 0, testedAt };
+    }
+    currentId = part.id;
+    terminal = next.terminal === 0 ? 1 : 0;
+  }
+
+  if (visited.size !== 3 || !visited.has(toggle.id) || !visited.has(resistor.id) || !visited.has(led.id)) {
+    return { status: 'short', message: 'Circuit path bypasses a component or returns to the wrong terminal', voltage: 0, testedAt };
+  }
+  const voltage = Math.max(0, (CIRCUIT_COMPONENTS.battery.voltage - CIRCUIT_COMPONENTS.led.voltage) * battery.condition);
+  const result: CircuitTestResult = voltage > 0.5
+    ? { status: 'powered', message: `Circuit live: LED powered at approximately ${voltage.toFixed(1)} V`, voltage, testedAt }
+    : { status: 'open', message: 'Battery has insufficient charge', voltage, testedAt };
+  return result;
+}
