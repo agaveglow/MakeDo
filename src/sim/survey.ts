@@ -7,6 +7,7 @@
  */
 
 import type { RegionEntity } from './regionalReconstruction';
+import type { World } from './types';
 
 export type SurveyFindingKind = 'terrain' | 'structure' | 'utility' | 'object' | 'resource';
 
@@ -43,6 +44,23 @@ export interface SurveyRecord {
   findings: SurveyFinding[];
   diagnostics: string[];
 }
+
+/** Convert the current world snapshot into stable scan targets. */
+export function createSurveyTargets(world: World): RegionEntity[] {
+  const targets: RegionEntity[] = [];
+  for (const ground of world.ground) targets.push({ id: ground.id, kind: 'terrain', x: ground.x, z: ground.z, provenance: 'generated' });
+  for (const block of world.blocks) if (block.solid !== false) targets.push({ id: block.id, kind: 'building', x: block.x, z: block.z, provenance: 'generated' });
+  for (const station of world.stations) targets.push({ id: station.id, kind: 'utility', x: station.x, z: station.z, provenance: 'generated' });
+  for (const object of world.objects ?? []) targets.push({ id: object.id, kind: 'object', x: object.x, z: object.z, provenance: 'generated' });
+  for (const vehicle of world.vehicles) targets.push({ id: vehicle.id, kind: 'object', x: vehicle.x, z: vehicle.z, provenance: vehicle.owner === 'player' ? 'player' : 'generated' });
+  for (const pile of world.salvage) if (!pile.depleted && pile.amount > 0) targets.push({ id: pile.id, kind: 'resource', x: pile.x, z: pile.z, provenance: 'generated' });
+  return targets;
+}
+
+export const HAND_SCANNER: SurveyInstrument = {
+  id: 'makedo-hand-scanner-mk1', range: 24, resolution: 1,
+  detection: { terrain: 0.82, structure: 0.95, utility: 0.72, object: 0.9, resource: 0.58 },
+};
 
 const KIND_MAP: Record<RegionEntity['kind'], SurveyFindingKind> = {
   terrain: 'terrain',
