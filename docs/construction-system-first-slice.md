@@ -1,0 +1,57 @@
+# MakeDo — Construction System: First Playable Slice
+
+## Goal
+
+Move MakeDo from salvage and workshop prototypes towards a world the player can physically modify. This slice introduces a small resource-costed construction catalogue and a complete place/dismantle lifecycle.
+
+## Controls
+
+| Control | Action |
+|---|---|
+| B | Enter or leave build mode |
+| 1–4 | Select a construction piece |
+| Z / C | Rotate by 45 degrees |
+| P | Place the selected piece in front of the player |
+| X | Dismantle the nearest player-built piece |
+
+Placement is snapped to a half-metre grid. It is rejected when outside world bounds, too close to the player, overlapping an existing solid block, or too close to a vehicle.
+
+## Catalogue
+
+| Piece | Cost | Dimensions (m) |
+|---|---:|---:|
+| Timber wall | 3 timber | 2.5 × 2.4 × 0.18 |
+| Timber floor | 4 timber | 2.5 × 0.16 × 2.5 |
+| Timber support | 1 timber | 0.18 × 2.4 × 0.18 |
+| Salvaged metal panel | 3 scrap | 2.5 × 2.1 × 0.12 |
+
+Dismantling returns 60% of the material cost, rounded down with a minimum refund of one unit.
+
+## Persistence and simulation
+
+- Player-built pieces are stored as ordinary world blocks with stable IDs.
+- Existing world save snapshots already serialise world blocks, so construction survives automatic and named saves.
+- Solid pieces are added to walking collision and Rapier vehicle collision at runtime.
+- Timber floors are non-blocking so the player can walk over them.
+- Construction rules are in `src/sim/construction.ts`; placement and dismantling operations are owned by `Sim`; rendering remains in the client.
+
+## Known limitations / next steps
+
+- Placement is currently projected a fixed distance in front of the player; a cursor/raycast placement tool and ghost validity colouring are next.
+- The overlap test is deliberately conservative and uses a simple footprint-radius check rather than full oriented-box SAT.
+- No support, load, attachment, fastener, weld, wiring or pipe simulation yet.
+- Pieces are catalogue-level blocks; the next step is to add sections and individual part identities beneath each constructed object.
+- Construction does not yet have multiplayer authority or synchronisation.
+
+## Acceptance checks
+
+- [x] Catalogue pieces have explicit dimensions, materials and costs.
+- [x] Placement rejects world-boundary, player-clearance and obstruction cases.
+- [x] Placement deducts the correct resource cost.
+- [x] Dismantling removes the nearest player-built piece and refunds resources.
+- [x] Constructed pieces are part of the saved world block list.
+- [x] Runtime collision is added/removed for solid pieces.
+- [ ] Full rotated footprint collision validation.
+- [ ] Visual placement preview with valid/invalid state.
+- [ ] Structural support and attachment graph.
+- [ ] Section/part hierarchy and per-part condition.
