@@ -256,6 +256,8 @@ export function refreshConstructionConnections(blocks: Block[]): void {
   }
 
   const supported = new Set<string>();
+  // Below this gameplay rating a joint remains inspectable but cannot carry a load path.
+  const minimumLoadBearingStrength = 20;
   const isSound = (block: Block) => {
     const kind = constructionKindFromId(block.id);
     if (!kind || block.construction?.collapsed || (block.construction?.condition ?? 100) < 20) return false;
@@ -274,6 +276,9 @@ export function refreshConstructionConnections(blocks: Block[]): void {
     for (const peer of corePeers) {
       const split = peer.lastIndexOf(':');
       const nextId = peer.slice(0, split);
+      const joint = (joints.get(currentId) ?? []).find((candidate) => candidate.otherId === nextId);
+      // Geometric/member contact is not enough: the joint must retain minimum carrying strength.
+      if (!joint || joint.strength < minimumLoadBearingStrength) continue;
       const nextBlock = built.find((block) => block.id === nextId);
       if (nextBlock && isSound(nextBlock) && !supported.has(nextId)) {
         supported.add(nextId);
