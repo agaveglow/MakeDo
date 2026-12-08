@@ -72,6 +72,9 @@ export interface ObjectComponentInstance {
 
 export interface WorldObjectInstance {
   id: string;
+  x: number;
+  z: number;
+  y: number;
   archetypeId: string;
   name: string;
   family: ObjectFamily;
@@ -189,6 +192,7 @@ export function instantiateWorldObject(
   archetypeId: string,
   instanceId: string,
   rng: Rng,
+  position: { x: number; z: number; y?: number } = { x: 0, z: 0, y: 0 },
 ): WorldObjectInstance {
   const archetype = WORLD_OBJECTS[archetypeId];
   if (!archetype) throw new Error(`Unknown world object archetype: ${archetypeId}`);
@@ -217,6 +221,9 @@ export function instantiateWorldObject(
 
   return {
     id: instanceId,
+    x: position.x,
+    z: position.z,
+    y: position.y ?? 0,
     archetypeId,
     name: archetype.name,
     family: archetype.family,
