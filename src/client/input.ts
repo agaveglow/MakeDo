@@ -23,7 +23,10 @@ export type Control =
   | 'buildMode'
   | 'buildPlace'
   | 'buildDismantle'
-  | 'buildRepair'\n  | 'buildPartNext'\n  | 'buildPartPrevious'\n  | 'buildRepairPart'
+  | 'buildRepair'
+  | 'buildPartNext'
+  | 'buildPartPrevious'
+  | 'buildRepairPart'
   | 'buildRotateLeft'
   | 'buildRotateRight'
   | 'buildPiece1'
@@ -53,7 +56,10 @@ export const DEFAULT_KEYMAP: Record<Control, string[]> = {
   buildMode: ['KeyB'],
   buildPlace: ['KeyP'],
   buildDismantle: ['KeyX'],
-  buildRepair: ['KeyU'],\n  buildPartNext: ['KeyN'],\n  buildPartPrevious: ['KeyM'],\n  buildRepairPart: ['KeyL'],
+  buildRepair: ['KeyU'],
+  buildPartNext: ['KeyN'],
+  buildPartPrevious: ['KeyM'],
+  buildRepairPart: ['KeyL'],
   buildRotateLeft: ['KeyZ'],
   buildRotateRight: ['KeyC'],
   buildPiece1: ['Digit1'],
