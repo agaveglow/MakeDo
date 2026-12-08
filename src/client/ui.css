@@ -458,3 +458,29 @@ h2,
   font-size: 0.82em;
   line-height: 1.4;
 }
+
+/* In-world construction controls. */
+.construction-panel {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: min(390px, calc(100vw - 28px));
+  line-height: 1.45;
+  font-size: 0.86em;
+  color: var(--sand);
+}
+.construction-panel strong {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--teal);
+  font: 700 1.05em 'Josefin Sans', sans-serif;
+  letter-spacing: 0.08em;
+}
+.construction-piece {
+  color: var(--sky);
+  margin-bottom: 4px;
+}
+.construction-status {
+  margin-top: 6px;
+  color: var(--teal);
+}
