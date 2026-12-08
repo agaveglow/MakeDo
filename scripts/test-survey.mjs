@@ -48,9 +48,15 @@ try {
   assert.ok(sim.state.surveys[0].findings.some((finding) => finding.label === 'Security camera' && finding.materials.length > 0), 'scan should reveal identifiable object and material details when in range');
   const saved = createSave(sim.state, '2026-12-08T16:00:00.000Z');
   const restored = parseSave(JSON.stringify(saved));
-  assert.equal(SAVE_VERSION, 7);
+  assert.equal(SAVE_VERSION, 8);
   assert.equal(restored.state.surveys.length, 1, 'survey history should survive save parsing');
   assert.equal(restored.state.surveys[0].instrumentId, HAND_SCANNER.id);
+  const legacyV7 = JSON.parse(JSON.stringify(saved));
+  legacyV7.version = 7;
+  delete legacyV7.state.deviceAssemblies;
+  const migratedV7 = parseSave(JSON.stringify(legacyV7));
+  assert.ok(migratedV7, 'version 7 saves should migrate with an empty assembly list');
+  assert.deepEqual(migratedV7.state.deviceAssemblies, []);
   const legacyV6 = JSON.parse(JSON.stringify(saved));
   legacyV6.version = 6;
   delete legacyV6.state.surveys;
