@@ -81,7 +81,7 @@ The next major playtest should happen after the radio can be assembled, powered,
 
 A recovered camera assembly can be deployed as a persistent world device. Deployment requires all six component slots, healthy parts, the housing/mount, optical, image-data, Ethernet and PoE connection paths, and a recovered battery. The battery acts as the local PoE source and is consumed from inventory.
 
-The camera faces the direction the player is looking at placement, and its translucent coverage sector appears nearby while powered. In the live feed, mouse/touch drag or the left/right keys pan the camera; vertical drag tilts it, and the mouse wheel / pinch zoom changes its field of view. Detection and the visible coverage sector update with the zoom. The saved coverage sector follows the adjusted angle. Its coverage model uses an 18 m range and 90° field of view by default. On the fixed device tick it checks player and NPC positions, respects solid wall/building occlusion, reports detected labels and consumes battery charge. A switched-off camera can be recharged beside the yard generator, using the same fixed-rate charging rule as the portable radio. The live feed can be opened beside an online camera with O on keyboard or CCTV on touch controls; movement is paused while monitoring. Interact switches it on/off; Inspect retrieves the exact component identities and remaining battery charge. Facing, power, coverage settings and detection results survive save/load.
+The camera faces the direction the player is looking at placement, and its translucent coverage sector appears nearby while powered. In the live feed, mouse/touch drag or the left/right keys pan the camera; vertical drag tilts it, and the mouse wheel zoom changes its field of view. Detection and the visible coverage sector update with the zoom. The saved coverage sector follows the adjusted angle. Its coverage model uses an 18 m range and 90° field of view by default. On the fixed device tick it checks player and NPC positions, respects solid wall/building occlusion, reports detected labels and consumes battery charge. A switched-off camera can be recharged beside the yard generator, using the same fixed-rate charging rule as the portable radio. The live feed can be opened beside an online camera with O on keyboard or CCTV on touch controls; movement is paused while monitoring. Interact switches it on/off; Inspect retrieves the exact component identities and remaining battery charge. Facing, power, coverage settings and detection results survive save/load.
 
 | Function | Assembly connection |
 |---|---|
@@ -91,4 +91,18 @@ The camera faces the direction the player is looking at placement, and its trans
 | Network data | Processor `data.network` ↔ Ethernet interface `data.ethernet` |
 | PoE power | Processor `power.dc` ↔ Ethernet interface `power.poe` |
 
-This is a local coverage/detection slice, not a complete CCTV network: remote monitoring, recorded footage, network switching/routing, wall occlusion and multi-camera management remain outstanding.
+This is a local coverage/detection slice, not a complete CCTV network: remote monitoring, recorded footage, network switching/routing, a remote NVR/monitoring console, recorded footage and multi-camera management remain outstanding.
+
+
+## 0.4 playtest checklist
+
+1. Recover the radio and camera components from world objects; check that missing or faulty parts prevent deployment.
+2. Assemble and deploy the radio, tune it, change volume, switch it off, charge it beside the generator, pick it up and confirm charge is retained.
+3. Assemble all six camera components and connect the housing/mount, optics, image data, Ethernet and PoE paths. Deploy with a recovered battery.
+4. Check the visible 18 m coverage sector, move a target through the 90° field of view, and confirm a solid wall blocks detection.
+5. Open the live feed beside the camera with O / CCTV. Pan, tilt and zoom; check the detection labels and coverage sector follow the saved camera settings.
+6. Switch the camera off, recharge it beside the generator, pick it up and verify that all six component identities and battery charge return to inventory.
+7. Save and reload with deployed devices present. Also load a camera save made before pan/tilt support to confirm the default tilt migration.
+8. Repeat camera feed access and touch controls on a mobile-sized viewport.
+
+Known limits for this playtest: camera feed access is local to the camera; there is no remote NVR, recorded footage, network switch/routing or multi-camera console yet. Radio output is still represented by reception/output levels rather than audible station playback.

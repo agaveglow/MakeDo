@@ -1585,7 +1585,7 @@ async function start() {
         const pitch=device.pitch??-0.08,horizontal=12*Math.cos(pitch);feedCamera.fov=device.fieldOfViewDegrees;feedCamera.updateProjectionMatrix();feedCamera.lookAt(source.x+Math.sin(device.yaw)*horizontal,source.y+Math.sin(pitch)*12,source.z+Math.cos(device.yaw)*horizontal);
         activeCamera=feedCamera;
         const detections=device.detectedTargets.length?device.detectedTargets.join(', '):'NO MOTION IN VIEW';
-        cameraFeedLabel.textContent='LIVE CCTV · '+source.name+' · '+Math.round(device.fieldOfViewDegrees)+'° · '+detections+' · SCROLL TO ZOOM · O / CCTV TO EXIT';
+        cameraFeedLabel.textContent='LIVE CCTV · '+source.name+' · '+Math.round(device.fieldOfViewDegrees)+'° · '+detections+' · DRAG PAN/TILT · SCROLL ZOOM · O / CCTV EXIT';
       }
     }
     cameraFeedLabel.classList.toggle('hidden',!monitoredCameraId);
