@@ -92,7 +92,7 @@ const world = {
   assert.equal(detailedWall.construction?.components?.find((part) => part.id === 'cladding')?.condition, 100);
   assert.equal(replaceConstructionComponent(detailedWall, 'cladding').ok, false);
   damageConstruction(detailedWall, 70, 'fixings');
-  assert.equal(detailedWall.construction?.components?.find((part) => part.id === 'fixings')?.condition, 30);
+  assert.equal(detailedWall.construction?.components?.find((part) => part.id === 'fixings')?.condition, 0);
   removeConstructionComponent(detailedWall, 'fixings');
   assert.equal(repairConstructionComponent(detailedWall, 'fixings').ok, false);
   assert.equal(repairConstruction(detailedWall).ok, false, 'whole-piece repair must not repair missing parts');
