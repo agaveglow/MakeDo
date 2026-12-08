@@ -1,6 +1,7 @@
 // Shared data shapes for the simulation. No rendering code here.
 
 import type { ModId, ModSlot, ModuleId, PartId, PartSlot } from './data/modules';
+import type { ObjectComponentInstance, WorldObjectInstance } from './data/worldObjects';
 // Units: metres. The ground is the X/Z plane; Y is up.
 // Heading (yaw) is in radians: 0 faces +Z, positive turns towards +X.
 
@@ -189,6 +190,8 @@ export interface Inventory {
   parts: PartRef[];
   /** Recovered engines, gearboxes, body shells and wheels. */
   modules: RecoveredModule[];
+  /** Individual components recovered from non-vehicle world objects. */
+  recoveredComponents: ObjectComponentInstance[];
 }
 
 export interface World {
@@ -204,6 +207,8 @@ export interface World {
   vehicles: Vehicle[];
   npcs: Npc[];
   salvage: SalvagePile[];
+  /** Individually simulated gadgets, tools and machinery placed in the world. */
+  objects: WorldObjectInstance[];
   /** Where the player starts. */
   spawn: { x: number; z: number; rot: number };
 }
@@ -299,7 +304,7 @@ export type Action =
     }
   /** Use whatever is in reach: get in or out of a vehicle (more later). */
   | { type: 'interact' }
-  /** Strip a reusable small part from a nearby wreck. */
+  /** Recover one component from an opened nearby world object, or a vehicle wreck. */
   | { type: 'inspect' }
   /** Hook up or unhook the tow rope. */
   | { type: 'tow' }
