@@ -216,3 +216,13 @@ The prototype now has an initial Sable-meets-cyber-goth implementation rather th
 - Vehicle handling now derives front/rear axle grip from individual tyre condition and hub fit. Front grip affects steering authority, axle balance influences yaw response, and brake force reflects pad and caliper condition.
 
 This is a first playable foundation, not a final art or engineering simulation. The stations are currently world objects; their dedicated interaction and machine-specific workflows remain to be implemented. The vehicle solver is still planar and does not yet model suspension travel, individual wheel contact patches, drivetrain layout or electrical/fuel circuits.
+
+### Workshop implementation follow-up
+
+The player yard now contains a full visual station set: workbench, trolley jack, generator, two-post lift, tool wall, parts shelf and a dedicated electronics bench. The stations use separate modular meshes and share the same restrained industrial material language.
+
+The first station workflow is functional: at the workbench, a recovered small part can be installed into an empty compatible slot on a nearby player-owned rig. The inventory item is consumed and the rig revision increments so the renderer rebuilds its visible assembly. The electronics bench is currently a visual station only; circuit construction, probing and signal simulation remain future implementation work.
+
+### Current test boundary
+
+No local TypeScript check, Vite build or in-game validation has been completed for this pass. The GitHub branch is the implementation source of truth until a working local checkout is available. Treat all new handling and station changes as unverified until the player build is tested.
