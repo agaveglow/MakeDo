@@ -269,7 +269,7 @@ The electronics bench now has a persistent, playable circuit-building loop:
 - The circuit solver traces continuity from battery positive through the component chain and back to battery negative.
 - Diagnostics distinguish incomplete boards, open circuits, short/overcurrent conditions, reversed LED polarity, discharged batteries, blown fuses and a powered circuit.
 - The switch is interactive, resistor values can be changed, battery charge is separate from component condition, and the test reports voltage/current estimates. Overcurrent blows the fuse, which can be replaced using one spare salvaged component.
-- Circuit components, connections, selection and last test persist in save format v5. The 3D board updates to show installed parts, terminal wiring, selected components and the powered LED. Existing v3 and v4 saves migrate to an empty circuit board.
+- Circuit components, connections, selection and last test persist in save format v6. The 3D board updates to show installed parts, terminal wiring, selected components and the powered LED. Existing v3–v5 saves migrate safely; earlier saves receive an empty circuit board and an idle generator.
 
 This is a first electrical vertical slice, not yet a general-purpose schematic editor. Arbitrary component catalogues, pin-level electronics, voltage-drop networks and signal logic remain later stages.
 
@@ -286,3 +286,7 @@ The initial circuit now includes a 50 mA fuse and an adjustable resistor. The pl
 ### Electronics regression verification
 
 GitHub Actions run #115 passed on the electronics implementation, including the new circuit regression suite. The checks cover a powered series loop, open switch, reversed LED, fuse overload/blowout, missing wire, incomplete board and reversible wire removal. TypeScript checking and the production bundle also passed in the same run.
+
+### Generator-powered battery charging
+
+The yard generator now consumes salvaged fuel cans. Each can provides two in-game hours; the running generator charges the electronics-board battery, while a powered circuit slowly drains it. The generator stops when its fuel runs out or the battery reaches full charge, and a physical indicator lamp changes state. Fuel inventory and generator runtime persist in save format v6, with v3–v5 migration.
