@@ -155,6 +155,28 @@ async function start() {
     if (typeof blockId === 'string' && blockId.startsWith('player-build:')) constructionVisuals.set(blockId, child);
   }
   scene.add(view.root);
+  const networkCableRoot = new THREE.Group();
+  networkCableRoot.name = 'network-cable-runs';
+  scene.add(networkCableRoot);
+  function refreshNetworkCableVisuals() {
+    for (const child of [...networkCableRoot.children]) {
+      networkCableRoot.remove(child);
+      const line = child as THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial>;
+      line.geometry.dispose(); line.material.dispose();
+    }
+    const objects = new Map(sim.state.world.objects.map(object => [object.id, object]));
+    for (const link of sim.state.world.networkLinks ?? []) {
+      const a = objects.get(link.a.deviceId), b = objects.get(link.b.deviceId);
+      if (!a || !b) continue;
+      const geometry = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(a.x, a.y + 0.12, a.z),
+        new THREE.Vector3(b.x, b.y + 0.12, b.z),
+      ]);
+      const material = new THREE.LineBasicMaterial({ color: link.condition >= 0.2 ? 0x39a9b5 : 0xb76550, transparent: true, opacity: 0.9 });
+      networkCableRoot.add(new THREE.Line(geometry, material));
+    }
+  }
+  refreshNetworkCableVisuals();
   const generatorLampMaterial = new THREE.MeshStandardMaterial({
     color: sim.state.generator.running ? 0x39a9b5 : 0x96533f,
     emissive: sim.state.generator.running ? 0x39a9b5 : 0x301b1a,
@@ -245,6 +267,19 @@ async function start() {
           <button class="new-world-generate" type="button">Generate world</button>
           <button class="new-world-cancel" type="button">Cancel</button>
         </div>
+      </section>
+      <section class="network-management">
+        <h3>Physical network</h3>
+        <p class="menu-subtitle">Install recovered 25 m Ethernet patch leads between free device ports. Damaged or unplugged links do not carry traffic.</p>
+        <div class="network-cable-controls">
+          <label>Device A<select class="network-device-a"></select></label>
+          <label>Port<select class="network-port-a"></select></label>
+          <label>Device B<select class="network-device-b"></select></label>
+          <label>Port<select class="network-port-b"></select></label>
+          <button class="network-cable-connect" type="button">Connect cable</button>
+        </div>
+        <div class="network-status" aria-live="polite"></div>
+        <div class="network-links"></div>
       </section>
       <h3>Saved worlds</h3>
       <div class="save-tools">
@@ -557,12 +592,59 @@ async function start() {
     }
   }
 
+  const networkDeviceA = q('.network-device-a') as HTMLSelectElement;
+  const networkDeviceB = q('.network-device-b') as HTMLSelectElement;
+  const networkPortA = q('.network-port-a') as HTMLSelectElement;
+  const networkPortB = q('.network-port-b') as HTMLSelectElement;
+  const networkStatus = q('.network-status');
+  const networkLinksList = q('.network-links');
+  const networkPortCount = (deviceId:string) => {
+    const device=sim.state.world.objects.find(object=>object.id===deviceId);
+    return device?.deployedSwitch?.portCount??(device?.deployedCamera||device?.deployedRecorder?1:0);
+  };
+  const refreshNetworkPorts = (deviceSelect:HTMLSelectElement,portSelect:HTMLSelectElement) => {
+    const count=networkPortCount(deviceSelect.value),previous=Number(portSelect.value)||1;
+    portSelect.replaceChildren();
+    for(let port=1;port<=count;port++){const option=document.createElement('option');option.value=String(port);option.textContent='Port '+port;portSelect.appendChild(option);}
+    portSelect.value=String(Math.min(Math.max(1,previous),Math.max(1,count)));
+    portSelect.disabled=count===0;
+  };
+  function refreshNetworkManagement(message='') {
+    const devices=sim.state.world.objects.filter(object=>!object.dismantled&&(object.deployedSwitch||object.deployedRecorder||object.deployedCamera));
+    const populate=(select:HTMLSelectElement,preferred:string)=>{
+      const current=select.value||preferred;select.replaceChildren();
+      for(const device of devices){const option=document.createElement('option');option.value=device.id;option.textContent=device.name+' · '+device.id;select.appendChild(option);}
+      if(devices.some(device=>device.id===current))select.value=current;
+    };
+    populate(networkDeviceA,networkDeviceA.value||devices[0]?.id||'');
+    populate(networkDeviceB,networkDeviceB.value||devices.find(device=>device.id!==networkDeviceA.value)?.id||'');
+    refreshNetworkPorts(networkDeviceA,networkPortA);refreshNetworkPorts(networkDeviceB,networkPortB);
+    networkStatus.textContent=message||('Recovered Ethernet leads: '+sim.state.player.inventory.cables+'. Maximum cable run: 25 m.');
+    networkLinksList.replaceChildren();
+    for(const link of sim.state.world.networkLinks??[]){
+      const row=document.createElement('div');row.className='network-link-row';
+      const a=sim.state.world.objects.find(object=>object.id===link.a.deviceId),b=sim.state.world.objects.find(object=>object.id===link.b.deviceId);
+      const label=document.createElement('span');label.textContent=(a?.name??link.a.deviceId)+' P'+link.a.port+' ↔ '+(b?.name??link.b.deviceId)+' P'+link.b.port+' · '+link.lengthMetres+' m · '+Math.round(link.condition*100)+'%';
+      const remove=document.createElement('button');remove.type='button';remove.textContent='Unplug';
+      remove.addEventListener('click',()=>{const ok=sim.disconnectNetworkCable(link.id);refreshNetworkCableVisuals();refreshNetworkManagement(ok?'Patch lead recovered.':'Could not unplug this lead.');});
+      row.append(label,remove);networkLinksList.appendChild(row);
+    }
+    if(!devices.length){networkStatus.textContent='No network-capable devices are deployed in this world yet.';}
+  }
+  networkDeviceA.addEventListener('change',()=>refreshNetworkPorts(networkDeviceA,networkPortA));
+  networkDeviceB.addEventListener('change',()=>refreshNetworkPorts(networkDeviceB,networkPortB));
+  q('.network-cable-connect').addEventListener('click',()=>{
+    const result=sim.connectNetworkCable(networkDeviceA.value,Number(networkPortA.value),networkDeviceB.value,Number(networkPortB.value));
+    refreshNetworkCableVisuals();refreshNetworkManagement(result.message);
+  });
   function openWorldMenu() {
     input.clearTouch();
     menuOpen = true;
     elWorldMenu.classList.remove('hidden');
     elMenuButton.textContent = 'CLOSE';
     refreshSaveSlots();
+    refreshNetworkManagement();
+    refreshNetworkCableVisuals();
     if (document.pointerLockElement) document.exitPointerLock();
   }
 
@@ -1564,7 +1646,7 @@ async function start() {
     elTime.textContent = clock.text;
     elMood.textContent = light.name;
     const bag = p.inventory;
-    elInventory.textContent = `Scrap ${bag.scrap} · Timber ${bag.timber} · Components ${bag.components} · Fuel ${bag.fuel}`;
+    elInventory.textContent = `Scrap ${bag.scrap} · Timber ${bag.timber} · Components ${bag.components} · Fuel ${bag.fuel} · Ethernet leads ${bag.cables}`;
     const partNames = bag.parts.slice(0, 2).map((part) => PARTS[part.def].name).join(', ');
     const moduleNames = bag.modules.slice(0, 2).map((item) => MODULES[item.ref.def].name).join(', ');
     const recovered = [
