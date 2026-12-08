@@ -131,7 +131,7 @@ function isWorldObject(value: unknown): value is WorldObjectInstance {
         (radio.stationName === null || typeof radio.stationName === 'string') &&
         Number.isFinite(radio.signalQuality) && radio.signalQuality >= 0 && radio.signalQuality <= 1 &&
         Number.isFinite(radio.audioLevel) && radio.audioLevel >= 0 && radio.audioLevel <= 1;
-    })());
+    })()));
 }
 
 /** Validate the small, self-contained electronics project before loading it. */
