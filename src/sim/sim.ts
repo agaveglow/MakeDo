@@ -16,7 +16,7 @@ import type { DeviceAssembly } from './deviceAssembly';
 import { CIRCUIT_BUILD_ORDER, CIRCUIT_COMPONENTS, connectCircuitComponents, newCircuitBoard, testCircuit } from './data/electronics';
 import { advanceGenerator } from './data/generator';
 import { Physics, bodyYaw, initPhysics } from './physics';
-import type { Action, GameState, Hint, Place, SalvagePile, Station, Vehicle, WorldMapId } from './types';
+import type { Action, GameState, Hint, Npc, Place, SalvagePile, Station, Vehicle, WorldMapId } from './types';
 import { generateWorld } from './world/generate';
 import { createSurveyTargets, HAND_SCANNER, performSurvey } from './survey';
 import { checkConstructionPlacement, CONSTRUCTION_PIECES, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent as repairConstructionSubcomponent, removeConstructionComponent, replaceConstructionComponent, advanceConstructionStability, type ConstructionPieceKind } from './construction';
