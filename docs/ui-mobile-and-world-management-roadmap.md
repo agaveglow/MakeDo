@@ -6,7 +6,7 @@ This is a planned feature list, not a claim that these systems are already imple
 
 - The current client is a Vite/Three.js browser game.
 - Startup now displays a branded loading state before the title screen.
-- The title screen offers Continue, Load Game and New Game. Load Game opens the shared world-management panel.
+- The title screen offers Continue, Load Game and New Game. Load Game opens the shared world-management panel. New World offers two seeded map presets: Garage Street, Graft and Moorland Service Depot.
 - The world-management panel acts as the single-player pause menu, stops simulation updates while open, and includes Continue, Save current world, New world, Open workbench and named save-slot actions (load, duplicate, rename and delete).
 - Named save slots can be exported as portable JSON files and imported after save-version validation. Import creates a new independent slot; it does not overwrite the active recovery save.
 - Keyboard/mouse and an initial touch action layer use the same input action map. Coarse-pointer devices receive a virtual joystick, touch-drag camera look and buttons for movement-related actions, driving and construction. This implementation still needs physical Android/iOS testing; do not claim device compatibility until tested.
@@ -23,7 +23,7 @@ Build one coherent interface system shared by the title screen, loading flow, pa
 - Branded MakeDo title screen.
 - New Game, Continue, Load Game, Mods, Settings and Credits/Exit entries as appropriate to platform.
 - Clear loading state with progress stages, status text and recovery from load errors.
-- New Game flow: world name, world seed, map/world-generation options and starting scenario when those systems exist.
+- New Game flow: world name, world seed, map/world-generation options and starting scenario when those systems exist. The first map selector currently offers Graft and Moorland Service Depot.
 - Confirm destructive actions and warn before replacing or deleting saves.
 - Return to title without accidentally overwriting the active world.
 
