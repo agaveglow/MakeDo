@@ -63,7 +63,7 @@ try {
   assert.ok(survivor, 'test world contains a generated survivor for settlement persistence');
   settlementSave.state.world.settlements = [{
     id: 'settlement:test:1', name: 'North Camp', x: 12, z: 18, radius: 12,
-    tier: 'camp', foundedAtHours: 8, shelterBuilt: true, shelterCapacity: 2, residentIds: [survivor.id],
+    tier: 'camp', foundedAtHours: 8, shelterBuilt: true, shelterCapacity: 2, residentIds: [survivor.id], stores: { scrap: 2, timber: 3, components: 1, fuel: 0, cables: 0 }, storageCapacity: 60,
   }];
   survivor.recruitmentStatus = 'settled';
   survivor.settlementId = 'settlement:test:1';
@@ -80,7 +80,10 @@ try {
   const missingSettlement = structuredClone(settlementSave);
   missingSettlement.state.world.settlements = [];
   assert.equal(parseSave(JSON.stringify(missingSettlement)), undefined, 'settled NPCs cannot reference a missing settlement');
-  const invalidShelter = structuredClone(settlementSave);
+  const invalidStores = structuredClone(settlementSave);
+  invalidStores.state.world.settlements[0].stores.scrap = 100;
+  assert.equal(parseSave(JSON.stringify(invalidStores)), undefined, 'stockpiles cannot exceed their shared capacity');
+    const invalidShelter = structuredClone(settlementSave);
   invalidShelter.state.world.settlements[0].shelterCapacity = 20;
   assert.equal(parseSave(JSON.stringify(invalidShelter)), undefined, 'shelter capacity must match its built state');
     const invalidMapSave = structuredClone(loaded);

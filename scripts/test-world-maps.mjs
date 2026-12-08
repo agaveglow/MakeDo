@@ -9,7 +9,7 @@ try {
   const moorAgain = generateWorld(41021, [], 'moorland-depot');
   const { getStartingLocations } = await server.ssrLoadModule('/src/sim/world/startLocations.ts');
   const { recruitSurvivor, updateRecruitedSurvivors, MAX_RECRUITED_SURVIVORS } = await server.ssrLoadModule('/src/sim/world/population.ts');
-  const { foundSettlement, buildSettlementShelter, assignSurvivorToSettlement } = await server.ssrLoadModule('/src/sim/world/settlements.ts');
+  const { foundSettlement, buildSettlementShelter, assignSurvivorToSettlement, transferSettlementSupplies } = await server.ssrLoadModule('/src/sim/world/settlements.ts');
   assert.equal(getStartingLocations('graft').length, 3, 'Graft exposes three starting sites');
   assert.equal(getStartingLocations('moorland-depot').length, 3, 'Moorland exposes three starting sites');
   assert.deepEqual(generateWorld(41021).startLocation, generateWorld(41021).startLocation, 'generator-selected starts are deterministic');
@@ -70,7 +70,7 @@ try {
   recruitmentWorld.npcs.push(tooFar);
   assert.equal(recruitSurvivor(recruitmentWorld, recruitPlayer, tooFar.id).ok, false, 'recruitment requires the player to be nearby');
   const settlementWorld = { seed: 41021, bounds: { minX: -100, maxX: 100, minZ: -100, maxZ: 100 }, plots: [], blocks: [], vehicles: [], places: [], npcs: [], settlements: [] };
-  const settlementPlayer = { x: 0, z: 0, rot: 0, inventory: { timber: 30, scrap: 20 } };
+  const settlementPlayer = { x: 0, z: 0, rot: 0, inventory: { timber: 30, scrap: 20, components: 0, fuel: 0, cables: 0 } };
   const firstCamp = foundSettlement(settlementWorld, settlementPlayer, 8, 'North Camp');
   assert.equal(firstCamp.ok, true, 'player can found a camp at a valid open site');
   const camp = firstCamp.settlement;
@@ -95,6 +95,14 @@ try {
   settlementWorld.npcs.push(thirdRecruit);
   assert.equal(assignSurvivorToSettlement(settlementWorld, settlementPlayer, camp.id, thirdRecruit.id).ok, false, 'camp refuses residents beyond shelter capacity');
   assert.equal(foundSettlement(settlementWorld, settlementPlayer, 8, 'North Camp').ok, false, 'settlement claims cannot overlap');
+  settlementPlayer.inventory.scrap = 12; settlementPlayer.inventory.timber = 18; settlementPlayer.inventory.components = 30; settlementPlayer.inventory.fuel = 20; settlementPlayer.inventory.cables = 20;
+  const stored = transferSettlementSupplies(settlementWorld, settlementPlayer, camp.id, 'deposit');
+  assert.equal(stored.ok, true, 'camp accepts carried resources into its shared stockpile');
+  assert.equal(Object.values(camp.stores).reduce((sum, amount) => sum + amount, 0), camp.storageCapacity, 'stockpile enforces its shared capacity');
+  assert.equal(settlementPlayer.inventory.scrap + settlementPlayer.inventory.timber + settlementPlayer.inventory.components, 0, 'deposit removes the stored resources from player inventory');
+  assert.equal(transferSettlementSupplies(settlementWorld, settlementPlayer, camp.id, 'deposit').ok, false, 'full stockpile refuses further deposits');
+  assert.equal(transferSettlementSupplies(settlementWorld, settlementPlayer, camp.id, 'withdraw').ok, true, 'player can retrieve stockpiled resources');
+  assert.equal(Object.values(camp.stores).reduce((sum, amount) => sum + amount, 0), 0, 'withdraw empties the stockpile');
   const poorWorld = { ...settlementWorld, seed: 41022, settlements: [], places: [], npcs: [] };
   const poorPlayer = { ...settlementPlayer, inventory: { timber: 0, scrap: 0 } };
   assert.equal(foundSettlement(poorWorld, poorPlayer, 8, 'Poor Camp').ok, false, 'camp founding checks material costs');

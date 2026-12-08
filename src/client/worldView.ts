@@ -499,6 +499,8 @@ export function settlementObject(settlement: Settlement): THREE.Group {
   earth.position.y = 0.04; group.add(earth);
   const stoneMaterial = new THREE.MeshStandardMaterial({ color: 0x77766d, roughness: 1 });
   for (let i = 0; i < 8; i++) { const angle = i * Math.PI / 4, stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18, 0), stoneMaterial); stone.position.set(Math.cos(angle) * 0.62, 0.12, Math.sin(angle) * 0.62); stone.scale.set(1.2, 0.7, 1); group.add(stone); }
+  const crate = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.65, 0.75), new THREE.MeshStandardMaterial({ color: 0x765137, roughness: 1 }));
+  crate.position.set(-2.4, 0.34, -0.8); group.add(crate);
   const logMaterial = new THREE.MeshStandardMaterial({ color: 0x765137, roughness: 1 });
   for (const angle of [Math.PI / 4, -Math.PI / 4]) { const log = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.05, 6), logMaterial); log.rotation.z = Math.PI / 2; log.rotation.y = angle; log.position.y = 0.2; group.add(log); }
   if (settlement.shelterBuilt) {

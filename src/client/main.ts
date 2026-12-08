@@ -732,7 +732,16 @@ async function start() {
       const row = document.createElement('section'); row.className = 'settlement-row';
       const heading = document.createElement('strong'); heading.textContent = settlement.name + ' · CAMP';
       const status = document.createElement('p'); status.textContent = (settlement.shelterBuilt ? 'Shelter built' : 'No shelter') + ' · Residents ' + settlement.residentIds.length + '/' + settlement.shelterCapacity;
-      row.append(heading, status);
+      const stores = document.createElement('small');
+      stores.textContent = 'Stockpile (' + Object.values(settlement.stores).reduce((sum, amount) => sum + amount, 0) + '/' + settlement.storageCapacity + '): ' + Object.entries(settlement.stores).filter(([, amount]) => amount > 0).map(([kind, amount]) => kind + ' ' + amount).join(' · ');
+      row.append(heading, status, stores);
+      const stockActions = document.createElement('div'); stockActions.className = 'settlement-stock-actions';
+      const deposit = document.createElement('button'); deposit.type = 'button'; deposit.textContent = 'Store carried resources';
+      deposit.addEventListener('click', () => { const result = sim.transferSettlementSupplies(settlement.id, 'deposit'); settlementFeedback.textContent = result.message; refreshSettlementPanel(); });
+      const withdraw = document.createElement('button'); withdraw.type = 'button'; withdraw.textContent = 'Withdraw stockpile';
+      withdraw.disabled = Object.values(settlement.stores).every((amount) => amount === 0);
+      withdraw.addEventListener('click', () => { const result = sim.transferSettlementSupplies(settlement.id, 'withdraw'); settlementFeedback.textContent = result.message; refreshSettlementPanel(); });
+      stockActions.append(deposit, withdraw); row.append(stockActions);
       if (!settlement.shelterBuilt) {
         const shelter = document.createElement('button'); shelter.type = 'button'; shelter.textContent = 'Build basic shelter · 5 timber + 2 scrap';
         shelter.addEventListener('click', () => {

@@ -4,6 +4,8 @@ export const CAMP_RADIUS = 12;
 export const CAMP_COST = { timber: 8, scrap: 3 } as const;
 export const SHELTER_COST = { timber: 5, scrap: 2 } as const;
 export const CAMP_SHELTER_CAPACITY = 2;
+export const CAMP_STORAGE_CAPACITY = 60;
+const STORED_RESOURCES = ['scrap', 'timber', 'components', 'fuel', 'cables'] as const;
 export type SettlementResult = { ok: true; message: string; settlement: Settlement } | { ok: false; message: string };
 export function foundSettlement(world: World, player: PlayerState, clock: number, requestedName: string): SettlementResult {
   const name = requestedName.trim().replace(/\s+/g, ' ');
@@ -21,7 +23,7 @@ export function foundSettlement(world: World, player: PlayerState, clock: number
   let sequence = 1, id = '';
   do { id = 'settlement:' + world.seed + ':' + sequence++; } while (world.settlements.some((site) => site.id === id));
   player.inventory.timber -= CAMP_COST.timber; player.inventory.scrap -= CAMP_COST.scrap;
-  const settlement: Settlement = { id, name, x, z, radius: CAMP_RADIUS, tier: 'camp', foundedAtHours: clock, shelterBuilt: false, shelterCapacity: 0, residentIds: [] };
+  const settlement: Settlement = { id, name, x, z, radius: CAMP_RADIUS, tier: 'camp', foundedAtHours: clock, shelterBuilt: false, shelterCapacity: 0, residentIds: [], stores: { scrap: 0, timber: 0, components: 0, fuel: 0, cables: 0 }, storageCapacity: CAMP_STORAGE_CAPACITY };
   world.settlements.push(settlement); world.places.push({ id: 'place:' + id, name, x, z, w: CAMP_RADIUS * 2, d: CAMP_RADIUS * 2 });
   return { ok: true, settlement, message: name + ' founded. Build a shelter before assigning residents.' };
 }
@@ -48,4 +50,25 @@ export function assignSurvivorToSettlement(world: World, player: PlayerState, se
   const angle = slot * Math.PI * 2 / Math.max(1, settlement.shelterCapacity);
   npc.x = settlement.x + Math.cos(angle) * 2.5; npc.z = settlement.z + Math.sin(angle) * 2.5; npc.rot = Math.atan2(settlement.x - npc.x, settlement.z - npc.z);
   return { ok: true as const, settlement, npc, message: npc.name + ' is now a resident of ' + settlement.name + '. ' + settlement.residentIds.length + '/' + settlement.shelterCapacity + ' beds occupied.' };
+}
+
+
+/** Transfer all carried basic resources to or from a camp's shared stockpile. */
+export function transferSettlementSupplies(world: World, player: PlayerState, settlementId: string, direction: 'deposit' | 'withdraw') {
+  const settlement = world.settlements?.find((site) => site.id === settlementId);
+  if (!settlement) return { ok: false as const, message: 'Settlement not found.' };
+  if (Math.hypot(player.x - settlement.x, player.z - settlement.z) > settlement.radius + 5) return { ok: false as const, message: 'You need to be at the camp to use its stockpile.' };
+  let moved = 0;
+  for (const kind of STORED_RESOURCES) {
+    if (direction === 'deposit') {
+      const total = STORED_RESOURCES.reduce((sum, resource) => sum + settlement.stores[resource], 0);
+      const amount = Math.min(player.inventory[kind], Math.max(0, settlement.storageCapacity - total));
+      if (amount > 0) { player.inventory[kind] -= amount; settlement.stores[kind] += amount; moved += amount; }
+    } else {
+      const amount = settlement.stores[kind];
+      if (amount > 0) { settlement.stores[kind] = 0; player.inventory[kind] += amount; moved += amount; }
+    }
+  }
+  if (!moved) return { ok: false as const, message: direction === 'deposit' ? 'No carried materials can fit in this stockpile.' : 'The camp stockpile is empty.' };
+  return { ok: true as const, settlement, moved, message: direction === 'deposit' ? 'Stored ' + moved + ' resource units at ' + settlement.name + '.' : 'Retrieved ' + moved + ' resource units from ' + settlement.name + '.' };
 }

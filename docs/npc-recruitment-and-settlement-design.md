@@ -194,3 +194,8 @@ The first settlement slice now includes:
 - Camps and shelters have simple 3D world visuals and management controls in the world menu.
 
 This remains an initial outpost foundation: no resident work schedules, production, needs, food/water simulation, defensive systems, or larger settlement tiers are implemented yet.
+
+
+### Shared camp stockpile
+
+Each player camp now has a shared stockpile with 60 total resource units of capacity. Players can deposit or withdraw carried scrap, timber, components, fuel and cables while at the camp. The stockpile is persistent and save validation rejects negative, non-integer or over-capacity values. It is a shared resource store only; it does not yet produce or consume supplies autonomously.

@@ -266,9 +266,12 @@ export interface WorldStartFactors { resources: number; shelter: number; roads: 
 
 export interface WorldStartLocation { id: string; name: string; x: number; z: number; factors: WorldStartFactors; }
 
+export type SettlementResourceKind = 'scrap' | 'timber' | 'components' | 'fuel' | 'cables';
+export interface SettlementStores { scrap: number; timber: number; components: number; fuel: number; cables: number; }
 export interface Settlement {
   id: string; name: string; x: number; z: number; radius: number;
   tier: 'camp'; foundedAtHours: number; shelterBuilt: boolean; shelterCapacity: number; residentIds: string[];
+  stores: SettlementStores; storageCapacity: number;
 }
 
 export interface World {

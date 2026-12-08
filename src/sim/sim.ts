@@ -20,7 +20,7 @@ import { Physics, bodyYaw, initPhysics } from './physics';
 import type { Action, GameState, Hint, Npc, Place, SalvagePile, Station, Vehicle, WorldMapId } from './types';
 import { generateWorld } from './world/generate';
 import { MAX_RECRUITED_SURVIVORS, recruitSurvivor, updateRecruitedSurvivors } from './world/population';
-import { assignSurvivorToSettlement, buildSettlementShelter, foundSettlement } from './world/settlements';
+import { assignSurvivorToSettlement, buildSettlementShelter, foundSettlement, transferSettlementSupplies } from './world/settlements';
 import { createSurveyTargets, HAND_SCANNER, performSurvey } from './survey';
 import { checkConstructionPlacement, CONSTRUCTION_PIECES, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent as repairConstructionSubcomponent, removeConstructionComponent, replaceConstructionComponent, advanceConstructionStability, type ConstructionPieceKind } from './construction';
 
@@ -1337,6 +1337,7 @@ export class Sim {
   foundSettlement(name: string) { return foundSettlement(this.state.world, this.state.player, this.state.clock, name); }
   buildSettlementShelter(settlementId: string) { return buildSettlementShelter(this.state.world, this.state.player, settlementId); }
   assignSurvivorToSettlement(settlementId: string, npcId: string) { return assignSurvivorToSettlement(this.state.world, this.state.player, settlementId, npcId); }
+  transferSettlementSupplies(settlementId: string, direction: 'deposit' | 'withdraw') { return transferSettlementSupplies(this.state.world, this.state.player, settlementId, direction); }
 
   getJobOfferForNpc(npcId:string){
     return getJobOffer(this.state.jobs??[],npcId);

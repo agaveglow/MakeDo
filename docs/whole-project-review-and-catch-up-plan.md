@@ -177,6 +177,7 @@ Detailed target architecture: [NPC discovery, recruitment and player-founded set
 - [x] Generate dispersed survivor groups and camp landmarks across both starter presets, with stable group and future recruitment metadata.
 - [x] Implement nearby recruitment into a capped travelling group, persistent recruitment order and player-follow movement.
 - [x] Add persistent player-founded camp claims, shelter capacity and assignment of recruited survivors to camp residents.
+- [x] Add a shared camp stockpile with bounded capacity and deposit/withdraw controls.
 - [ ] Expand settlements with additional shelter/building tiers, resident roles, schedules, autonomous movement and service interactions.
 - [x] Add a persistent first recovery contract with an NPC offer, tow objective, destination validation and one-time material reward.
 - [ ] Implement diagnosis, quotation, repair handover and a basic trade economy.
