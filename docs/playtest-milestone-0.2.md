@@ -91,3 +91,18 @@ The MENU button in the top-right also opens world management.
 - [ ] Different seeds produce visibly different district dressing and object variants.
 - [ ] Re-entering the same custom seed reproduces the same generated dressing and object variants.
 - [ ] No console errors or broken interactions during the route above.
+
+
+### Suggested radio assembly connection guide
+
+Use the radio parts recovered from the portable radio. Add the receiver board, speaker, aerial, controls, battery contacts and casing to one assembly. Connect:
+
+| Receiver board interface | Connect to |
+|---|---|
+| `audio.output` | Speaker `audio.input` |
+| `signal.receive` | Aerial `rf.receive` |
+| `power.dc` | Battery contacts `power.input` |
+| `input.analog` | Tuning controls `input.analog` |
+| `mounting.surface` | Casing `mounting.surface` |
+
+The workbench offers only exact or explicitly registered compatible interface pairs. This should produce one connected structural assembly if all six parts are present and recovered. It does not make the radio operational yet.
