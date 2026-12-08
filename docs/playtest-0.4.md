@@ -21,6 +21,8 @@
 
 ## First customer recovery contract
 
+This is a new catch-up feature. Job status is stored in save format v11; v10 and earlier saves are migrated.
+
 - [ ] Talk to Nell in Graft and accept Tomasz's recovery contract.
 - [ ] Confirm the active job tracker explains the correct target, destination and reward.
 - [ ] Hook the player's van to Tomasz's cab and tow it through the yard gate.
