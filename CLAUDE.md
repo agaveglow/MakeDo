@@ -64,6 +64,10 @@ Scope:
 
 Not in 0.1: building the garage (lift, tool wall), the customer job loop at scale, character creation, combat, hazards, other businesses, multiplayer.
 
+## UI, mobile and world-management direction
+
+See `docs/ui-mobile-and-world-management-roadmap.md` for the detailed plan. The current active client is keyboard/mouse-first: do not assume touch controls exist until verified on a real device. The target includes a shared UI system across title/loading screens and the in-game pause/world menu; New Game, Continue and Load Game flows; robust world/save import/export; and a safe mod manager with per-world mod dependencies. Mobile play must support touch-only movement, camera, interaction, driving and construction, followed by PWA install/offline support. Keep this roadmap updated as features are implemented; do not claim planned systems are already present.
+
 ## Later milestones
 - 0.2 The garage loop: build your workshop (lift, tool wall, parts shelf) from scavenged and traded materials; find customers yourself (job board, stranded cars, being flagged down); diagnose, quote, fit and test drive the four faults on customers' cars; favour ledger; skill and reputation.
 - 0.3 Scavenging and crafting: resources with carry limits, more scavenging sites, first hazards (weather, unstable ruins, night), tools as melee weapons and the first scavenger gangs, forge recipes and the first vehicle mods (roof rack, tow rig, bull bar).
