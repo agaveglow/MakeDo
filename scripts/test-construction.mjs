@@ -3,7 +3,7 @@ import { createServer } from 'vite';
 
 const server = await createServer({ configFile: false, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
 try {
-  const { CONSTRUCTION_PIECES, checkConstructionPlacement, constructionKindFromId, constructionRefund, createConstructionBlock } =
+  const { CONSTRUCTION_PIECES, checkConstructionPlacement, constructionKindFromId, constructionRefund, createConstructionBlock, refreshConstructionConnections } =
     await server.ssrLoadModule('/src/sim/construction.ts');
   const world = {
     bounds: { minX: -20, maxX: 20, minZ: -20, maxZ: 20 },
@@ -33,6 +33,30 @@ try {
   assert.equal(constructionKindFromId('old-world-wall'), undefined);
   assert.deepEqual(constructionRefund('timber-wall'), { material: 'timber', amount: 1 });
   assert.equal(CONSTRUCTION_PIECES['scrap-panel'].cost, 3);
+
+  // Rotated footprints must be checked using their actual orientation, not an axis-aligned radius.
+  const rotatedWorld = { ...world, blocks: [] };
+  const rotatedWall = createConstructionBlock('player-build:timber-wall:1:6', 'timber-wall', 8, 8, Math.PI / 2);
+  assert.equal(checkConstructionPlacement(rotatedWorld, rotatedWall, player).ok, true);
+  rotatedWorld.blocks.push(rotatedWall);
+  const clearBeside = createConstructionBlock('player-build:timber-wall:1:7', 'timber-wall', 8, 10.9, Math.PI / 2);
+  assert.equal(checkConstructionPlacement(rotatedWorld, clearBeside, player).ok, true);
+
+  // Neighbouring ground pieces form a persistent attachment; raised pieces inherit support through contacts.
+  const base = createConstructionBlock('player-build:timber-wall:1:8', 'timber-wall', 0, 8, 0);
+  const neighbour = createConstructionBlock('player-build:timber-wall:1:9', 'timber-wall', 2.58, 8, 0);
+  const upper = createConstructionBlock('player-build:timber-panel:1:10', 'scrap-panel', 0, 8, 0);
+  upper.y = 2.4;
+  const floating = createConstructionBlock('player-build:timber-post:1:11', 'timber-post', 8, 8, 0);
+  floating.y = 3;
+  const structure = [base, neighbour, upper, floating];
+  refreshConstructionConnections(structure);
+  assert.deepEqual(base.construction?.connections, [neighbour.id, upper.id]);
+  assert.equal(base.construction?.supported, true);
+  assert.equal(neighbour.construction?.supported, true);
+  assert.equal(upper.construction?.supported, true);
+  assert.equal(floating.construction?.supported, false);
+
 
   console.log('Construction tests passed: catalogue, block creation, placement boundaries, overlap, player clearance, floor collision and dismantle refunds.');
 } finally {
