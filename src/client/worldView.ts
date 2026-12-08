@@ -221,6 +221,38 @@ function constructionPieceVisual(block: Block, group: THREE.Group): boolean {
   }
 }
 
+/** Add a bright outline to every rendered mesh belonging to the selected logical subcomponent. */
+export function highlightConstructionComponent(root: THREE.Object3D, componentId?: string): number {
+  const meshes: THREE.Mesh[] = [];
+  root.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (mesh.userData.constructionHighlight) {
+      mesh.parent?.remove(mesh);
+      mesh.geometry.dispose();
+      const material = mesh.material;
+      if (Array.isArray(material)) material.forEach((entry) => entry.dispose());
+      else material.dispose();
+    } else if (mesh.userData.constructionComponentId) {
+      meshes.push(mesh);
+    }
+  });
+  if (!componentId) return 0;
+  let highlighted = 0;
+  for (const mesh of meshes) {
+    if (mesh.userData.constructionComponentId !== componentId || !(mesh.geometry instanceof THREE.BufferGeometry)) continue;
+    const outline = new THREE.LineSegments(
+      new THREE.EdgesGeometry(mesh.geometry),
+      new THREE.LineBasicMaterial({ color: 0x5be7ee, depthTest: false, transparent: true, opacity: 0.98 }),
+    );
+    outline.name = 'construction-component-highlight';
+    outline.userData.constructionHighlight = true;
+    outline.scale.setScalar(1.025);
+    mesh.add(outline);
+    highlighted++;
+  }
+  return highlighted;
+}
+
 export function buildBlockVisual(b: Block): THREE.Object3D {
   const g = new THREE.Group(); g.position.set(b.x,b.y??0,b.z); g.rotation.order='YXZ'; g.rotation.y=b.rot??0; g.rotation.x=b.pitch??0;
   if(b.shape==='hill'){g.add(hill(b.w,b.h,b.d,b.color));return g;}
