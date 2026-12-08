@@ -11,7 +11,7 @@ import { Input } from './input';
 import { lightingAt } from './palette';
 import { RopeView } from './rope';
 import { buildRig } from './rigView';
-import { buildCircuitView } from './circuitView';
+import { buildCircuitView, disposeCircuitView } from './circuitView';
 import { buildWorldView, personObject } from './worldView';
 
 const SEED = 1;
@@ -215,6 +215,7 @@ async function start() {
     const nextCircuitSignature = JSON.stringify(sim.state.circuit);
     if (nextCircuitSignature !== circuitSignature) {
       scene.remove(circuitView);
+      disposeCircuitView(circuitView);
       circuitView = buildCircuitView(sim.state.circuit);
       scene.add(circuitView);
       circuitSignature = nextCircuitSignature;
