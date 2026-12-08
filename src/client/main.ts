@@ -662,6 +662,10 @@ async function start() {
     acc += dt;
     while (acc >= RULES.dt) {
       sim.step();
+      if (sim.consumeAssemblyWorkbenchRequest()) {
+        if (!menuOpen) openWorldMenu();
+        if (elWorkbench.classList.contains('hidden')) q('.menu-workbench').click();
+      }
       acc -= RULES.dt;
     }
     if (sim.state.generator.running !== generatorRunningVisual) {
