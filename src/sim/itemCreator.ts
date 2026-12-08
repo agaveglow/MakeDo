@@ -126,7 +126,7 @@ export function capabilitiesFromRecoveredComponents(components: readonly ObjectC
   return components.flatMap((component) => component.interfaces.map((interfaceId) => ({
     capability: interfaceId,
     interface: interfaceId,
-    available: component.condition > 0.05 && component.faults.length === 0,
+    available: component.recovered && component.condition > 0.05 && component.faults.length === 0,
     condition: component.condition,
     faults: [...component.faults],
     providedBy: `${component.name} (${component.id})`,
