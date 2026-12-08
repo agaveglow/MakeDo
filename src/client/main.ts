@@ -280,12 +280,23 @@ async function start() {
   });
   q('.menu-new').addEventListener('click', () => {
     if (!window.confirm('Start a new world? Your named save slots will be kept.')) return;
-    const seed = Math.floor(Math.random() * 2_000_000_000) + 1;
-    suppressExitSave = true;
-    localStorage.removeItem(SAVE_KEY);
-    for (const key of LEGACY_SAVE_KEYS) localStorage.removeItem(key);
-    localStorage.setItem('makedo.pending-world-seed', String(seed));
-    window.location.reload();
+    const seedInput = window.prompt('Enter a world seed, or leave blank for a random seed.', '');
+    if (seedInput === null) return;
+    const seed = seedInput.trim() ? Number(seedInput) : Math.floor(Math.random() * 2_000_000_000) + 1;
+    if (!Number.isInteger(seed) || seed < 1 || seed > 2_147_483_647) {
+      window.alert('World seed must be a whole number between 1 and 2147483647.');
+      return;
+    }
+    try {
+      suppressExitSave = true;
+      localStorage.removeItem(SAVE_KEY);
+      for (const key of LEGACY_SAVE_KEYS) localStorage.removeItem(key);
+      localStorage.setItem('makedo.pending-world-seed', String(seed));
+      window.location.reload();
+    } catch {
+      suppressExitSave = false;
+      window.alert('Browser storage is unavailable; a new seeded world could not be started.');
+    }
   });
   const rope = new RopeView(scene);
 
