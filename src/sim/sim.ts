@@ -350,6 +350,7 @@ export class Sim {
       if (collapsed.length) {
         this.constructionCollapseEvents.push(...collapsed);
         for (const id of collapsed) this.physics.removeConstructionBlock(id);
+        this.statics = buildStaticColliders(s.world);
         refreshConstructionConnections(s.world.blocks);
       }
     }
