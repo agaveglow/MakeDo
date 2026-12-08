@@ -218,9 +218,37 @@ export interface PlayerState {
   inVehicle?: string;
 }
 
+export type CircuitComponentKind = 'battery' | 'switch' | 'resistor' | 'led';
+export interface CircuitComponent {
+  id: string;
+  kind: CircuitComponentKind;
+  condition: number;
+  /** A switch starts open; toggling it controls continuity. */
+  closed?: boolean;
+}
+export interface CircuitConnection {
+  a: { componentId: string; terminal: 0 | 1 };
+  b: { componentId: string; terminal: 0 | 1 };
+}
+export interface CircuitTestResult {
+  status: 'incomplete' | 'open' | 'short' | 'reversed' | 'powered';
+  message: string;
+  voltage: number;
+  testedAt: number;
+}
+export interface CircuitBoard {
+  components: CircuitComponent[];
+  connections: CircuitConnection[];
+  sourceIndex: number;
+  targetIndex: number;
+  lastTest?: CircuitTestResult;
+}
+
 export interface GameState {
   world: World;
   player: PlayerState;
+  /** Persistent electronics-bench circuit under construction. */
+  circuit: CircuitBoard;
   /** Game clock in in-game hours since the start of day 1 (8.0 = 08:00 on day 1). */
   clock: number;
   /** The tow rope, when one vehicle is towing another. */
@@ -260,10 +288,16 @@ export type Action =
   /** Strip a reusable small part from a nearby wreck. */
   | { type: 'inspect' }
   /** Hook up or unhook the tow rope. */
-  | { type: 'tow' };
+  | { type: 'tow' }
+  /** Select the source component at the electronics bench. */
+  | { type: 'circuitSource' }
+  /** Select the target component at the electronics bench. */
+  | { type: 'circuitTarget' }
+  /** Connect free terminals on the selected components. */
+  | { type: 'circuitConnect' };
 
 /** What a key would do right now, for the HUD prompts. */
 export interface Hint {
-  control: 'interact' | 'inspect' | 'tow';
+  control: 'interact' | 'inspect' | 'tow' | 'circuitSource' | 'circuitTarget' | 'circuitConnect';
   text: string;
 }
