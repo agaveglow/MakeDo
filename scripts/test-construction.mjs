@@ -58,6 +58,8 @@ const world = {
   assert.equal(base.construction?.supported, true);
   assert.equal(neighbour.construction?.supported, true);
   assert.equal(upper.construction?.supported, true);
+  assert.ok(base.construction?.memberConnections?.frame?.includes(`${upper.id}:sheet`), 'wall frames should join to panel sheets');
+  assert.ok(base.construction?.memberConnections?.fixings?.includes(`${upper.id}:mounts`), 'wall fixings should join to panel mounts');
   assert.equal(floating.construction?.supported, false);
 
   // Attachment requires real connection members and fasteners, not just nearby footprints.
@@ -202,7 +204,7 @@ const world = {
     }
   }
 
-  console.log('Construction tests passed: catalogue, rotated placement, boundaries, overlap, player clearance, attachment links, condition damage, subcomponent condition, material-specific repair, removable/replaceable parts, core support failure, physical subcomponent rendering, floor collision and dismantle refunds.');
+  console.log('Construction tests passed: catalogue, rotated placement, boundaries, overlap, player clearance, member-level attachment links, condition damage, subcomponent condition, material-specific repair, removable/replaceable parts, core support failure, physical subcomponent rendering, floor collision and dismantle refunds.');
 } finally {
   await server.close();
 }
