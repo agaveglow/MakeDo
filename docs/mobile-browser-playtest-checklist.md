@@ -34,6 +34,8 @@ This checklist covers the first touch-control pass. It is not a claim that the m
 | REPAIR | Repair the nearest piece |
 | FIX PART | Repair selected subcomponent |
 | REPLACE | Replace selected subcomponent |
+| Import save file | Validate and add an exported world as a new slot |
+| Export | Download a selected slot as portable JSON |
 
 The MENU button opens world management and pauses the single-player simulation. Continue resumes play. Load game lists named browser save slots; New game asks for a seed and preserves named slots.
 
@@ -42,6 +44,8 @@ The MENU button opens world management and pauses the single-player simulation. 
 - [ ] Title screen appears after startup loading.
 - [ ] Continue enters the current world.
 - [ ] Load game opens save management and loads a selected named slot.
+- [ ] Export downloads a portable JSON file for the selected slot.
+- [ ] Import validates a JSON save and creates a new independent slot without overwriting the current world.
 - [ ] New game creates a new seeded world without deleting named slots.
 - [ ] Menu opens and freezes the game simulation.
 - [ ] Continue from the menu resumes simulation.
