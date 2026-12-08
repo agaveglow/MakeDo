@@ -22,7 +22,7 @@ Then open http://localhost:5173 in your browser and click the page to start. Pro
 - Towing: back the van up to the front of a stranded rig (within 4.5 m), get out, stand by the van's back or the rig's front and press **R** to hook up the rope. **R** again unhooks it. Towing caps you at 27 mph and doubles fuel use.
 - `npm run check` checks the code for type errors; `npm run build` runs the type check and creates the production bundle.
 - GitHub Actions runs both checks on pushes to the development branch and pull requests to `main`.
-- Browser saves use local storage on this device and browser. Clearing site data removes the save; saves do not yet sync between devices. Save format v4 stores salvage, small parts and recovered major modules, and migrates existing v3 saves.
+- Browser saves use local storage on this device and browser. Clearing site data removes the save; saves do not yet sync between devices. Save format v5 stores salvage, recovered vehicle modules and the electronics bench circuit; v3 and v4 saves migrate automatically.
 
 ## Developer testing shortcut
 
@@ -36,6 +36,18 @@ For quick driving tests without completing the repair loop, use the browser cons
 
 For testing in the browser console: `__makedo.sim.state` shows the game state, `__makedo.look(yaw, pitch)` turns the camera.
 
+
+### Electronics bench
+
+Collect loose electronic components, then use the electronics bench in the yard:
+
+- **E** fits the next component: 12 V battery, toggle switch, 470 Ω resistor and indicator LED. Each costs one recovered component from the salvage stock.
+- **Q** selects the source component; **G** selects the target component.
+- **H** connects the first free terminals on the selected pair. Press **H** again on the same pair to remove that wire.
+- **E** toggles the switch after the board is assembled.
+- **F** tests continuity, switch state, LED polarity, battery charge and current limiting.
+
+A complete working circuit is a closed loop from battery positive, through the switch, resistor and LED, back to battery negative. The circuit and its wiring persist in the v5 save.
 
 ### Wreck salvage
 
