@@ -32,7 +32,7 @@ export function repairComponent(
   const report = diagnoseComponent(component);
   const eligible = report.findings.find((finding) =>
     (finding.category === 'contamination' && /corrod|oxid|contamin|ingress|moisture|dirty/i.test(finding.fault))
-    || (finding.category === 'mechanical' && /dry grease|loose contact|intermittent contact|worn bearing|dry bearing|seized jaws/i.test(finding.fault)));
+    || (finding.category === 'mechanical' && /dry grease|loose contact|intermittent contact|dry bearing|seized jaws/i.test(finding.fault)));
   if (!eligible) issues.push('No supported cleaning or mechanical-service fault was identified. Further inspection or specialist repair is required.');
   if (issues.length) return { component, componentsRemaining: availableComponents, repairedFault: null, conditionGain: 0, issues };
 
