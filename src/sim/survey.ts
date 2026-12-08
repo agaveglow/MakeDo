@@ -55,8 +55,11 @@ const AUTHORED_BLOCK_IDS = new Set([
 
 function blockProvenance(block: World['blocks'][number]): RegionEntity['provenance'] {
   if (block.construction || block.id.startsWith('player-build:')) return 'player';
+  if (block.regionalProvenance) return block.regionalProvenance;
   if (AUTHORED_BLOCK_IDS.has(block.id)) return 'authored';
-  return 'generated';
+  // The existing maps are hand-authored. Unknown legacy blocks must never be
+  // assumed disposable; future procedural builders must opt in explicitly.
+  return 'authored';
 }
 
 /** Convert the current world snapshot into stable scan targets with safe edit provenance. */
@@ -64,7 +67,7 @@ export function createSurveyTargets(world: World): RegionEntity[] {
   const targets: RegionEntity[] = [];
   // The current Graft map is hand-authored. Treat its large ground patches as protected
   // landmarks until a terrain generator can explicitly mark regenerable terrain cells.
-  for (const ground of world.ground) targets.push({ id: ground.id, kind: 'terrain', x: ground.x, z: ground.z, provenance: 'authored', label: ground.id, details: [`Surface colour: ${ground.color}`, `Area: ${ground.w} × ${ground.d} m`] });
+  for (const ground of world.ground) targets.push({ id: ground.id, kind: 'terrain', x: ground.x, z: ground.z, provenance: ground.regionalProvenance ?? 'authored', label: ground.id, details: [`Surface colour: ${ground.color}`, `Area: ${ground.w} × ${ground.d} m`] });
   for (const block of world.blocks) if (block.solid !== false) targets.push({ id: block.id, kind: 'building', x: block.x, z: block.z, provenance: blockProvenance(block), label: block.id, details: [`Dimensions: ${block.w} × ${block.h} × ${block.d} m`, `Surface colour: ${block.color}`] });
   for (const station of world.stations) targets.push({ id: station.id, kind: 'utility', x: station.x, z: station.z, provenance: 'authored', label: station.kind, details: [`Workshop station: ${station.kind}`] });
   for (const object of world.objects ?? []) targets.push({ id: object.id, kind: 'object', x: object.x, z: object.z, provenance: object.id.startsWith('mod-object:') ? 'generated' : 'authored', label: object.name, details: [object.family, `Condition: ${Math.round(object.condition * 100)}%`, ...object.damage, `${object.components.length} component instances`], materials: [...new Set(object.components.map((part) => part.material))] });
