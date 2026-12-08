@@ -304,7 +304,7 @@ async function start() {
     elTime.textContent = clock.text;
     elMood.textContent = light.name;
     const bag = p.inventory;
-    elInventory.textContent = `Scrap ${bag.scrap} · Timber ${bag.timber} · Components ${bag.components}`;
+    elInventory.textContent = `Scrap ${bag.scrap} · Timber ${bag.timber} · Components ${bag.components} · Fuel ${bag.fuel}`;
     const partNames = bag.parts.slice(0, 2).map((part) => PARTS[part.def].name).join(', ');
     const moduleNames = bag.modules.slice(0, 2).map((item) => MODULES[item.ref.def].name).join(', ');
     const recovered = [
