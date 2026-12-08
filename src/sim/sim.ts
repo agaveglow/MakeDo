@@ -84,6 +84,18 @@ export class Sim {
     };
     this.statics = buildStaticColliders(world);
     this.physics = new Physics(world, this.statics, RULES.dt);
+    // Recreate the physics joint as well as the saved tow-link data.
+    if (this.state.tow) {
+      const towing = this.vehicle(this.state.tow.towing);
+      const towed = this.vehicle(this.state.tow.towed);
+      if (towing && towed) {
+        const towingAnchor = rigStats(towing).length / 2 + 0.05;
+        const towedAnchor = rigStats(towed).length / 2 + 0.05;
+        this.physics.addRope(towing.id, { x: 0, z: -towingAnchor }, towed.id, { x: 0, z: towedAnchor }, this.state.tow.length);
+      } else {
+        this.state.tow = undefined;
+      }
+    }
   }
 
   /** Queue an action from a player. */
