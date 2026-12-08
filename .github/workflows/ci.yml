@@ -42,6 +42,8 @@ jobs:
         run: npm run test:device-assembly
       - name: Test operational radio simulation
         run: npm run test:device-operation
+      - name: Test device battery power model
+        run: npm run test:device-power
       - name: Test assembly bench checks
         run: npm run test:assembly-bench
       - name: Test component diagnostics
