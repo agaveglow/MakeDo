@@ -59,6 +59,7 @@ export function buildGarageStreet(seed: number): World {
   const salvage = [
     { id: 'salvage-timber-lean-to', kind: 'timber' as const, x: 47.2, z: -26.5, amount: 4 },
     { id: 'salvage-scrap-yard', kind: 'scrap' as const, x: 60.3, z: -27.8, amount: 6 },
+    { id: 'salvage-fuel-generator', kind: 'fuel' as const, x: 64.0, z: -22.0, amount: 2 },
     { id: 'salvage-components-pickup', kind: 'components' as const, x: 44.8, z: -39.5, amount: 2 },
     { id: 'salvage-scrap-halden', kind: 'scrap' as const, x: 63.0, z: -41.5, amount: 5 },
     { id: 'salvage-components-kestrel', kind: 'components' as const, x: 45.0, z: -52.5, amount: 4 },
