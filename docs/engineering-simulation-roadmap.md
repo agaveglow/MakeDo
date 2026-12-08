@@ -272,3 +272,9 @@ The electronics bench now has a persistent, playable circuit-building loop:
 - Circuit components, connections, selection and last test persist in save format v5. Existing v3 and v4 saves migrate to an empty circuit board.
 
 This is a first electrical vertical slice, not yet a general-purpose schematic editor. Arbitrary component catalogues, pin-level electronics, voltage-drop networks and signal logic remain later stages.
+
+### Electronics verification status
+
+- GitHub Actions run #74 passed dependency installation, TypeScript checking and production bundling for the first complete electronics-bench implementation, including the circuit model, controls, save migration and 3D board view.
+- Follow-up changes add view-resource disposal, component terminal pins, stricter save validation and wear-sensitive electrical behaviour. Those final refinements have not yet received a new workflow result.
+- The CI workflow now includes `workflow_dispatch` so a fresh verification can be started manually from GitHub Actions.
