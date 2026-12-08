@@ -249,7 +249,15 @@ async function start() {
             window.alert('The selected save could not be written to the automatic recovery slot.');
           }
         }),
-        makeButton('Rename', () => {
+        makeButton('Duplicate', () => {
+          const save = readSaveSlot(localStorage, slot.id);
+          if (!save) { window.alert('This save could not be read.'); refreshSaveSlots(); return; }
+          const name = window.prompt('Name the duplicate', `${slot.name} copy`);
+          if (name === null) return;
+          try { writeSaveSlot(localStorage, `slot-${Date.now()}`, name, save); refreshSaveSlots(); }
+          catch (error) { window.alert(error instanceof Error ? error.message : 'Could not duplicate save.'); }
+        }),
+                makeButton('Rename', () => {
           const name = window.prompt('New save name', slot.name);
           if (name === null) return;
           try { renameSaveSlot(localStorage, slot.id, name); refreshSaveSlots(); }
