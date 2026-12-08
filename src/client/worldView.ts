@@ -85,6 +85,7 @@ function worldObjectVisual(instance: WorldObjectInstance): THREE.Group {
   const group = new THREE.Group();
   group.position.set(instance.x, instance.y, instance.z);
   const addBox = (w: number, h: number, d: number, color: PaletteKey, x: number, y: number, z: number) => {
+    if (!installed(id)) return null;
     const mesh = box(w, h, d, color);
     mesh.position.set(x, y, z);
     group.add(mesh);
@@ -151,6 +152,7 @@ function constructionPieceVisual(block: Block, group: THREE.Group): boolean {
   if (!state) return false;
   const parts = new Map((state.components ?? []).map((part) => [part.id, part]));
   const condition = (id: string) => parts.get(id)?.condition ?? state.condition;
+  const installed = (id: string) => parts.get(id)?.installed !== false;
   const materialColor = (id: string, sound: PaletteKey, worn: PaletteKey = 'rust'): PaletteKey =>
     condition(id) < 40 ? worn : sound;
   const addPart = (id: string, w: number, h: number, d: number, x: number, y: number, z: number, color: PaletteKey) => {
