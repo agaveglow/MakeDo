@@ -1,7 +1,7 @@
 import type { DeviceAssembly } from './deviceAssembly';
 export interface CameraTarget{id:string;label:string;x:number;z:number;y?:number}
 export interface CameraOccluder{x:number;z:number;width:number;depth:number;rotation?:number;baseY?:number;height:number}
-export interface CameraOperatingInput{x:number;z:number;y?:number;yaw:number;targets:CameraTarget[];occluders?:CameraOccluder[];rangeMetres?:number;fieldOfViewDegrees?:number}
+export interface CameraOperatingInput{x:number;z:number;y?:number;yaw:number;pitch?:number;targets:CameraTarget[];occluders?:CameraOccluder[];rangeMetres?:number;fieldOfViewDegrees?:number}
 export interface CameraOperatingResult{state:'offline'|'fault'|'online';detectedTargets:string[];detectionCount:number;rangeMetres:number;fieldOfViewDegrees:number;faults:string[]}
 function healthySlot(a:DeviceAssembly,s:string){return a.components.some(p=>p.slot===s&&p.recovered&&p.condition>=0.2&&p.faults.length===0)}
 function connected(a:DeviceAssembly,as:string,ap:string,bs:string,bp:string){return a.connections.some(w=>{const x=a.components.find(p=>p.id===w.a.componentId),y=a.components.find(p=>p.id===w.b.componentId);return!!x&&!!y&&((x.slot===as&&w.a.interfaceId===ap&&y.slot===bs&&w.b.interfaceId===bp)||(y.slot===as&&w.b.interfaceId===ap&&x.slot===bs&&w.a.interfaceId===bp))})}
@@ -22,6 +22,6 @@ export function simulateSecurityCamera(a:DeviceAssembly,i:CameraOperatingInput):
  const rangeMetres=Number.isFinite(i.rangeMetres)?Math.max(1,Math.min(40,i.rangeMetres!)):18,fieldOfViewDegrees=Number.isFinite(i.fieldOfViewDegrees)?Math.max(20,Math.min(160,i.fieldOfViewDegrees!)):90;
  if(faults.length)return{state:'fault',detectedTargets:[],detectionCount:0,rangeMetres,fieldOfViewDegrees,faults};
  const half=fieldOfViewDegrees*Math.PI/360,fx=Math.sin(i.yaw),fz=Math.cos(i.yaw);
- const detectedTargets=i.targets.filter(t=>{const dx=t.x-i.x,dz=t.z-i.z,d=Math.hypot(dx,dz);if(d<0.35||d>rangeMetres||(dx*fx+dz*fz)/d<Math.cos(half))return false;return !(i.occluders??[]).some(box=>blocked(i,t,box))}).map(t=>t.label||t.id);
+ const detectedTargets=i.targets.filter(t=>{const dx=t.x-i.x,dz=t.z-i.z,d=Math.hypot(dx,dz);if(d<0.35||d>rangeMetres||(dx*fx+dz*fz)/d<Math.cos(half))return false;const vertical=Math.atan2((t.y??1.2)-(i.y??1.8),d);if(Math.abs(vertical-(i.pitch??-0.08))>Math.PI/6)return false;return !(i.occluders??[]).some(box=>blocked(i,t,box))}).map(t=>t.label||t.id);
  return{state:'online',detectedTargets,detectionCount:detectedTargets.length,rangeMetres,fieldOfViewDegrees,faults:[]};
 }

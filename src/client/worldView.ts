@@ -120,13 +120,14 @@ function worldObjectVisual(instance: WorldObjectInstance): THREE.Group {
     if (instance.deployedCamera) {
       const coverage = new THREE.Shape();
       coverage.moveTo(0, 0);
-      coverage.absarc(0, 0, instance.deployedCamera.rangeMetres, Math.PI / 4, Math.PI * 3 / 4, false);
+      const halfFov = instance.deployedCamera.fieldOfViewDegrees * Math.PI / 360;
+      coverage.absarc(0, 0, instance.deployedCamera.rangeMetres, Math.PI / 2 - halfFov, Math.PI / 2 + halfFov, false);
       coverage.lineTo(0, 0);
       const sector = new THREE.Mesh(
         new THREE.ShapeGeometry(coverage, 32),
         new THREE.MeshBasicMaterial({ color: PALETTE.teal, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false }),
       );
-      sector.rotation.x = Math.PI / 2;
+      sector.rotation.x = Math.PI / 2 - instance.deployedCamera.pitch;
       sector.position.set(0, -instance.y + 0.035, 0);
       sector.userData.cameraCoverage = true;
       sector.visible = false;

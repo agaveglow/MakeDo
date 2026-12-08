@@ -1296,10 +1296,15 @@ async function start() {
     // Look around.
     const m = input.takeMouse();
     if (m.dx !== 0 || m.dy !== 0) lastMouseLook = now;
-    camYaw -= m.dx * MOUSE_SENS;
-    camPitch = Math.max(-0.15, Math.min(1.2, camPitch + m.dy * MOUSE_SENS));
-    if (input.held('turnLeft')) camYaw += 2.2 * dt;
-    if (input.held('turnRight')) camYaw -= 2.2 * dt;
+    if(monitoredCameraId){
+      const yawDelta=-m.dx*MOUSE_SENS+(input.held('turnLeft')?2.2*dt:0)-(input.held('turnRight')?2.2*dt:0);
+      sim.adjustCameraAim(monitoredCameraId,yawDelta,-m.dy*MOUSE_SENS);
+    }else{
+      camYaw -= m.dx * MOUSE_SENS;
+      camPitch = Math.max(-0.15, Math.min(1.2, camPitch + m.dy * MOUSE_SENS));
+      if (input.held('turnLeft')) camYaw += 2.2 * dt;
+      if (input.held('turnRight')) camYaw -= 2.2 * dt;
+    }
 
     // Controls: walking moves relative to the camera; driving uses the pedals and wheel.
     const ax = (input.held('right') ? 1 : 0) - (input.held('left') ? 1 : 0);
@@ -1570,7 +1575,7 @@ async function start() {
       if(!source||!device||!device.powered||device.state!=='online')monitoredCameraId=null;
       else{
         feedCamera.position.set(source.x,source.y,source.z);
-        feedCamera.lookAt(source.x+Math.sin(device.yaw)*12,source.y-0.45,source.z+Math.cos(device.yaw)*12);
+        const horizontal=12*Math.cos(device.pitch);feedCamera.lookAt(source.x+Math.sin(device.yaw)*horizontal,source.y+Math.sin(device.pitch)*12,source.z+Math.cos(device.yaw)*horizontal);
         activeCamera=feedCamera;
         const detections=device.detectedTargets.length?device.detectedTargets.join(', '):'NO MOTION IN VIEW';
         cameraFeedLabel.textContent='LIVE CCTV · '+source.name+' · '+detections+' · O / CCTV TO EXIT';

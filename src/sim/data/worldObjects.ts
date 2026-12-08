@@ -101,7 +101,7 @@ export interface WorldObjectInstance {
     signalQuality: number;
     audioLevel: number;
   };
-  deployedCamera?: { yaw:number; powered:boolean; battery:{def:PartId;condition:number;charge:number}; connections:Array<{id:string;a:{componentId:string;interfaceId:string};b:{componentId:string;interfaceId:string}}> ; state:'offline'|'fault'|'online'; detectedTargets:string[]; detectionCount:number; rangeMetres:number; fieldOfViewDegrees:number };
+  deployedCamera?: { yaw:number; pitch:number; powered:boolean; battery:{def:PartId;condition:number;charge:number}; connections:Array<{id:string;a:{componentId:string;interfaceId:string};b:{componentId:string;interfaceId:string}}> ; state:'offline'|'fault'|'online'; detectedTargets:string[]; detectionCount:number; rangeMetres:number; fieldOfViewDegrees:number };
 }
 
 const component = (
