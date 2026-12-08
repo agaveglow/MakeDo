@@ -88,6 +88,9 @@ export class Input {
   keymap = loadKeymap();
   private down = new Set<string>();
   private pressedNow = new Set<string>();
+  private touchDown = new Set<Control>();
+  private touchPressed = new Set<Control>();
+  private touchAxes = { x: 0, y: 0 };
   /** Mouse movement since the last frame, in pixels. */
   mouseDX = 0;
   mouseDY = 0;
@@ -114,6 +117,25 @@ export class Input {
       this.mouseDX += e.movementX;
       this.mouseDY += e.movementY;
     });
+    let lookPointer: number | undefined;
+    let lastTouch = { x: 0, y: 0 };
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch' || lookPointer !== undefined) return;
+      lookPointer = e.pointerId;
+      lastTouch = { x: e.clientX, y: e.clientY };
+      canvas.setPointerCapture?.(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'touch' || e.pointerId !== lookPointer) return;
+      this.mouseDX += e.clientX - lastTouch.x;
+      this.mouseDY += e.clientY - lastTouch.y;
+      lastTouch = { x: e.clientX, y: e.clientY };
+    });
+    const endLook = (e: PointerEvent) => {
+      if (e.pointerId === lookPointer) lookPointer = undefined;
+    };
+    canvas.addEventListener('pointerup', endLook);
+    canvas.addEventListener('pointercancel', endLook);
   }
 
   private isBound(code: string) {
@@ -121,17 +143,42 @@ export class Input {
   }
 
   held(c: Control): boolean {
+    if (this.touchDown.has(c)) return true;
+    if (c === 'forward' && this.touchAxes.y < -0.18) return true;
+    if (c === 'back' && this.touchAxes.y > 0.18) return true;
+    if (c === 'left' && this.touchAxes.x < -0.18) return true;
+    if (c === 'right' && this.touchAxes.x > 0.18) return true;
     return this.keymap[c].some((k) => this.down.has(k));
+  }
+
+  /** Set the virtual joystick axes (-1..1). */
+  setTouchAxes(x: number, y: number) {
+    this.touchAxes.x = Math.max(-1, Math.min(1, x));
+    this.touchAxes.y = Math.max(-1, Math.min(1, y));
+  }
+
+  /** Press/release a touch action using the same action map as the keyboard. */
+  setTouchControl(c: Control, active: boolean) {
+    if (active && !this.touchDown.has(c)) this.touchPressed.add(c);
+    if (active) this.touchDown.add(c);
+    else this.touchDown.delete(c);
+  }
+
+  clearTouch() {
+    this.touchDown.clear();
+    this.touchPressed.clear();
+    this.touchAxes = { x: 0, y: 0 };
   }
 
   /** True once, on the frame the key went down. */
   pressed(c: Control): boolean {
-    return this.keymap[c].some((k) => this.pressedNow.has(k));
+    return this.touchPressed.has(c) || this.keymap[c].some((k) => this.pressedNow.has(k));
   }
 
   /** Call at the end of every frame. */
   endFrame() {
     this.pressedNow.clear();
+    this.touchPressed.clear();
   }
 
   /** A short label for the first key bound to a control, e.g. "E". */
