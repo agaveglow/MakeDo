@@ -153,9 +153,11 @@ try {
     connections: [],
     tests: [],
   }];
+  assemblyState.deviceAssemblies.push({ id: 'assembly-second', name: 'Second draft', components: [], connections: [], tests: [] });
   const versionEight = parseSave(JSON.stringify({ version: 8, savedAt: '2026-12-08T00:00:00.000Z', state: assemblyState }));
   assert.ok(versionEight);
   assert.equal(versionEight.state.deviceAssemblies[0].components[0].id, 'saved-part-001');
+  assert.equal(versionEight.state.deviceAssemblies.length, 2, 'multiple assembly projects should persist');
   const invalidAssembly = structuredClone(assemblyState);
   invalidAssembly.deviceAssemblies[0].components[0].condition = 1.5;
   assert.equal(parseSave(JSON.stringify({ version: 8, savedAt: '2026-12-08T00:00:00.000Z', state: invalidAssembly })), undefined);
