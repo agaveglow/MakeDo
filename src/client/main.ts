@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { rigStats, type RigProblem } from '../sim/rig';
 import { RULES, Sim, clockParts } from '../sim/sim';
+import { createSave, parseSave, SAVE_KEY } from '../sim/save';
 import { shared } from './clearLine';
 import { Input } from './input';
 import { lightingAt } from './palette';
@@ -39,7 +40,14 @@ async function start() {
     // Fall back to the default font.
   }
 
-  const sim = await Sim.create(SEED);
+  let savedState;
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    savedState = raw ? parseSave(raw)?.state : undefined;
+  } catch {
+    // Storage can be disabled or full; the game remains playable without it.
+  }
+  const sim = await Sim.create(savedState?.world.seed ?? SEED, savedState);
   const app = document.getElementById('app')!;
 
   // ── Renderer, scene, camera ───────────────────────────────
@@ -136,6 +144,7 @@ async function start() {
 
   // ── Main loop ─────────────────────────────────────────────
   let last = performance.now();
+  let lastSave = last;
   let acc = 0;
   let lastPlace = '';
   let lastPrompt = '';
@@ -182,6 +191,17 @@ async function start() {
     while (acc >= RULES.dt) {
       sim.step();
       acc -= RULES.dt;
+    }
+
+    // Save the complete simulation snapshot periodically. A page-hide save
+    // below catches the final few seconds when the player closes the tab.
+    if (now - lastSave >= 10_000) {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(createSave(sim.state)));
+        lastSave = now;
+      } catch {
+        // A full or unavailable storage area must never stop the game loop.
+      }
     }
 
     // Vehicles.
@@ -307,6 +327,15 @@ async function start() {
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+
+  const saveOnExit = () => {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(createSave(sim.state)));
+    } catch {
+      // Ignore storage failures during shutdown.
+    }
+  };
+  window.addEventListener('pagehide', saveOnExit);
 
   // Handy for testing in the browser console: __makedo.sim.state
   (window as unknown as { __makedo: unknown }).__makedo = {
