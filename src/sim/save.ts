@@ -4,6 +4,7 @@
 import { MODULES, PARTS } from './data/modules';
 import { newCircuitBoard } from './data/electronics';
 import type { CircuitBoard, PartRef, RecoveredModule, GameState } from './types';
+import type { ObjectComponentInstance, WorldObjectInstance } from './data/worldObjects';
 
 export const SAVE_VERSION = 6;
 export const SAVE_KEY = 'makedo.save.v6';
@@ -47,6 +48,33 @@ function isRecoveredModule(value: unknown): value is RecoveredModule {
   if (!Number.isFinite(ref.condition) || ref.condition! < 0 || ref.condition! > 1) return false;
   if (item.wheelIndex !== undefined && ![0, 1, 2, 3].includes(item.wheelIndex)) return false;
   return true;
+}
+
+/** Validate generated object/component instances before accepting a save. */
+function isObjectComponent(value: unknown): value is ObjectComponentInstance {
+  if (!value || typeof value !== 'object') return false;
+  const part = value as Partial<ObjectComponentInstance>;
+  return typeof part.id === 'string' && typeof part.slot === 'string' &&
+    typeof part.def === 'string' && typeof part.name === 'string' &&
+    typeof part.material === 'string' && Array.isArray(part.interfaces) &&
+    part.interfaces.every((item) => typeof item === 'string') &&
+    Number.isFinite(part.condition) && part.condition! >= 0 && part.condition! <= 1 &&
+    Array.isArray(part.faults) && part.faults.every((item) => typeof item === 'string') &&
+    typeof part.recovered === 'boolean';
+}
+
+function isWorldObject(value: unknown): value is WorldObjectInstance {
+  if (!value || typeof value !== 'object') return false;
+  const object = value as Partial<WorldObjectInstance>;
+  return typeof object.id === 'string' && typeof object.archetypeId === 'string' &&
+    typeof object.name === 'string' && typeof object.family === 'string' &&
+    Number.isFinite(object.x) && Number.isFinite(object.z) && Number.isFinite(object.y) &&
+    !!object.dimensions && Number.isFinite(object.dimensions.width) &&
+    Number.isFinite(object.dimensions.height) && Number.isFinite(object.dimensions.depth) &&
+    Number.isFinite(object.condition) && object.condition! >= 0 && object.condition! <= 1 &&
+    Array.isArray(object.damage) && object.damage.every((item) => typeof item === 'string') &&
+    Array.isArray(object.components) && object.components.every(isObjectComponent) &&
+    typeof object.opened === 'boolean' && typeof object.dismantled === 'boolean';
 }
 
 /** Validate the small, self-contained electronics project before loading it. */
@@ -110,6 +138,9 @@ export function parseSave(raw: string): SaveFile | undefined {
     if (!Array.isArray(candidate.world.ground) || !Array.isArray(candidate.world.plots)) return undefined;
     if (!Array.isArray(candidate.world.stations) || !Array.isArray(candidate.world.npcs)) return undefined;
     if (!Array.isArray(candidate.world.salvage)) return undefined;
+    // Older saves predate componentised world objects and recovered loose components.
+    candidate.world.objects ??= [];
+    if (!Array.isArray(candidate.world.objects) || !candidate.world.objects.every(isWorldObject)) return undefined;
     if (!candidate.world.bounds || !candidate.world.spawn) return undefined;
     if (!candidate.player || !Number.isFinite(candidate.player.x) || !Number.isFinite(candidate.player.z)) return undefined;
     const inventory = candidate.player.inventory;
@@ -117,7 +148,8 @@ export function parseSave(raw: string): SaveFile | undefined {
       if (inventory) inventory.fuel = 0;
       candidate.generator = { running: false, fuelHours: 0 };
     }
-    if (!inventory || !Number.isFinite(inventory.scrap) || inventory.scrap < 0 || !Number.isFinite(inventory.timber) || inventory.timber < 0 || !Number.isFinite(inventory.components) || inventory.components < 0 || !Number.isFinite(inventory.fuel) || inventory.fuel < 0 || !Array.isArray(inventory.parts)) return undefined;
+    if (inventory) inventory.recoveredComponents ??= [];
+    if (!inventory || !Number.isFinite(inventory.scrap) || inventory.scrap < 0 || !Number.isFinite(inventory.timber) || inventory.timber < 0 || !Number.isFinite(inventory.components) || inventory.components < 0 || !Number.isFinite(inventory.fuel) || inventory.fuel < 0 || !Array.isArray(inventory.parts) || !Array.isArray(inventory.recoveredComponents) || !inventory.recoveredComponents.every(isObjectComponent)) return undefined;
     if (!inventory.parts.every(isPartRef)) return undefined;
     // Version 3 predates recovered major modules; migrate it as an empty module bag.
     if (version === 3) inventory.modules = [];
