@@ -120,7 +120,10 @@ export function constructionCollisionParts(block: Block): ConstructionCollisionP
   const kind = constructionKindFromId(block.id);
   if (!kind || block.construction?.collapsed) return [];
   const state = block.construction;
-  const installed = (id: string) => state?.components?.find((part) => part.id === id)?.installed !== false;
+  const installed = (id: string) => {
+    const part = state?.components?.find((candidate) => candidate.id === id);
+    return part?.installed !== false && (part?.condition ?? state?.condition ?? 100) > 0;
+  };
   const parts: ConstructionCollisionPart[] = [];
   const add = (componentId: string, x: number, y: number, z: number, w: number, h: number, d: number) => {
     if (installed(componentId)) parts.push({ componentId, x, y, z, w, h, d });
