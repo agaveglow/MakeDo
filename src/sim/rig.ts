@@ -67,7 +67,9 @@ export function rigStats(v: Vehicle): RigStats {
   const grip = Math.max(0.12, (frontGrip + rearGrip) / 2 - mismatch);
   const padCondition = v.parts.brakePads ? Math.max(0.18, v.parts.brakePads.condition) : 0.28;
   const caliperCondition = v.parts.caliper ? (v.parts.caliper.seized ? 0.08 : Math.max(0.35, v.parts.caliper.condition)) : 0.42;
-  const brake = 9 * padCondition * caliperCondition;
+  // The current pad/caliper assembly acts on the front axle, so front tyre grip
+  // limits how much braking force can be put into the ground without locking up.
+  const brake = 9 * padCondition * caliperCondition * Math.max(0.45, Math.min(1, frontGrip / 0.82));
 
   return {
     length: Math.max(f.length, body?.length ?? 0),
