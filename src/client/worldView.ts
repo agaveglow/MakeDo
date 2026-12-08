@@ -39,7 +39,8 @@ export function buildWorldView(world: World): WorldView {
   }
 
   for (const b of world.blocks) {
-    const obj = blockObject(b);
+    const obj = buildBlockVisual(b);
+    obj.userData.blockId = b.id;
     root.add(obj);
     if (b.hideWhenInside) hideables.push({ object: obj, placeId: b.hideWhenInside });
     else if (b.solid !== false && b.shape !== 'hill' && b.h > 1.6) occluders.push(obj);
@@ -145,7 +146,7 @@ function salvageObject(pile: SalvagePile): THREE.Group {
   return g;
 }
 
-function blockObject(b: Block): THREE.Object3D {
+export function buildBlockVisual(b: Block): THREE.Object3D {
   const g = new THREE.Group(); g.position.set(b.x,b.y??0,b.z); g.rotation.order='YXZ'; g.rotation.y=b.rot??0; g.rotation.x=b.pitch??0;
   if(b.shape==='hill'){g.add(hill(b.w,b.h,b.d,b.color));return g;}
   g.add(box(b.w,b.h,b.d,b.color));
