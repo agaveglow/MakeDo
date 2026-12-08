@@ -751,3 +751,34 @@ Build this as a set of playable vertical slices:
 
 The first end-to-end proof should be a generated workshop or small industrial building containing a damaged electronic device. The player enters, inspects the device, chooses how to open it, removes and tests individual components, then reuses a recovered component in a player-built device. This single loop validates world generation, interiors, object identity, damage, physical recovery, component simulation and creative construction together.
 
+## First in-world component salvage slice
+
+The first componentised object is now placed in the player yard as a damaged portable radio. It is a real simulation instance, not a generic pickup reward.
+
+### Current playable interaction
+
+- Approach the radio in the yard work area.
+- Press **E** to open it for inspection. Press **E** again to close it.
+- While it is open, press **F** to recover one component at a time.
+- Each recovered component keeps its own instance ID, definition, material, interfaces, condition and fault list.
+- The source object's component is marked recovered, so it cannot be collected twice.
+- The radio becomes dismantled when all of its components have been recovered.
+- The inventory HUD reports the number of recovered world-object components.
+- The opened/dismantled state and recovered component instances are included in save snapshots.
+
+### Engineering notes
+
+The initial implementation deliberately uses the existing action-driven simulation boundary: the client sends interaction/inspection actions, and the simulation owns all state changes. This keeps the feature compatible with future multiplayer authority and avoids UI-side inventory mutation.
+
+The object catalogue already defines several object families, but only the portable radio is currently placed in Garage Street. The visual is a temporary world prop; detailed per-archetype meshes, physical fastener removal, tool requirements, component-by-component access order, and actual component reuse in player-built devices remain follow-on work.
+
+### Acceptance checks
+
+- Seeded object generation produces repeatable component variants.
+- The starter world contains a uniquely identified radio instance.
+- Opening a nearby radio changes its persistent state.
+- Each inspection action recovers exactly one component.
+- Recovered components retain their data and are not duplicated.
+- Save validation accepts the opened object and recovered inventory state.
+- Older saves without object/component fields load with empty defaults.
+
