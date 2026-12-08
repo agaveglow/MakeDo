@@ -73,6 +73,8 @@ try {
   sim.state.generator.fuelHours = 2;
   for (let i = 0; i < 60; i++) sim.step();
   assert.ok(radio.deployedRadio.battery.charge > 0.5, 'running generator should charge a nearby switched-off radio');
+  assert.ok(sim.hints().some((hint) => hint.text.includes('CHARGING')),
+    'nearby radio prompt should report generator charging');
   sim.state.generator.running = false;
   const pausedCharge = radio.deployedRadio.battery.charge;
   for (let i = 0; i < 120; i++) sim.step();

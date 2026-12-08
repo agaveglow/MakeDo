@@ -1192,7 +1192,11 @@ export class Sim {
         const radio = object.deployedRadio;
         const battery = Math.round(radio.battery.charge * 100);
         const reception = radio.stationName ? radio.stationName + ' · ' + radio.frequencyMHz.toFixed(1) + ' MHz' : radio.state.toUpperCase();
-        out.push({ control: 'interact', text: (radio.powered ? 'Switch radio off' : 'Switch radio on') + ' · ' + reception + ' · battery ' + battery + '%' });
+        const generator = this.nearestGenerator();
+        const charging = !radio.powered && this.state.generator.running && !!generator
+          && Math.hypot(object.x - generator.x, object.z - generator.z) <= 3;
+        const performance = 'signal ' + Math.round(radio.signalQuality * 100) + '% · output ' + Math.round(radio.audioLevel * 100) + '%';
+        out.push({ control: 'interact', text: (radio.powered ? 'Switch radio off' : 'Switch radio on') + ' · ' + reception + ' · ' + performance + ' · battery ' + battery + '%' + (charging ? ' · CHARGING' : '') });
         out.push({ control: 'inspect', text: 'Pick up radio and recover its components and battery' });
         out.push({ control: 'radioTuneDown', text: 'Tune down 0.1 MHz' });
         out.push({ control: 'radioTuneUp', text: 'Tune up 0.1 MHz' });
