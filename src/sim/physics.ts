@@ -50,12 +50,12 @@ export class Physics {
     this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hw, 1, b.hd).setFriction(0.3), body);
   }
 
-  addConstructionBlock(id: string, b: Box) {
+  addConstructionBlock(id: string, b: Box, height = 2) {
     this.removeConstructionBlock(id);
     const body = this.world.createRigidBody(
-      RAPIER.RigidBodyDesc.fixed().setTranslation(b.x, 1, b.z).setRotation(yawQuat(b.rot)),
+      RAPIER.RigidBodyDesc.fixed().setTranslation(b.x, height / 2, b.z).setRotation(yawQuat(b.rot)),
     );
-    this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hw, 1, b.hd).setFriction(0.3), body);
+    this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hw, height / 2, b.hd).setFriction(0.3), body);
     this.constructionBodies.set(id, body);
   }
 
