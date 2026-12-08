@@ -148,7 +148,7 @@ async function start() {
     <div class="inventory panel">Materials: <span class="inventory-count"></span><span class="parts-count"></span></div>
     <div class="survey-readout panel hidden"></div>
     <button class="menu-button" type="button">MENU</button>
-    <div class="construction-panel panel hidden"><strong>BUILD MODE</strong><div class="construction-piece">1 Timber wall · 2 Timber floor · 3 Support post · 4 Scrap panel</div><div>Z / C rotate · P place · X dismantle · B exit</div><div class="construction-status">Select a piece and place it in front of you.</div><div class="construction-feedback" aria-live="polite"></div></div>
+    <div class="construction-panel panel hidden"><strong>BUILD MODE</strong><div class="construction-piece">1 Timber wall · 2 Timber floor · 3 Support post · 4 Scrap panel</div><div>Z / C rotate · P place · U repair · X dismantle · B exit</div><div class="construction-status">Select a piece and place it in front of you.</div><div class="construction-feedback" aria-live="polite"></div></div>
     <div class="world-menu panel hidden">
       <h2>WORLD MANAGEMENT</h2>
       <p class="menu-subtitle">Save slots are separate from the automatic recovery save.</p>
