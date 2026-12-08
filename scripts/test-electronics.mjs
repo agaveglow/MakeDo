@@ -159,6 +159,10 @@ try {
   const invalidAssembly = structuredClone(assemblyState);
   invalidAssembly.deviceAssemblies[0].components[0].condition = 1.5;
   assert.equal(parseSave(JSON.stringify({ version: 8, savedAt: '2026-12-08T00:00:00.000Z', state: invalidAssembly })), undefined);
+  const duplicateOwnership = structuredClone(assemblyState);
+  duplicateOwnership.player.inventory.recoveredComponents = [structuredClone(duplicateOwnership.deviceAssemblies[0].components[0])];
+  assert.equal(parseSave(JSON.stringify({ version: 8, savedAt: '2026-12-08T00:00:00.000Z', state: duplicateOwnership })), undefined,
+    'a component cannot be both loose inventory and installed in an assembly');
 
   const invalidGenerator = structuredClone(currentState);
   invalidGenerator.generator = { running: true, fuelHours: 0 };
