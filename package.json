@@ -22,7 +22,8 @@
     "test:device-power": "node scripts/test-device-power.mjs",
     "test:radio-environment": "node scripts/test-radio-environment.mjs",
     "test:construction": "node scripts/test-construction.mjs",
-    "test:mods": "node scripts/test-mods.mjs"
+    "test:mods": "node scripts/test-mods.mjs",
+    "test:mod-library": "node scripts/test-mod-library.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",
