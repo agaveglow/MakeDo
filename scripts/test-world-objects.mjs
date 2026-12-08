@@ -39,7 +39,26 @@ try {
   assert.ok(computer.components.some((part) => part.slot === 'power-supply'));
 
   assert.throws(() => instantiateWorldObject('not-an-object', 'bad', createRng(1)), /Unknown world object archetype/);
-  console.log('World object checks passed: archetype families, seeded determinism, component identity, condition, faults and invalid archetypes.');
+  const { Sim } = await server.ssrLoadModule('/src/sim/sim.ts');
+  const { createSave, parseSave } = await server.ssrLoadModule('/src/sim/save.ts');
+  const sim = await Sim.create(77);
+  const radio = sim.state.world.objects.find((item) => item.id === 'yard-radio-001');
+  assert.ok(radio, 'the starter world should contain the placed radio');
+  sim.state.player.x = radio.x;
+  sim.state.player.z = radio.z + 0.5;
+  sim.send({ type: 'interact' });
+  sim.step();
+  assert.equal(radio.opened, true, 'interact should open the nearby radio');
+  sim.send({ type: 'inspect' });
+  sim.step();
+  assert.equal(sim.state.player.inventory.recoveredComponents.length, 1, 'inspect should recover exactly one component');
+  assert.equal(radio.components.filter((part) => part.recovered).length, 1);
+  const saved = parseSave(JSON.stringify(createSave(sim.state, '2026-12-08T00:00:00.000Z')));
+  assert.ok(saved, 'opened object and recovered components should survive save validation');
+  assert.equal(saved.state.world.objects[0].opened, true);
+  assert.equal(saved.state.player.inventory.recoveredComponents.length, 1);
+
+  console.log('World object checks passed: archetype families, seeded determinism, component identity, condition, faults, in-world opening, one-at-a-time recovery and save round-trip.');
 } finally {
   await server.close();
 }
