@@ -10,6 +10,7 @@ import { simulateRadio } from './deviceOperation';
 import { simulateSecurityCamera } from './cameraOperation';
 import { simulateNetworkRecorder } from './recorderOperation';
 import { resolveNetworkReachability } from './networkTopology';
+import { acceptJob as acceptJobState, createInitialJobs, evaluateJobs, getJobOffer } from './jobs';
 import { radioSignalAt } from './radioEnvironment';
 import { applyBatteryLoad } from './devicePower';
 import type { DeviceAssembly } from './deviceAssembly';
@@ -119,6 +120,7 @@ export class Sim {
     this.state.generator ??= { running: false, fuelHours: 0 };
     this.state.surveys ??= [];
     this.state.deviceAssemblies ??= [];
+    this.state.jobs ??= createInitialJobs(world);
     refreshConstructionConnections(world.blocks);
     this.statics = buildStaticColliders(world);
     // Keep player-built colliders addressable so dismantling still removes them after a save/load.
@@ -674,6 +676,7 @@ export class Sim {
     } else {
       this.walk(dt);
     }
+    this.updateJobs();
   }
 
   /** Run a local scan and retain the latest 20 records in the save state. */
@@ -1313,6 +1316,36 @@ export class Sim {
   }
 
   dismissConversation(){this.activeConversation=undefined;}
+
+  getJobOfferForNpc(npcId:string){
+    return getJobOffer(this.state.jobs??[],npcId);
+  }
+
+  acceptJob(jobId:string){
+    const next=acceptJobState(this.state.jobs??[],jobId,this.state.clock);
+    if(!next)return{ok:false as const,message:'That job is no longer available.'};
+    this.state.jobs=next;
+    const definition=getJobOffer([], '');
+    return{ok:true as const,message:'Job accepted. '+(jobId==='tomasz-recovery'?"Tow Tomasz's cab into your yard to complete the recovery.":'Check your job tracker for the next objective.')};
+  }
+
+  getJobTracker(){
+    const jobs=this.state.jobs??[];
+    const active=jobs.find(job=>job.status==='active');
+    if(active&&active.id==='tomasz-recovery')return{status:'active' as const,title:"Tomasz's stranded cab",objective:'Tow Tomasz\'s cab into your yard with your van still attached.',reward:'4 scrap · 2 components'};
+    const completed=jobs.find(job=>job.status==='completed'&&job.id==='tomasz-recovery');
+    if(completed)return{status:'completed' as const,title:'Recovery complete',objective:"Tomasz's cab is safely back in your yard.",reward:'Reward delivered · 4 scrap · 2 components'};
+    return undefined;
+  }
+
+  private updateJobs(){
+    const result=evaluateJobs(this.state.jobs??[],this.state.world,this.state.tow,this.state.clock);
+    this.state.jobs=result.jobs;
+    for(const job of result.completed){
+      this.state.player.inventory.scrap+=job.reward.scrap;
+      this.state.player.inventory.components+=job.reward.components;
+    }
+  }
 
   private advanceConversation(){
     const conversation=this.getConversation();
