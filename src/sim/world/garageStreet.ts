@@ -47,10 +47,10 @@ export function buildGarageStreet(seed: number): World {
   const salvage = [
     { id: 'salvage-timber-lean-to', kind: 'timber' as const, x: 45.8, z: -28.6, amount: 4 },
     { id: 'salvage-scrap-yard', kind: 'scrap' as const, x: 63.2, z: -29.2, amount: 6 },
-    { id: 'salvage-components-pickup', kind: 'components' as const, x: 47.4, z: -38.8, amount: 2 },
-    { id: 'salvage-scrap-halden', kind: 'scrap' as const, x: 60.0, z: -40.5, amount: 5 },
-    { id: 'salvage-components-kestrel', kind: 'components' as const, x: 49.0, z: -51.5, amount: 3 },
-    { id: 'salvage-timber-runner', kind: 'timber' as const, x: 62.0, z: -53.0, amount: 3 },
+    { id: 'salvage-components-pickup', kind: 'components' as const, x: 44.8, z: -39.5, amount: 2 },
+    { id: 'salvage-scrap-halden', kind: 'scrap' as const, x: 63.0, z: -41.5, amount: 5 },
+    { id: 'salvage-components-kestrel', kind: 'components' as const, x: 45.0, z: -52.5, amount: 3 },
+    { id: 'salvage-timber-runner', kind: 'timber' as const, x: 64.0, z: -54.5, amount: 3 },
   ];
 
   let n = 0;
