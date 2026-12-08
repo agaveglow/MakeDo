@@ -11,7 +11,7 @@ This is a planned feature list, not a claim that these systems are already imple
 - Named save slots can be exported as portable JSON files and imported after save-version validation. Import creates a new independent slot; it does not overwrite the active recovery save.
 - Keyboard/mouse and an initial touch action layer use the same input action map. Coarse-pointer devices receive a virtual joystick, touch-drag camera look and buttons for movement-related actions, driving and construction. This implementation still needs physical Android/iOS testing; do not claim device compatibility until tested.
 - Automatic recovery and named saves remain local to the current browser/device unless manually exported. There is no cloud sync.
-- A strict JSON-only mod-pack validator and dependency/conflict/load-order resolver exist in `src/sim/mods.ts`. `src/sim/modLibrary.ts` provides browser-local validated installation, duplicate-ID protection, dependency-safe enable/disable and uninstall, plus deterministic enabled load order. The world-management menu exposes import, installed-pack listing, enable/disable and uninstall controls. New worlds record the enabled mod IDs; named save metadata includes those IDs; loading a save checks that all required packs exist, validates their dependency order and offers to switch the browser's enabled set to match. Existing saves and slot metadata migrate safely to an empty or recovered mod list. Mod content is not yet injected into world generation.
+- A strict JSON-only mod-pack validator and dependency/conflict/load-order resolver exist in `src/sim/mods.ts`. `src/sim/modLibrary.ts` provides browser-local validated installation, duplicate-ID protection, dependency-safe enable/disable and uninstall, plus deterministic enabled load order. The world-management menu exposes import, installed-pack listing, enable/disable and uninstall controls. New worlds spawn up to 12 mod-defined salvage objects using the enabled packs' validated archetypes and record the full enabled mod ID set; named save metadata includes those IDs. Loading a save checks that all required packs exist, validates their dependency order and offers to switch the browser's enabled set to match. Existing saves and slot metadata migrate safely to an empty or recovered mod list. Existing worlds can update their recorded dependency list, but adding new mod objects to an already-generated world is not implemented yet.
 - PWA installation/offline flow is not implemented yet.
 
 ## Target experience
@@ -82,7 +82,7 @@ Build one coherent interface system shared by the title screen, loading flow, pa
 3. Add title screen, loading state and New Game / Continue / Load Game flows.
 4. Make the in-game menu a true pause menu with safe save/load/new-world transitions.
 5. Complete save import/export verification and add clearer save compatibility/overwrite messaging.
-6. Integrate validated mod archetypes into world generation and interaction, preserving self-contained saved instances and blocking unsafe/missing dependencies. Never execute arbitrary downloaded JavaScript.
+6. Add safe in-world placement/regeneration of mod objects for existing worlds, then expand the content schema beyond salvageable object archetypes. Preserve self-contained saved instances and block unsafe/missing dependencies. Never execute arbitrary downloaded JavaScript.
 7. Add PWA install/offline support after touch interaction and save behaviour are stable.
 
 ## Acceptance criteria for the mobile playtest
