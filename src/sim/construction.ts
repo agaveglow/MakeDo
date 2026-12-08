@@ -1,4 +1,4 @@
-import type { Block, PaletteKey, World } from './types';
+import type { Block, ConstructionSubcomponent, PaletteKey, World } from './types';
 
 export type ConstructionPieceKind = 'timber-wall' | 'timber-floor' | 'timber-post' | 'scrap-panel';
 
@@ -12,6 +12,27 @@ export interface ConstructionPieceSpec {
   material: 'timber' | 'scrap';
   cost: number;
 }
+
+const SUBCOMPONENTS: Record<ConstructionPieceKind, Omit<ConstructionSubcomponent, 'condition'>[]> = {
+  'timber-wall': [
+    { id: 'frame', label: 'Timber frame', material: 'timber' },
+    { id: 'cladding', label: 'Wall boards', material: 'timber' },
+    { id: 'fixings', label: 'Nails and brackets', material: 'scrap' },
+  ],
+  'timber-floor': [
+    { id: 'joists', label: 'Floor joists', material: 'timber' },
+    { id: 'boards', label: 'Floor boards', material: 'timber' },
+    { id: 'fixings', label: 'Joist fixings', material: 'scrap' },
+  ],
+  'timber-post': [
+    { id: 'post', label: 'Support post', material: 'timber' },
+    { id: 'base-fixing', label: 'Base fixing', material: 'scrap' },
+  ],
+  'scrap-panel': [
+    { id: 'sheet', label: 'Salvaged metal sheet', material: 'scrap' },
+    { id: 'mounts', label: 'Mounting brackets', material: 'scrap' },
+  ],
+};
 
 export const CONSTRUCTION_PIECES: Record<ConstructionPieceKind, ConstructionPieceSpec> = {
   'timber-wall': { kind: 'timber-wall', label: 'Timber wall', width: 2.5, height: 2.4, depth: 0.18, color: 'moor', material: 'timber', cost: 3 },
@@ -31,7 +52,7 @@ export function createConstructionBlock(id: string, kind: ConstructionPieceKind,
   return {
     id, x, z, y: 0, w: spec.width, h: spec.height, d: spec.depth,
     rot, color: spec.color, solid: kind !== 'timber-floor', roof: 'none',
-    construction: { kind, condition: 100, connections: [], supported: true },
+    construction: { kind, condition: 100, connections: [], supported: true, components: SUBCOMPONENTS[kind].map((part) => ({ ...part, condition: 100 })) },
   };
 }
 
@@ -129,8 +150,11 @@ export function refreshConstructionConnections(blocks: Block[]): void {
   for (const block of built) {
     block.construction = {
       kind: constructionKindFromId(block.id)!,
-      condition: block.construction?.condition ?? 100,
+      condition: block.construction?.components?.length
+        ? block.construction.components.reduce((sum, part) => sum + part.condition, 0) / block.construction.components.length
+        : block.construction?.condition ?? 100,
       connections: connections.get(block.id) ?? [],
+      components: block.construction?.components,
       supported: supported.has(block.id),
     };
   }
@@ -161,35 +185,47 @@ export function checkConstructionPlacement(world: World, block: Block, player: {
   return { ok: true };
 }
 
-/** Reduce a component's condition; support is recalculated by the caller. */
-export function damageConstruction(block: Block, amount: number): number {
-  if (!constructionKindFromId(block.id)) return block.construction?.condition ?? 0;
-  const current = block.construction?.condition ?? 100;
-  const condition = Math.max(0, Math.min(100, current - Math.max(0, amount)));
-  block.construction = {
-    kind: constructionKindFromId(block.id)!,
-    condition,
-    connections: block.construction?.connections ?? [],
-    supported: block.construction?.supported ?? true,
-  };
-  return condition;
+/** Damage one named subcomponent, or all subcomponents when no ID is supplied. */
+export function damageConstruction(block: Block, amount: number, componentId?: string): number {
+  const kind = constructionKindFromId(block.id);
+  if (!kind) return block.construction?.condition ?? 0;
+  const state = block.construction ?? { kind, condition: 100, connections: [], supported: true };
+  const parts = state.components ?? SUBCOMPONENTS[kind].map((part) => ({ ...part, condition: state.condition }));
+  const damage = Math.max(0, amount);
+  for (const part of parts) {
+    if (!componentId || part.id === componentId) part.condition = Math.max(0, Math.min(100, part.condition - damage));
+  }
+  const condition = parts.reduce((sum, part) => sum + part.condition, 0) / parts.length;
+  block.construction = { ...state, kind, condition, components: parts };
+  return componentId ? (parts.find((part) => part.id === componentId)?.condition ?? condition) : condition;
 }
 
-/** Restore condition in fixed 25-point increments using one unit of the piece's material. */
+/** Repair a named subcomponent by 25 condition, charging that subcomponent's material. */
+export function repairConstructionComponent(block: Block, componentId: string): { ok: boolean; material?: 'timber' | 'scrap'; condition: number; reason?: string } {
+  const kind = constructionKindFromId(block.id);
+  if (!kind) return { ok: false, condition: 0, reason: 'That is not a player-built component.' };
+  const state = block.construction ?? { kind, condition: 100, connections: [], supported: true };
+  const parts = state.components ?? SUBCOMPONENTS[kind].map((part) => ({ ...part, condition: state.condition }));
+  const part = parts.find((candidate) => candidate.id === componentId);
+  if (!part) return { ok: false, condition: state.condition, reason: 'That subcomponent does not exist.' };
+  if (part.condition >= 100) return { ok: false, condition: 100, reason: 'That subcomponent is already in good condition.' };
+  part.condition = Math.min(100, part.condition + 25);
+  const condition = parts.reduce((sum, candidate) => sum + candidate.condition, 0) / parts.length;
+  block.construction = { ...state, kind, condition, components: parts };
+  return { ok: true, material: part.material, condition: part.condition };
+}
+
+/** Repair every subcomponent by 25 condition, using one unit of the piece's main material. */
 export function repairConstruction(block: Block): { ok: boolean; material?: 'timber' | 'scrap'; condition: number; reason?: string } {
   const kind = constructionKindFromId(block.id);
   if (!kind) return { ok: false, condition: 0, reason: 'That is not a player-built component.' };
-  const current = block.construction?.condition ?? 100;
-  if (current >= 100) return { ok: false, condition: current, reason: 'This component is already in good condition.' };
-  const material = CONSTRUCTION_PIECES[kind].material;
-  const condition = Math.min(100, current + 25);
-  block.construction = {
-    kind,
-    condition,
-    connections: block.construction?.connections ?? [],
-    supported: block.construction?.supported ?? true,
-  };
-  return { ok: true, material, condition };
+  const state = block.construction ?? { kind, condition: 100, connections: [], supported: true };
+  const parts = state.components ?? SUBCOMPONENTS[kind].map((part) => ({ ...part, condition: state.condition }));
+  if (parts.every((part) => part.condition >= 100)) return { ok: false, condition: 100, reason: 'This component is already in good condition.' };
+  for (const part of parts) part.condition = Math.min(100, part.condition + 25);
+  const condition = parts.reduce((sum, part) => sum + part.condition, 0) / parts.length;
+  block.construction = { ...state, kind, condition, components: parts };
+  return { ok: true, material: CONSTRUCTION_PIECES[kind].material, condition };
 }
 
 export function constructionRefund(kind: ConstructionPieceKind): { material: 'timber' | 'scrap'; amount: number } {
