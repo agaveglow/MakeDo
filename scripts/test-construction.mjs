@@ -44,9 +44,10 @@ const world = {
   const clearBeside = createConstructionBlock('player-build:timber-wall:1:7', 'timber-wall', 8, 10.9, Math.PI / 2);
   assert.equal(checkConstructionPlacement(rotatedWorld, clearBeside, player).ok, true);
 
-  // Neighbouring ground pieces form a persistent attachment; raised pieces inherit support through contacts.
+  // Attached pieces inherit support through the structural connection graph.
   const base = createConstructionBlock('player-build:timber-wall:1:8', 'timber-wall', 0, 8, 0);
   const neighbour = createConstructionBlock('player-build:timber-wall:1:9', 'timber-wall', 2.58, 8, 0);
+  neighbour.y = 1.2;
   const upper = createConstructionBlock('player-build:scrap-panel:1:10', 'scrap-panel', 0, 8, 0);
   upper.y = 2.4;
   const floating = createConstructionBlock('player-build:timber-post:1:11', 'timber-post', 8, 8, 0);
