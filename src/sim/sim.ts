@@ -232,8 +232,8 @@ export class Sim {
     });
     const jointLines = (block.construction?.joints ?? []).map((joint) =>
       'Joint ' + joint.type.toUpperCase() + ' · ' + joint.otherId +
-      ' · condition ' + joint.condition + '% · rating ' + joint.strength + '/100 · ' +
-      (joint.loadBearing ? 'LOAD-BEARING' : 'BELOW LOAD THRESHOLD'));
+      ' · condition ' + joint.condition + '% · capacity ' + joint.strength + '/100 · load ' + joint.loadDemand +
+      (joint.overloaded ? ' · OVERLOADED' : joint.loadBearing ? ' · LOAD-BEARING' : ' · BELOW LOAD THRESHOLD'));
     const overall = block.construction?.condition ?? 100;
     const collapsed = block.construction?.collapsed ?? false;
     return {
