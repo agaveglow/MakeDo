@@ -221,6 +221,7 @@ export class Sim {
     const parts = block.construction?.components ?? [];
     const lines = parts.map((part) => part.label + ': ' + (part.installed === false ? 'REMOVED' : part.condition + '%') + ' · material: ' + part.material);
     const overall = block.construction?.condition ?? 100;
+    const collapsed = block.construction?.collapsed ?? false;
     return {
       ok: true as const,
       blockId: block.id,
@@ -228,7 +229,7 @@ export class Sim {
       supported: block.construction?.supported ?? true,
       components: parts.map((part) => ({ ...part })),
       message: 'Construction condition ' + Math.round(overall) + '% · ' +
-        ((block.construction?.supported ?? true) ? 'supported' : 'UNSUPPORTED') +
+        (collapsed ? 'COLLAPSED · rubble' : ((block.construction?.supported ?? true) ? 'supported' : 'UNSUPPORTED')) +
         (lines.length ? '\n' + lines.join('\n') : '\nLegacy piece: subcomponent data will be created on first repair.'),
     };
   }
@@ -248,6 +249,7 @@ export class Sim {
     if (!block) return { ok: false as const, message: 'Player-built component not found.' };
     const part = block.construction?.components?.find((candidate) => candidate.id === componentId);
     if (!part) return { ok: false as const, message: 'Subcomponent not found.' };
+    if (block.construction?.collapsed) return { ok: false as const, message: 'This structure has collapsed; dismantle the rubble first.' };
     if (part.condition >= 100) return { ok: false as const, message: 'That subcomponent is already in good condition.' };
     if (this.state.player.inventory[part.material] < 1) {
       return { ok: false as const, message: 'Need 1 ' + part.material + ' to repair ' + part.label + '.' };
@@ -263,7 +265,7 @@ export class Sim {
   repairNearestConstruction(maxDistance = 4.5) {
     const player = this.state.player;
     const nearest = this.state.world.blocks
-      .filter((block) => constructionKindFromId(block.id) && (block.construction?.condition ?? 100) < 100)
+      .filter((block) => constructionKindFromId(block.id) && !block.construction?.collapsed && (block.construction?.condition ?? 100) < 100)
       .map((block) => ({ block, distance: Math.hypot(block.x - player.x, block.z - player.z) }))
       .sort((a, b) => a.distance - b.distance)[0];
     if (!nearest || nearest.distance > maxDistance) return { ok: false as const, message: 'No player-built component is close enough to repair.' };
