@@ -28,7 +28,8 @@
     "test:mod-library": "node scripts/test-mod-library.mjs",
     "test:world-maps": "node scripts/test-world-maps.mjs",
     "test:security-camera": "node scripts/test-security-camera.mjs",
-    "test:network-recorder": "node scripts/test-network-recorder.mjs"
+    "test:network-recorder": "node scripts/test-network-recorder.mjs",
+    "test:npc-dialogue": "node scripts/test-npc-dialogue.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",
