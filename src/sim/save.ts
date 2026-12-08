@@ -36,6 +36,9 @@ export function parseSave(raw: string): SaveFile | undefined {
     if (!candidate.world || typeof candidate.world !== 'object') return undefined;
     if (!Number.isFinite(candidate.world.seed) || !Array.isArray(candidate.world.vehicles)) return undefined;
     if (!Array.isArray(candidate.world.blocks) || !Array.isArray(candidate.world.places)) return undefined;
+    if (!Array.isArray(candidate.world.ground) || !Array.isArray(candidate.world.plots)) return undefined;
+    if (!Array.isArray(candidate.world.stations) || !Array.isArray(candidate.world.npcs)) return undefined;
+    if (!candidate.world.bounds || !candidate.world.spawn) return undefined;
     if (!candidate.player || !Number.isFinite(candidate.player.x) || !Number.isFinite(candidate.player.z)) return undefined;
     if (!Number.isFinite(candidate.clock)) return undefined;
 
