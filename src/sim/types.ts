@@ -71,6 +71,8 @@ export interface ConstructionState {
 }
 
 /** A solid block: walls, buildings, wrecks, furniture. Also used for collision. */
+export type RegionalProvenance = 'generated' | 'authored' | 'protected';
+
 export interface Block {
   id: string;
   /** Centre on the ground (x, z), bottom at y. */
@@ -95,6 +97,8 @@ export interface Block {
   pitch?: number;
   /** Place id: hide this block while the player is inside that place (e.g. a roof). */
   hideWhenInside?: string;
+  /** Explicit regional edit policy. Missing values are treated as authored and preserved. */
+  regionalProvenance?: RegionalProvenance;
   /** Player-built component state; optional so older saves remain compatible. */
   construction?: ConstructionState;
 }
@@ -110,6 +114,8 @@ export interface Ground {
   color: PaletteKey;
   /** Small lift to stop flat areas flickering against each other. */
   layer: number;
+  /** Explicit regional edit policy. Missing values are treated as authored and preserved. */
+  regionalProvenance?: RegionalProvenance;
 }
 
 /** A named place: shown as a sign in the world and on the HUD when you are inside it. */
