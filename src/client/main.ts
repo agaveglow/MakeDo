@@ -402,6 +402,8 @@ async function start() {
   hud.appendChild(cameraHistoryPanel);
   const npcDialoguePanel=document.createElement('section');
   npcDialoguePanel.className='npc-dialogue panel hidden';
+  npcDialoguePanel.setAttribute('role','status');
+  npcDialoguePanel.setAttribute('aria-live','polite');
   const npcDialogueHeading=document.createElement('div');
   npcDialogueHeading.className='npc-dialogue-heading';
   const npcDialogueName=document.createElement('strong');
@@ -1704,7 +1706,7 @@ async function start() {
       lastDialogueSignature=dialogueSignature;
     }else if(!conversation)lastDialogueSignature='';
     const hints = sim.hints();
-    const promptHtml = hints.map((h) => `<div><kbd>${input.label(h.control)}</kbd> ${h.text}</div>`).join('');
+    const promptHtml = conversation ? '' : hints.map((h) => `<div><kbd>${input.label(h.control)}</kbd> ${h.text}</div>`).join('');
     if (promptHtml !== lastPrompt) {
       elPrompt.innerHTML = promptHtml;
       elPrompt.classList.toggle('hidden', hints.length === 0);
