@@ -681,7 +681,7 @@ async function start() {
     constructionGhost.position.set(x, sizes[1] / 2, z);
     constructionGhost.rotation.y = constructionRotation;
     constructionGhost.visible = constructionMode && !menuOpen && !p.inVehicle;
-    elConstructionPanel.classList.toggle('hidden', !constructionMode || menuOpen);
+    elConstructionPanel.classList.toggle('hidden', !constructionMode || menuOpen || !!p.inVehicle);
     if (constructionMode) {
       const spec = CONSTRUCTION_PIECES[kind];
       const stock = sim.state.player.inventory[spec.material];
