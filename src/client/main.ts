@@ -466,7 +466,7 @@ async function start() {
         window.alert('This file is not a valid MakeDo save or uses an unsupported format.');
         return;
       }
-      const suggestedName = imported.state.world.name || file.name.replace(/\\.mak edo\\.json$/i, '').replace(/\\.json$/i, '');
+      const suggestedName = imported.state.world.name || file.name.replace(/\.makedo\.json$/i, '').replace(/\.json$/i, '');
       const name = window.prompt('Name the imported world', suggestedName);
       if (name === null) return;
       const id = `slot-${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`;
