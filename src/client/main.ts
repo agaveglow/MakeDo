@@ -148,7 +148,7 @@ async function start() {
     <div class="inventory panel">Materials: <span class="inventory-count"></span><span class="parts-count"></span></div>
     <div class="survey-readout panel hidden"></div>
     <button class="menu-button" type="button">MENU</button>
-    <div class="construction-panel panel hidden"><strong>BUILD MODE</strong><div class="construction-piece">1 Timber wall · 2 Timber floor · 3 Support post · 4 Scrap panel</div><div>Z / C rotate · P place · F inspect parts · N/M select part · L repair part · U repair piece · X dismantle · B exit</div><div class="construction-status">Select a piece and place it in front of you.</div><div class="construction-feedback" aria-live="polite"></div></div>
+    <div class="construction-panel panel hidden"><strong>BUILD MODE</strong><div class="construction-piece">1 Timber wall · 2 Timber floor · 3 Support post · 4 Scrap panel</div><div>Z / C rotate · P place · F inspect parts · N/M select · L repair · K remove · J replace · U repair piece · X dismantle · B exit</div><div class="construction-status">Select a piece and place it in front of you.</div><div class="construction-feedback" aria-live="polite"></div></div>
     <div class="world-menu panel hidden">
       <h2>WORLD MANAGEMENT</h2>
       <p class="menu-subtitle">Save slots are separate from the automatic recovery save.</p>
@@ -704,6 +704,51 @@ async function start() {
     renderConstructionInspection('Subcomponent selected');
     updateConstructionHighlight();
   }
+  function refreshConstructionVisual(id: string) {
+    const previous = constructionVisuals.get(id);
+    if (previous) view.root.remove(previous);
+    const block = sim.state.world.blocks.find((candidate) => candidate.id === id);
+    if (!block) {
+      constructionVisuals.delete(id);
+      return;
+    }
+    const visual = buildBlockVisual(block);
+    visual.userData.blockId = id;
+    view.root.add(visual);
+    constructionVisuals.set(id, visual);
+    updateConstructionHighlight();
+  }
+  function removeSelectedConstructionPart() {
+    const selected = inspectedConstructionComponents[inspectedConstructionIndex];
+    if (!inspectedConstructionId || !selected) {
+      elConstructionFeedback.textContent = 'Inspect a built piece with F and select a subcomponent first.';
+      return;
+    }
+    const result = sim.removeConstructionSubcomponent(inspectedConstructionId, selected.id);
+    if (!result.ok) {
+      elConstructionFeedback.textContent = result.message;
+      return;
+    }
+    refreshConstructionVisual(inspectedConstructionId);
+    inspectConstruction();
+    elConstructionFeedback.textContent = result.message + '\n' + elConstructionFeedback.textContent;
+  }
+  function replaceSelectedConstructionPart() {
+    const selected = inspectedConstructionComponents[inspectedConstructionIndex];
+    if (!inspectedConstructionId || !selected) {
+      elConstructionFeedback.textContent = 'Inspect a built piece with F and select a subcomponent first.';
+      return;
+    }
+    const result = sim.replaceConstructionSubcomponent(inspectedConstructionId, selected.id);
+    if (!result.ok) {
+      elConstructionFeedback.textContent = result.message;
+      return;
+    }
+    refreshConstructionVisual(inspectedConstructionId);
+    inspectConstruction();
+    elConstructionFeedback.textContent = result.message + '\n' + elConstructionFeedback.textContent;
+  }
+
   function repairSelectedConstructionPart() {
     const selected = inspectedConstructionComponents[inspectedConstructionIndex];
     if (!inspectedConstructionId || !selected) {
@@ -889,6 +934,8 @@ async function start() {
       if (input.pressed('buildPartNext')) moveConstructionPart(1);
       if (input.pressed('buildPartPrevious')) moveConstructionPart(-1);
       if (input.pressed('buildRepairPart')) repairSelectedConstructionPart();
+      if (input.pressed('buildRemovePart')) removeSelectedConstructionPart();
+      if (input.pressed('buildReplacePart')) replaceSelectedConstructionPart();
     }
     input.endFrame();
 
