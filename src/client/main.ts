@@ -777,7 +777,7 @@ async function start() {
       if (settlement.workOrder) {
         const progress = document.createElement('p');
         const duration = settlement.workOrder.kind === 'fabricate_components' ? 4 : 6;
-        progress.textContent = (settlement.workOrder.kind === 'fabricate_components' ? 'Component fabrication' : 'Storage expansion') + ' · ' + Math.min(100, Math.floor(settlement.workOrder.progressHours / duration * 100)) + '% complete';
+        progress.textContent = settlement.workOrder.kind === 'fabricate_components' && settlement.workOrder.progressHours >= duration ? 'Component fabrication · ready, waiting for 3 scrap and stockpile space' : (settlement.workOrder.kind === 'fabricate_components' ? 'Component fabrication' : 'Storage expansion') + ' · ' + Math.min(100, Math.floor(settlement.workOrder.progressHours / duration * 100)) + '% complete';
         row.append(progress);
       } else {
         const mechanic = settlement.residentIds.some((id) => sim.state.world.npcs.find((npc) => npc.id === id)?.settlementDuty === 'mechanic');

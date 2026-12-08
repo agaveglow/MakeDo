@@ -113,7 +113,7 @@ try {
   advanceSettlementWork(settlementWorld, 0.5);
   assert.equal(camp.stores.components, 1, 'mechanic fabricates one component after four in-game hours');
   assert.equal(camp.stores.scrap, 4, 'fabrication consumes three scrap per component');
-  assert.equal(camp.workOrder.progressHours, 0, 'completed fabrication cycle resets its progress');
+  assert.equal(camp.workOrder, undefined, 'completed fabrication work order clears after producing one component');
   assert.equal(startSettlementWorkOrder(settlementWorld, settlementPlayer, camp.id, 'expand_storage').ok, true, 'builder can start a stockpile expansion');
   advanceSettlementWork(settlementWorld, 5.9);
   assert.equal(camp.storageCapacity, 60, 'storage expansion does not complete early');

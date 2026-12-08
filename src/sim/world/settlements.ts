@@ -116,12 +116,12 @@ export function advanceSettlementWork(world: World, gameHours: number) {
     const requiredDuty = order.kind === 'fabricate_components' ? 'mechanic' : 'builder';
     if (!settlement.residentIds.some((id) => world.npcs.find((npc) => npc.id === id)?.settlementDuty === requiredDuty)) continue;
     order.progressHours += gameHours;
-    if (order.kind === 'fabricate_components') {
-      while (order.progressHours >= 4) {
-        const stored = Object.values(settlement.stores).reduce((sum, amount) => sum + amount, 0);
-        if (settlement.stores.scrap < 3 || stored >= settlement.storageCapacity) { order.progressHours = Math.min(order.progressHours, 4); break; }
-        settlement.stores.scrap -= 3; settlement.stores.components += 1; order.progressHours -= 4;
-      }
+    if (order.kind === 'fabricate_components' && order.progressHours >= 4) {
+      const stored = Object.values(settlement.stores).reduce((sum, amount) => sum + amount, 0);
+      if (settlement.stores.scrap < 3 || stored >= settlement.storageCapacity) { order.progressHours = 4; continue; }
+      settlement.stores.scrap -= 3;
+      settlement.stores.components += 1;
+      settlement.workOrder = undefined;
     } else if (order.kind === 'expand_storage' && order.progressHours >= 6) {
       settlement.storageCapacity = Math.min(120, settlement.storageCapacity + 30);
       settlement.workOrder = undefined;
