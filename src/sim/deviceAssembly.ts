@@ -22,6 +22,42 @@ export interface DeviceAssembly {
   tests: BuildInstance['tests'];
 }
 
+export interface InterfacePair {
+  aInterface: string;
+  bInterface: string;
+  label: string;
+}
+
+const COMPATIBLE_INTERFACE_PAIRS: ReadonlyArray<readonly [string, string]> = [
+  ['power.dc', 'power.input'],
+  ['signal.receive', 'rf.receive'],
+  ['audio.output', 'audio.input'],
+];
+
+export function interfacesCompatible(a: string, b: string): boolean {
+  return a === b || COMPATIBLE_INTERFACE_PAIRS.some(([left, right]) =>
+    (a === left && b === right) || (a === right && b === left));
+}
+
+export function compatibleInterfacePairs(
+  left: readonly string[],
+  right: readonly string[],
+): InterfacePair[] {
+  const pairs: InterfacePair[] = [];
+  for (const aInterface of left) {
+    for (const bInterface of right) {
+      if (interfacesCompatible(aInterface, bInterface)) {
+        pairs.push({
+          aInterface,
+          bInterface,
+          label: aInterface === bInterface ? aInterface : aInterface + ' ↔ ' + bInterface,
+        });
+      }
+    }
+  }
+  return pairs;
+}
+
 export interface AssemblyResult {
   assembly: DeviceAssembly;
   issues: string[];
@@ -98,7 +134,7 @@ export function connectAssemblyComponents(
   if (a.componentId === b.componentId) issues.push('A component cannot be connected to itself.');
   if (left && !left.interfaces.includes(a.interfaceId)) issues.push(`Component "${left.name}" does not expose "${a.interfaceId}".`);
   if (right && !right.interfaces.includes(b.interfaceId)) issues.push(`Component "${right.name}" does not expose "${b.interfaceId}".`);
-  if (a.interfaceId !== b.interfaceId) issues.push('Interface mismatch: both connection ends must use the same interface identifier.');
+  if (!interfacesCompatible(a.interfaceId, b.interfaceId)) issues.push('Interface mismatch: these interface identifiers are not defined as compatible.');
   const duplicate = assembly.connections.some((connection) =>
     (connection.a.componentId === a.componentId && connection.a.interfaceId === a.interfaceId
       && connection.b.componentId === b.componentId && connection.b.interfaceId === b.interfaceId)
@@ -142,7 +178,7 @@ export function validateDeviceAssembly(assembly: DeviceAssembly): string[] {
       continue;
     }
     if (!a.interfaces.includes(connection.a.interfaceId) || !b.interfaces.includes(connection.b.interfaceId)
-      || connection.a.interfaceId !== connection.b.interfaceId) {
+      || !interfacesCompatible(connection.a.interfaceId, connection.b.interfaceId)) {
       issues.push(`Connection "${connection.id}" has incompatible interfaces.`);
     }
   }
