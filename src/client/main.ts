@@ -347,6 +347,7 @@ async function start() {
     const recovered = [
       bag.parts.length ? `Parts: ${partNames}${bag.parts.length > 2 ? ` +${bag.parts.length - 2}` : ''}` : '',
       bag.modules.length ? `Modules: ${moduleNames}${bag.modules.length > 2 ? ` +${bag.modules.length - 2}` : ''}` : '',
+      bag.recoveredComponents.length ? `Recovered components: ${bag.recoveredComponents.length}` : '',
     ].filter(Boolean);
     elParts.textContent = recovered.length ? ` · ${recovered.join(' · ')}` : '';
     const placeName = sim.placeAtPlayer()?.name ?? 'Outskirts of Graft';
