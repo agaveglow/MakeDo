@@ -4,7 +4,7 @@
 import type { GameState } from './types';
 
 export const SAVE_VERSION = 2;
-export const SAVE_KEY = 'makedo.save.v1';
+export const SAVE_KEY = 'makedo.save.v2';
 
 export interface SaveFile {
   version: typeof SAVE_VERSION;
