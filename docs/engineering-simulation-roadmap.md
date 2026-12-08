@@ -187,3 +187,17 @@ Do not build the whole graph, vehicle simulator and circuit simulator in one cha
 - The player can experiment freely within the simulation's supported rules.
 - A new feature must not break existing saved worlds without an explicit migration or a clear incompatibility notice.
 - Do not claim a slice is complete until it builds and has been playtested.
+
+## Visual direction: Sable × cyber-goth
+
+The visual identity combines Sable's restrained, readable 3D forms and unusual vehicle silhouettes with a darker cyber-goth industrial atmosphere.
+
+- Use fine-voxel / minimalist geometry with clear silhouettes at distance and more construction detail up close.
+- Build vehicles from visible, replaceable assemblies: chassis rails, body sections, guards, lamps, grille cassettes, wheels, engine pieces and attachments.
+- Keep the world grounded in worn materials: charcoal, muted stone, oxidised rust, dusty earth and weathered metal.
+- Reserve electric cyan, blue-violet and occasional magenta for technology, status indicators, lighting and powered equipment. Neon should be deliberate, not ubiquitous.
+- Workshops should feel improvised and functional: exposed cable runs, modular benches, tool walls, salvage, test equipment and isolated pools of work light.
+- Avoid generic photorealistic cars, glossy showroom cyberpunk and smooth featureless low-poly assets.
+- Visual detail should communicate actual construction wherever practical. A visible component should eventually correspond to a real part, connection, condition or interaction.
+
+The first implementation pass introduces the darker palette, HUD treatment and modular vehicle trim. This is a foundation, not the final art pass; lighting, environmental assets, vehicle silhouettes and functional component visuals should be refined incrementally.
