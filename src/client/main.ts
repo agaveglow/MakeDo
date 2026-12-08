@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import { rigStats, type RigProblem } from '../sim/rig';
+import { MODULES, PARTS } from '../sim/data/modules';
 import { RULES, Sim, clockParts } from '../sim/sim';
 import { createSave, LEGACY_SAVE_KEYS, parseSave, SAVE_KEY } from '../sim/save';
 import type { GameState } from '../sim/types';
@@ -289,9 +290,11 @@ async function start() {
     elMood.textContent = light.name;
     const bag = p.inventory;
     elInventory.textContent = `Scrap ${bag.scrap} · Timber ${bag.timber} · Components ${bag.components}`;
+    const partNames = bag.parts.slice(0, 2).map((part) => PARTS[part.def].name).join(', ');
+    const moduleNames = bag.modules.slice(0, 2).map((item) => MODULES[item.ref.def].name).join(', ');
     const recovered = [
-      bag.parts.length ? `Recovered parts ${bag.parts.length}` : '',
-      bag.modules.length ? `Recovered modules ${bag.modules.length}` : '',
+      bag.parts.length ? `Parts: ${partNames}${bag.parts.length > 2 ? ` +${bag.parts.length - 2}` : ''}` : '',
+      bag.modules.length ? `Modules: ${moduleNames}${bag.modules.length > 2 ? ` +${bag.modules.length - 2}` : ''}` : '',
     ].filter(Boolean);
     elParts.textContent = recovered.length ? ` · ${recovered.join(' · ')}` : '';
     const placeName = sim.placeAtPlayer()?.name ?? 'Outskirts of Graft';
