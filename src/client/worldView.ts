@@ -81,12 +81,16 @@ function salvageObject(pile: SalvagePile): THREE.Group {
       const casework = box(0.38,0.22,0.34,i%2?'slate':'ink'); casework.position.set(x,y,z); g.add(casework);
       const board = box(0.24,0.035,0.2,'sage'); board.position.set(x,y+0.13,z); g.add(board);
       for(const dx of [-0.07,0.07]) { const chip=box(0.055,0.045,0.055,'teal'); chip.position.set(x+dx,y+0.17,z); g.add(chip); }
+    } else if (pile.kind === 'fuel') {
+      const can = box(0.3,0.34,0.22,i%2?'rust':'terracotta'); can.position.set(x,y+0.05,z); g.add(can);
+      const cap = box(0.09,0.05,0.09,'ink'); cap.position.set(x+0.1,y+0.25,z); g.add(cap);
+      const handle = box(0.2,0.045,0.07,'cream'); handle.position.set(x,y+0.25,z); g.add(handle);
     } else {
       const timber=box(0.78,0.16,0.2,i%2?'moor':'sand'); timber.rotation.y=i*0.12; timber.position.set(x,y,z); g.add(timber);
       const end=box(0.12,0.18,0.22,'rust'); end.position.set(x-0.27,y,z); g.add(end);
     }
   }
-  const tag=box(0.16,0.26,0.06,pile.kind==='components'?'teal':pile.kind==='scrap'?'terracotta':'sage'); tag.position.set(0.66,0.13,-0.28); g.add(tag);
+  const tag=box(0.16,0.26,0.06,pile.kind==='components'?'teal':pile.kind==='scrap'?'terracotta':pile.kind==='fuel'?'rust':'sage'); tag.position.set(0.66,0.13,-0.28); g.add(tag);
   return g;
 }
 
