@@ -20,7 +20,7 @@ Then open http://localhost:5173 in your browser and click the page to start. Pro
 - **W A S D** walk, **Shift** run, **mouse** or **← →** look, **Esc** frees the mouse.
 - **E** collects a nearby salvage pile, gets you in or out of the van, or uses the nearby workbench. At the workbench, recovered parts and modules can be fitted or swapped; with no recovered item carried, installed components can be removed. **F** recovers one wheel, engine, gearbox, body shell or small service part from the nearest wreck. The HUD tracks materials and lists recovered items. Driving: **W** accelerate, **S** brake then reverse, **A D** steer, **Space** handbrake.
 - Towing: back the van up to the front of a stranded rig (within 4.5 m), get out, stand by the van's back or the rig's front and press **R** to hook up the rope. **R** again unhooks it. Towing caps you at 27 mph and doubles fuel use.
-- `npm run check` checks the code for type errors; `npm run build` runs the type check and creates the production bundle.
+- `npm run check` checks the code for type errors; `npm run test:electronics` runs circuit-solver regression checks; `npm run build` runs the type check and creates the production bundle.
 - GitHub Actions runs both checks on pushes to the development branch and pull requests to `main`.
 - Browser saves use local storage on this device and browser. Clearing site data removes the save; saves do not yet sync between devices. Save format v5 stores salvage, recovered vehicle modules and the electronics bench circuit; v3 and v4 saves migrate automatically.
 
