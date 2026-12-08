@@ -30,7 +30,7 @@ export function createConstructionBlock(id: string, kind: ConstructionPieceKind,
   const spec = CONSTRUCTION_PIECES[kind];
   return {
     id, x, z, y: 0, w: spec.width, h: spec.height, d: spec.depth,
-    rot, color: spec.color, solid: true, roof: 'none',
+    rot, color: spec.color, solid: kind !== 'timber-floor', roof: 'none',
   };
 }
 
