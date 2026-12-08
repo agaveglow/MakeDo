@@ -153,6 +153,8 @@ export function constructionCollisionParts(block: Block): ConstructionCollisionP
 }
 
 /** The installed members that physically transfer attachment forces between pieces. */
+const minimumLoadBearingStrength = 20;
+
 const structuralCore: Record<ConstructionPieceKind, string> = {
   'timber-wall': 'frame',
   'timber-floor': 'joists',
@@ -238,6 +240,7 @@ export function refreshConstructionConnections(blocks: Block[]): void {
       const jointData = (selfId: string, otherId: string, members: Array<{ local: string; remote: string }>): ConstructionJoint => ({
         id: jointId, otherId, type, condition: jointCondition,
         strength: Math.round(baseStrength * jointCondition / 100),
+        loadBearing: Math.round(baseStrength * jointCondition / 100) >= minimumLoadBearingStrength,
         contact, members,
       });
       joints.get(block.id)!.push(jointData(block.id, other.id, pairs.map(([local, remote]) => ({ local, remote }))));
@@ -256,8 +259,7 @@ export function refreshConstructionConnections(blocks: Block[]): void {
   }
 
   const supported = new Set<string>();
-  // Below this gameplay rating a joint remains inspectable but cannot carry a load path.
-  const minimumLoadBearingStrength = 20;
+  // Below the gameplay rating a joint remains inspectable but cannot carry a load path.
   const isSound = (block: Block) => {
     const kind = constructionKindFromId(block.id);
     if (!kind || block.construction?.collapsed || (block.construction?.condition ?? 100) < 20) return false;
@@ -278,7 +280,7 @@ export function refreshConstructionConnections(blocks: Block[]): void {
       const nextId = peer.slice(0, split);
       const joint = (joints.get(currentId) ?? []).find((candidate) => candidate.otherId === nextId);
       // Geometric/member contact is not enough: the joint must retain minimum carrying strength.
-      if (!joint || joint.strength < minimumLoadBearingStrength) continue;
+      if (!joint?.loadBearing) continue;
       const nextBlock = built.find((block) => block.id === nextId);
       if (nextBlock && isSound(nextBlock) && !supported.has(nextId)) {
         supported.add(nextId);
