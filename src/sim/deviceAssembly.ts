@@ -45,6 +45,47 @@ export function addAssemblyComponent(
   };
 }
 
+export interface AssemblyInventoryResult {
+  assembly: DeviceAssembly;
+  inventory: ObjectComponentInstance[];
+  issues: string[];
+}
+
+/** Move one recovered component from loose inventory into the assembly. */
+export function installRecoveredComponent(
+  assembly: DeviceAssembly,
+  inventory: readonly ObjectComponentInstance[],
+  componentId: string,
+): AssemblyInventoryResult {
+  const component = inventory.find((item) => item.id === componentId);
+  if (!component) return { assembly, inventory: [...inventory], issues: ['That component is not in loose inventory.'] };
+  const added = addAssemblyComponent(assembly, component);
+  if (added.issues.length) return { assembly, inventory: [...inventory], issues: added.issues };
+  return {
+    assembly: added.assembly,
+    inventory: inventory.filter((item) => item.id !== componentId),
+    issues: [],
+  };
+}
+
+/** Return an installed component to inventory, removing all of its connections. */
+export function returnAssemblyComponent(
+  assembly: DeviceAssembly,
+  inventory: readonly ObjectComponentInstance[],
+  componentId: string,
+): AssemblyInventoryResult {
+  const component = assembly.components.find((item) => item.id === componentId);
+  if (!component) return { assembly, inventory: [...inventory], issues: ['That component is not installed in this assembly.'] };
+  if (inventory.some((item) => item.id === componentId)) {
+    return { assembly, inventory: [...inventory], issues: ['That component identity already exists in loose inventory.'] };
+  }
+  return {
+    assembly: removeAssemblyComponent(assembly, componentId),
+    inventory: [...inventory, structuredClone(component)],
+    issues: [],
+  };
+}
+
 export function connectAssemblyComponents(
   assembly: DeviceAssembly,
   a: { componentId: string; interfaceId: string },
