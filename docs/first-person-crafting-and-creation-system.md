@@ -820,3 +820,17 @@ The simulation now has a renderer-independent assembly model in `src/sim/deviceA
 - Adapt the assembly to the existing item specification validator, retaining component condition and faults and exposing no invented capacity measurements.
 
 This is the first data/logic layer for a workbench. It is not yet wired to an in-game bench UI, save format or physical connection visuals. Interface direction, voltage/load compatibility and measured operating behaviour still need richer component metadata and simulation tests before an assembly can be considered operational.
+
+
+### In-game workbench prototype
+
+The first player-facing assembly panel is available from **MENU → Open workbench**. It reads the recovered component inventory and supports:
+
+1. Naming the current draft.
+2. Adding recovered component instances to the draft.
+3. Selecting two installed components and choosing an interface identifier they both expose.
+4. Creating an explicit connection.
+5. Validating the draft for recovered status, component identity, connectivity, condition and reported faults.
+6. Clearing the current draft.
+
+The panel is deliberately a structural prototype. It does not consume inventory, persist an unfinished draft into a save, create a deployable world object, or prove that a device operates. A structurally valid assembly still requires electrical/mechanical compatibility checks and functional bench tests. The panel is accessible from the world menu while the simulation is paused; a physical in-world workbench station and proximity interaction are still planned.
