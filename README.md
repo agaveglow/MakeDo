@@ -65,7 +65,7 @@ See [the 0.4 functional devices milestone](docs/milestone-0.4-functional-devices
 
 ### Player construction (first playable slice)
 
-Press **B** on foot to enter build mode. Select a piece with **1–4**, rotate it with **Z/C**, place it in front of you with **P**, and dismantle the nearest player-built piece with **X**. Placement snaps to a half-metre grid with a teal/red wireframe preview, and checks world bounds, nearby structures, vehicles and player clearance.
+Press **B** on foot to enter build mode. Select a piece with **1–4**, rotate it with **Z/C**, place it in front of you with **P**, and dismantle the nearest player-built piece with **X**. Placement snaps to a half-metre grid with a teal/red wireframe preview, and checks world bounds, nearby structures, vehicles and player clearance. Rotated footprints are checked accurately; constructed pieces track structural connections and whether their support chain reaches the ground.
 
 - **1** Timber wall — 3 timber
 - **2** Timber floor — 4 timber
