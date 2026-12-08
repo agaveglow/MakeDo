@@ -58,6 +58,9 @@ try {
   const invalidModSave = structuredClone(loaded);
   invalidModSave.state.world.modIds = ['Bad ID'];
   assert.equal(parseSave(JSON.stringify(invalidModSave)), undefined, 'invalid world mod IDs must be rejected');
+  const invalidMapSave = structuredClone(loaded);
+  invalidMapSave.state.world.mapId = 'unknown-map';
+  assert.equal(parseSave(JSON.stringify(invalidMapSave)), undefined, 'unknown map preset IDs must be rejected');
   const legacyModSave = structuredClone(loaded);
   delete legacyModSave.state.world.modIds;
   delete legacyModSave.state.world.mapId;
