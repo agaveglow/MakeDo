@@ -12,7 +12,7 @@ import { Physics, bodyYaw, initPhysics } from './physics';
 import type { Action, GameState, Hint, Place, SalvagePile, Station, Vehicle } from './types';
 import { generateWorld } from './world/generate';
 import { createSurveyTargets, HAND_SCANNER, performSurvey } from './survey';
-import { checkConstructionPlacement, CONSTRUCTION_PIECES, constructionKindFromId, constructionRefund, createConstructionBlock, type ConstructionPieceKind } from './construction';
+import { checkConstructionPlacement, CONSTRUCTION_PIECES, constructionKindFromId, constructionRefund, createConstructionBlock, refreshConstructionConnections, type ConstructionPieceKind } from './construction';
 
 export const RULES = {
   walkSpeed: 3.4, // m/s
@@ -104,6 +104,7 @@ export class Sim {
     this.state.generator ??= { running: false, fuelHours: 0 };
     this.state.surveys ??= [];
     this.state.deviceAssemblies ??= [];
+    refreshConstructionConnections(world.blocks);
     this.statics = buildStaticColliders(world);
     // Keep player-built colliders addressable so dismantling still removes them after a save/load.
     const physicsWorld = { ...world, blocks: world.blocks.filter((block) => !block.id.startsWith('player-build:')) };
@@ -145,6 +146,7 @@ export class Sim {
     if (!check.ok) return { ok: false as const, message: check.reason ?? 'That position is not suitable.' };
     inventory[spec.material] -= spec.cost;
     this.state.world.blocks.push(block);
+    refreshConstructionConnections(this.state.world.blocks);
     this.statics = buildStaticColliders(this.state.world);
     if (block.solid !== false) this.physics.addConstructionBlock(id, { x, z, hw: block.w / 2, hd: block.d / 2, rot }, block.h);
     return { ok: true as const, message: spec.label + ' placed · ' + spec.cost + ' ' + spec.material + ' used.', block };
@@ -162,6 +164,7 @@ export class Sim {
     const refund = constructionRefund(kind);
     this.state.player.inventory[refund.material] += refund.amount;
     this.state.world.blocks = this.state.world.blocks.filter((block) => block.id !== nearest.block.id);
+    refreshConstructionConnections(this.state.world.blocks);
     this.physics.removeConstructionBlock(nearest.block.id);
     this.statics = buildStaticColliders(this.state.world);
     return { ok: true as const, message: 'Dismantled ' + CONSTRUCTION_PIECES[kind].label + ' · recovered ' + refund.amount + ' ' + refund.material + '.', block: nearest.block };
