@@ -943,7 +943,13 @@ async function start() {
     acc += dt;
     while (acc >= RULES.dt) {
       sim.step();
-      for (const collapsedId of sim.consumeConstructionCollapseEvents()) refreshConstructionVisual(collapsedId);
+      for (const collapsedId of sim.consumeConstructionCollapseEvents()) {
+        refreshConstructionVisual(collapsedId);
+        if (inspectedConstructionId === collapsedId) {
+          elConstructionFeedback.textContent = 'STRUCTURE COLLAPSED · dismantle the rubble to recover remaining materials.';
+          updateConstructionHighlight();
+        }
+      }
       if (sim.consumeAssemblyWorkbenchRequest()) {
         if (!menuOpen) openWorldMenu();
         if (elWorkbench.classList.contains('hidden')) q('.menu-workbench').click();
