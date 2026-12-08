@@ -170,6 +170,8 @@ This is a planned architecture, not a claim that the current two authored preset
 - [ ] Add a first configurable automation/device workflow.
 
 ### C3 — Give the world people and purpose
+
+Detailed target architecture: [NPC discovery, recruitment and player-founded settlements](npc-recruitment-and-settlement-design.md). This is a design specification, not an implemented feature.
 - [x] Add a small authored conversation layer to named NPCs on both starter maps.
 - [ ] Implement persistent NPC schedules, movement and service interactions.
 - [x] Add a persistent first recovery contract with an NPC offer, tow objective, destination validation and one-time material reward.
