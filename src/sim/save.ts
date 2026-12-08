@@ -200,6 +200,26 @@ export function parseSave(raw: string): SaveFile | undefined {
     candidate.deviceAssemblies ??= [];
     if (!Array.isArray(candidate.deviceAssemblies) || candidate.deviceAssemblies.length > 100 || !candidate.deviceAssemblies.every(isDeviceAssembly)) return undefined;
     if (!Array.isArray(candidate.surveys) || candidate.surveys.length > 20 || !candidate.surveys.every(isSurveyRecord)) return undefined;
+    // A physical component may exist in exactly one place: loose inventory or one assembly.
+    const componentIds = new Set<string>();
+    for (const component of inventory.recoveredComponents) {
+      if (componentIds.has(component.id)) return undefined;
+      componentIds.add(component.id);
+    }
+    const assemblyIds = new Set<string>();
+    for (const assembly of candidate.deviceAssemblies) {
+      if (assemblyIds.has(assembly.id)) return undefined;
+      assemblyIds.add(assembly.id);
+      const localIds = new Set(assembly.components.map((component) => component.id));
+      if (localIds.size !== assembly.components.length) return undefined;
+      for (const component of assembly.components) {
+        if (componentIds.has(component.id)) return undefined;
+        componentIds.add(component.id);
+      }
+      for (const connection of assembly.connections) {
+        if (!localIds.has(connection.a.componentId) || !localIds.has(connection.b.componentId)) return undefined;
+      }
+    }
     if (!isCircuitBoard(candidate.circuit) || !isGeneratorState(candidate.generator)) return undefined;
     if (!Array.isArray(inventory.modules) || !inventory.modules.every(isRecoveredModule)) return undefined;
     if (!Number.isFinite(candidate.clock)) return undefined;
