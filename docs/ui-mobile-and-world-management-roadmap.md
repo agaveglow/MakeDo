@@ -11,7 +11,7 @@ This is a planned feature list, not a claim that these systems are already imple
 - Named save slots can be exported as portable JSON files and imported after save-version validation. Import creates a new independent slot; it does not overwrite the active recovery save.
 - Keyboard/mouse and an initial touch action layer use the same input action map. Coarse-pointer devices receive a virtual joystick, touch-drag camera look and buttons for movement-related actions, driving and construction. This implementation still needs physical Android/iOS testing; do not claim device compatibility until tested.
 - Automatic recovery and named saves remain local to the current browser/device unless manually exported. There is no cloud sync.
-- A strict JSON-only mod-pack validator and dependency/conflict/load-order resolver now exist in `src/sim/mods.ts`; the in-game mod library, install/enable UI, per-world mod list and world-generation integration are not implemented yet.
+- A strict JSON-only mod-pack validator and dependency/conflict/load-order resolver exist in `src/sim/mods.ts`. `src/sim/modLibrary.ts` now provides browser-local validated installation, duplicate-ID protection, dependency-safe enable/disable and uninstall, plus deterministic enabled load order. The in-game library UI, per-world mod list and world-generation integration are still outstanding.
 - PWA installation/offline flow is not implemented yet.
 
 ## Target experience
