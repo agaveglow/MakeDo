@@ -5,6 +5,7 @@ for(const p of[part('housing','housing',['mounting.surface']),part('lens','lens'
 const wire=(x,xi,y,yi)=>{const r=connectAssemblyComponents(a,{componentId:x,interfaceId:xi},{componentId:y,interfaceId:yi});assert.deepEqual(r.issues,[]);a=r.assembly;};
 wire('housing','mounting.surface','mount','mounting.bracket');wire('lens','optical.input','sensor','optical.input');wire('sensor','data.image','processor','data.image');wire('processor','data.network','ethernet','data.ethernet');wire('processor','power.dc','ethernet','power.poe');
 assert.deepEqual(simulateSecurityCamera(a,{x:0,z:0,yaw:0,targets:[{id:'f',label:'Front',x:0,z:8}]}).detectedTargets,['Front']);assert.equal(simulateSecurityCamera(a,{x:0,z:0,yaw:0,targets:[{id:'s',label:'Side',x:8,z:0}]}).detectionCount,0);
+assert.equal(simulateSecurityCamera(a,{x:0,z:0,y:1.8,yaw:0,targets:[{id:'f',label:'Front',x:0,z:8,y:1.2}],occluders:[{x:0,z:4,width:4,depth:0.4,height:2.4}]}).detectionCount,0,'solid wall blocks camera line of sight');
 const bad=structuredClone(a);bad.components[0].faults.push('cracked');assert.equal(simulateSecurityCamera(bad,{x:0,z:0,yaw:0,targets:[]}).state,'fault');
 const sim=await Sim.create(77124);sim.state.deviceAssemblies.push(a);sim.state.player.inventory.parts.push({def:'carBattery',condition:0.9,charge:1});const deployed=sim.deploySecurityCamera(a.id);assert.equal(deployed.ok,true,deployed.message);const camera=deployed.object;
 assert.equal(camera.components.length,6);assert.equal(camera.deployedCamera.connections.length,5);assert.equal(sim.state.player.inventory.parts.length,0);
