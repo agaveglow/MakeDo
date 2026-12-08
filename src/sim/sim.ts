@@ -4,7 +4,7 @@
 
 import { buildStaticColliders, distanceToBox, resolveCircle, vehicleBox, type Box } from './collision';
 import { canDrive, canRoll, canStart, frameDef, rigProblems, rigStats, wheelDef } from './rig';
-import { PARTS } from './data/modules';
+import { MODULES, PARTS } from './data/modules';
 import { Physics, bodyYaw, initPhysics } from './physics';
 import type { Action, GameState, Hint, Place, SalvagePile, Station, Vehicle } from './types';
 import { generateWorld } from './world/generate';
@@ -81,7 +81,7 @@ export class Sim {
     const world = savedState?.world ?? generateWorld(seed);
     this.state = savedState ?? {
       world,
-      player: { x: world.spawn.x, z: world.spawn.z, rot: world.spawn.rot, speed: 0, inventory: { scrap: 0, timber: 0, components: 0, parts: [] } },
+      player: { x: world.spawn.x, z: world.spawn.z, rot: world.spawn.rot, speed: 0, inventory: { scrap: 0, timber: 0, components: 0, parts: [], modules: [] } },
       clock: RULES.startHour,
     };
     this.statics = buildStaticColliders(world);
@@ -348,7 +348,7 @@ export class Sim {
     }
   }
 
-  /** Swap or remove small service parts on a nearby player rig. */
+  /** Fit, swap or remove recovered modules and small service parts. */
   private useWorkbench(): boolean {
     const p = this.state.player;
     const station = this.nearestWorkbench();
@@ -362,22 +362,64 @@ export class Sim {
     }
     if (!target) return false;
 
-    // A recovered part is fitted into its matching slot. If occupied, the old
-    // part is returned to inventory, making the bench a real swap point.
-    if (p.inventory.parts.length) {
-      for (let i = 0; i < p.inventory.parts.length; i++) {
-        const part = p.inventory.parts[i];
-        const slot = PARTS[part.def].slot;
-        const previous = target.parts[slot];
-        if (previous) p.inventory.parts.push({ ...previous });
-        target.parts[slot] = { ...part };
-        p.inventory.parts.splice(i, 1);
-        target.rev++;
-        return true;
+    // Major modules are handled first. The recovered wheel remembers its corner.
+    if (p.inventory.modules.length) {
+      const item = p.inventory.modules[0];
+      const ref = item.ref;
+      const slot = MODULES[ref.def].slot;
+      let previous: typeof ref | null | undefined;
+      if (slot === 'engine') {
+        previous = target.engine;
+        target.engine = { ...ref };
+      } else if (slot === 'drivetrain') {
+        previous = target.drivetrain;
+        target.drivetrain = { ...ref };
+      } else if (slot === 'body') {
+        previous = target.body;
+        target.body = { ...ref };
+      } else if (slot === 'wheel') {
+        const index = item.wheelIndex ?? target.wheels.findIndex((wheel) => !wheel);
+        const wheelIndex = index >= 0 ? index : 0;
+        previous = target.wheels[wheelIndex];
+        target.wheels[wheelIndex] = { ...ref };
+        if (previous) p.inventory.modules.push({ ref: { ...previous }, wheelIndex: wheelIndex as 0 | 1 | 2 | 3 });
       }
+      if (slot !== 'wheel' && previous) p.inventory.modules.push({ ref: { ...previous } });
+      p.inventory.modules.shift();
+      target.rev++;
+      return true;
     }
 
-    // With no recovered part selected, E removes the next installed service part.
+    // A recovered service part is fitted into its matching slot. If occupied,
+    // the old part returns to inventory, making the bench a real swap point.
+    if (p.inventory.parts.length) {
+      const part = p.inventory.parts[0];
+      const slot = PARTS[part.def].slot;
+      const previous = target.parts[slot];
+      if (previous) p.inventory.parts.push({ ...previous });
+      target.parts[slot] = { ...part };
+      p.inventory.parts.shift();
+      target.rev++;
+      return true;
+    }
+
+    // With no recovered item selected, E removes the next installed module or part.
+    for (let i = 0 as 0 | 1 | 2 | 3; i < 4; i = (i + 1) as 0 | 1 | 2 | 3) {
+      const wheel = target.wheels[i];
+      if (!wheel) continue;
+      p.inventory.modules.push({ ref: { ...wheel }, wheelIndex: i });
+      target.wheels[i] = null;
+      target.rev++;
+      return true;
+    }
+    for (const slot of ['engine', 'drivetrain', 'body'] as const) {
+      const module = target[slot];
+      if (!module) continue;
+      p.inventory.modules.push({ ref: { ...module } });
+      target[slot] = null;
+      target.rev++;
+      return true;
+    }
     const slots = ['battery', 'exhaust', 'brakePads', 'caliper'] as const;
     for (const slot of slots) {
       const part = target.parts[slot];
@@ -411,11 +453,19 @@ export class Sim {
       .filter((x) => x.d < 4.5)
       .sort((a, b) => a.d - b.d)[0]?.v;
     if (!target) return 'Workbench: move one of your rigs within 4.5 m';
+    const module = this.state.player.inventory.modules[0];
+    if (module) return `Fit or swap ${MODULES[module.ref.def].name} on ${called(target)}`;
     const part = this.state.player.inventory.parts[0];
     if (part) return `Fit or swap ${PARTS[part.def].name} on ${called(target)}`;
-    const slot = (['battery', 'exhaust', 'brakePads', 'caliper'] as const).find((key) => !!target.parts[key]);
-    if (slot) return `Remove ${PARTS[target.parts[slot]!.def].name} from ${called(target)}`;
-    return 'Workbench: no small service parts fitted';
+    const wheel = target.wheels.find(Boolean);
+    if (wheel) return `Remove ${MODULES[wheel.def].name} from ${called(target)}`;
+    for (const slot of ['engine', 'drivetrain', 'body'] as const) {
+      const item = target[slot];
+      if (item) return `Remove ${MODULES[item.def].name} from ${called(target)}`;
+    }
+    const serviceSlot = (['battery', 'exhaust', 'brakePads', 'caliper'] as const).find((key) => !!target.parts[key]);
+    if (serviceSlot) return `Remove ${PARTS[target.parts[serviceSlot]!.def].name} from ${called(target)}`;
+    return 'Workbench: no removable components fitted';
   }
 
   /** Where you step out: the driver's door (right-hand drive), else the other side, else behind. */
@@ -441,12 +491,31 @@ export class Sim {
     return undefined;
   }
 
-  /** Remove one reusable small part from the nearest wreck. */
+  /** Recover one reusable module or small part from the nearest wreck. */
   private stripWreckPart() {
     const p = this.state.player;
     if (p.inVehicle) return;
     const wreck = this.nearestWreck();
     if (!wreck) return;
+
+    // Wheels retain their original corner so they can be fitted back where they came from.
+    const wheelSlots = [0, 1, 2, 3] as const;
+    for (const index of wheelSlots) {
+      const wheel = wreck.wheels[index];
+      if (!wheel) continue;
+      p.inventory.modules.push({ ref: { ...wheel }, wheelIndex: index });
+      wreck.wheels[index] = null;
+      wreck.rev++;
+      return;
+    }
+    for (const slot of ['engine', 'drivetrain', 'body'] as const) {
+      const module = wreck[slot];
+      if (!module) continue;
+      p.inventory.modules.push({ ref: { ...module } });
+      wreck[slot] = null;
+      wreck.rev++;
+      return;
+    }
     const slots = ['battery', 'exhaust', 'brakePads', 'caliper'] as const;
     for (const slot of slots) {
       const part = wreck.parts[slot];
@@ -526,9 +595,10 @@ export class Sim {
     if (v) out.push({ control: 'interact', text: `Get in ${called(v)}` });
     const wreck = this.nearestWreck();
     if (wreck) {
+      const hasModule = !!wreck.engine || !!wreck.drivetrain || !!wreck.body || wreck.wheels.some(Boolean);
       const hasPart = ['battery', 'exhaust', 'brakePads', 'caliper'].some((slot) => !!wreck.parts[slot as 'battery' | 'exhaust' | 'brakePads' | 'caliper']);
-      if (hasPart) out.push({ control: 'inspect', text: `Strip a part from ${called(wreck)}` });
-      else out.push({ control: 'inspect', text: `${called(wreck)} has no recoverable small parts` });
+      if (hasModule || hasPart) out.push({ control: 'inspect', text: `Recover a component from ${called(wreck)}` });
+      else out.push({ control: 'inspect', text: `${called(wreck)} has no recoverable components` });
     }
     const tow = this.towOption();
     if (tow) out.push({ control: 'tow', text: tow.text });
