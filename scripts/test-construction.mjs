@@ -89,6 +89,13 @@ const world = {
   assert.deepEqual(replaceConstructionComponent(detailedWall, 'cladding'), { ok: true, material: 'timber' });
   assert.equal(detailedWall.construction?.components?.find((part) => part.id === 'cladding')?.condition, 100);
   assert.equal(replaceConstructionComponent(detailedWall, 'cladding').ok, false);
+  damageConstruction(detailedWall, 70, 'fixings');
+  assert.equal(detailedWall.construction?.components?.find((part) => part.id === 'fixings')?.condition, 30);
+  removeConstructionComponent(detailedWall, 'fixings');
+  assert.equal(repairConstructionComponent(detailedWall, 'fixings').ok, false);
+  assert.equal(repairConstruction(detailedWall).ok, false, 'whole-piece repair must not repair missing parts');
+  assert.equal(detailedWall.construction?.components?.find((part) => part.id === 'fixings')?.condition, 30);
+
 
   const coreWall = createConstructionBlock('player-build:timber-wall:1:13', 'timber-wall', 0, 12, 0);
   const upperWall = createConstructionBlock('player-build:timber-wall:1:14', 'timber-wall', 0, 12, 0);
@@ -133,7 +140,7 @@ const world = {
     }
   }
 
-  console.log('Construction tests passed: catalogue, rotated placement, boundaries, overlap, player clearance, attachment links, condition damage, subcomponent condition, material-specific repair, removable/replacable parts, core support failure, physical subcomponent rendering, floor collision and dismantle refunds.');
+  console.log('Construction tests passed: catalogue, rotated placement, boundaries, overlap, player clearance, attachment links, condition damage, subcomponent condition, material-specific repair, removable/replaceable parts, core support failure, physical subcomponent rendering, floor collision and dismantle refunds.');
 } finally {
   await server.close();
 }
