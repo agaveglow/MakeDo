@@ -189,6 +189,21 @@ function worldObjectVisual(instance: WorldObjectInstance): THREE.Group {
     }
     addBox(0.04, 0.025, 0.009, 'ink', 0.105, 0.018, -0.168);
     for (let i = 0; i < 4; i++) addBox(0.012, 0.018, 0.004, 'gritstone', -0.135 + i * 0.035, -0.045, 0.177);
+  } else if (instance.archetypeId === 'networkSwitch') {
+    // Rugged eight-port switch with visible Ethernet bank and experimental bridge antenna.
+    addBox(0.34, 0.085, 0.21, 'ink', 0, 0, 0);
+    addBox(0.325, 0.055, 0.195, 'slate', 0, 0.012, 0);
+    addBox(0.31, 0.008, 0.18, 'gritstone', 0, 0.044, 0);
+    for (let row = 0; row < 2; row++) for (let col = 0; col < 4; col++) {
+      const x = -0.115 + col * 0.075;
+      const z = 0.07 - row * 0.14;
+      addBox(0.043, 0.026, 0.012, 'ink', x, 0.012, z);
+      addBox(0.028, 0.012, 0.004, 'teal', x, 0.01, z + (row === 0 ? 0.008 : -0.008));
+    }
+    for (let i = 0; i < 8; i++) addBox(0.018, 0.008, 0.006, instance.deployedSwitch?.powered ? 'teal' : 'rust', -0.13 + i * 0.037, 0.048, 0.098);
+    addBox(0.035, 0.014, 0.018, 'cream', 0.13, 0.045, -0.075);
+    const aerial = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.006, 0.19, 8), new THREE.MeshStandardMaterial({ color: PALETTE.gritstone, metalness: 0.65 }));
+    aerial.position.set(0.13, 0.14, -0.075); aerial.rotation.z = -0.2; group.add(aerial);
   } else {
     addBox(instance.dimensions.width, instance.dimensions.height, instance.dimensions.depth, 'slate', 0, 0, 0);
   }
