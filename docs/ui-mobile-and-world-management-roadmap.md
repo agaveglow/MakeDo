@@ -5,11 +5,13 @@ This is a planned feature list, not a claim that these systems are already imple
 ## Current verified position
 
 - The current client is a Vite/Three.js browser game.
-- The active development branch has keyboard and mouse input in `src/client/input.ts`.
-- The current menu is an in-game world-management panel in `src/client/main.ts`, with Continue, Save current world, New world, Open workbench and named save-slot actions.
-- The README documents keyboard/mouse controls. The active branch's input handler does not currently implement touch events, a virtual joystick, touch camera gestures or on-screen gameplay buttons. Do not describe mobile controls as available until verified on a real phone.
-- Named saves and the automatic recovery save use browser local storage on the current device/browser. They do not sync between devices.
-- There is no verified main title/loading flow, PWA install flow or mod manager yet.
+- Startup now displays a branded loading state before the title screen.
+- The title screen offers Continue, Load Game and New Game. Load Game opens the shared world-management panel.
+- The world-management panel acts as the single-player pause menu, stops simulation updates while open, and includes Continue, Save current world, New world, Open workbench and named save-slot actions (load, duplicate, rename and delete).
+- Named save slots can be exported as portable JSON files and imported after save-version validation. Import creates a new independent slot; it does not overwrite the active recovery save.
+- Keyboard/mouse and an initial touch action layer use the same input action map. Coarse-pointer devices receive a virtual joystick, touch-drag camera look and buttons for movement-related actions, driving and construction. This implementation still needs physical Android/iOS testing; do not claim device compatibility until tested.
+- Automatic recovery and named saves remain local to the current browser/device unless manually exported. There is no cloud sync.
+- A mod manager/content-pack loader and PWA installation/offline flow are not implemented yet.
 
 ## Target experience
 
@@ -78,8 +80,8 @@ Build one coherent interface system shared by the title screen, loading flow, pa
 2. Extract shared UI primitives and a central screen/state controller.
 3. Add title screen, loading state and New Game / Continue / Load Game flows.
 4. Make the in-game menu a true pause menu with safe save/load/new-world transitions.
-5. Add world export/import and robust save compatibility messaging.
-6. Design and implement the safe mod manifest/content format, then the mod manager and per-world mod dependencies.
+5. Complete save import/export verification and add clearer save compatibility/overwrite messaging.
+6. Design and implement a strict data-only mod manifest/content format, then a local mod library, dependency checks and per-world mod dependencies. Never execute arbitrary downloaded JavaScript.
 7. Add PWA install/offline support after touch interaction and save behaviour are stable.
 
 ## Acceptance criteria for the mobile playtest
