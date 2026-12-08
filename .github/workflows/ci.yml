@@ -32,6 +32,8 @@ jobs:
         run: npm ci
       - name: Type-check
         run: npm run check
+      - name: Test keyboard and stored input bindings
+        run: npm run test:input
       - name: Test electronics simulation
         run: npm run test:electronics
       - name: Test seeded world objects

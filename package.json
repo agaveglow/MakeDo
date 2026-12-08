@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "check": "tsc --noEmit",
+    "test:input": "node scripts/test-input.mjs",
     "test:electronics": "node scripts/test-electronics.mjs",
     "test:item-creator": "node scripts/test-item-creator.mjs",
     "test:device-assembly": "node scripts/test-device-assembly.mjs",

@@ -90,14 +90,43 @@ export const DEFAULT_KEYMAP: Record<Control, string[]> = {
 
 const STORAGE_KEY = 'makedo.keymap.v1';
 
+/**
+ * Parse browser-stored bindings defensively. Local storage is user-editable and
+ * may contain stale or malformed values; never let it break the input loop.
+ */
+export function parseKeymap(raw: string | null): Record<Control, string[]> {
+  if (!raw) return Object.fromEntries(
+    Object.entries(DEFAULT_KEYMAP).map(([control, keys]) => [control, [...keys]]),
+  ) as Record<Control, string[]>;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return parseKeymap(null);
+    const stored = parsed as Record<string, unknown>;
+    const result = {} as Record<Control, string[]>;
+    for (const [control, defaults] of Object.entries(DEFAULT_KEYMAP) as [Control, string[]][]) {
+      const candidate = stored[control];
+      if (!Array.isArray(candidate)) {
+        result[control] = [...defaults];
+        continue;
+      }
+      const valid = [...new Set(candidate.filter((code): code is string =>
+        typeof code === 'string' && code.length <= 24 && /^[A-Za-z][A-Za-z0-9]*$/.test(code),
+      ))].slice(0, 4);
+      result[control] = valid.length ? valid : [...defaults];
+    }
+    return result;
+  } catch {
+    return parseKeymap(null);
+  }
+}
+
 function loadKeymap(): Record<Control, string[]> {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return { ...DEFAULT_KEYMAP, ...JSON.parse(raw) };
+    return parseKeymap(localStorage.getItem(STORAGE_KEY));
   } catch {
     // Storage blocked or broken: use the defaults.
+    return parseKeymap(null);
   }
-  return { ...DEFAULT_KEYMAP };
 }
 
 export class Input {
