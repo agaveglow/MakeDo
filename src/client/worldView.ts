@@ -92,12 +92,22 @@ function worldObjectVisual(instance: WorldObjectInstance): THREE.Group {
     return mesh;
   };
   if (instance.archetypeId === 'portableRadio') {
-    addBox(0.25, 0.15, 0.1, 'ink', 0, 0, 0);
-    addBox(0.11, 0.075, 0.012, 'slate', -0.055, 0.005, 0.057);
-    addBox(0.055, 0.018, 0.014, 'teal', 0.065, 0.035, 0.057);
-    for (const x of [-0.085, -0.055, -0.025]) addBox(0.012, 0.012, 0.012, 'cream', x, -0.045, 0.058);
-    const aerial = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.2, 6), new THREE.MeshStandardMaterial({ color: PALETTE.slate }));
-    aerial.position.set(0.09, 0.15, -0.025); aerial.rotation.z = -0.16; group.add(aerial);
+    // Salvaged field receiver with speaker grille, tuning window, controls and telescopic aerial.
+    addBox(0.255, 0.17, 0.115, 'ink', 0, 0, 0);
+    addBox(0.235, 0.145, 0.018, 'slate', 0, 0, 0.06);
+    addBox(0.105, 0.075, 0.009, 'teal', -0.055, 0.018, 0.073);
+    addBox(0.08, 0.009, 0.006, 'cream', -0.055, -0.018, 0.079);
+    // Speaker grille perforations.
+    for (let row = 0; row < 4; row++) for (let col = 0; col < 5; col++) {
+      const vent = new THREE.Mesh(new THREE.CircleGeometry(0.0045, 6), new THREE.MeshBasicMaterial({ color: PALETTE.ink }));
+      vent.position.set(0.055 + col * 0.012, 0.035 - row * 0.017, 0.071); group.add(vent);
+    }
+    for (const x of [-0.085, -0.025, 0.09]) {
+      const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.012, 12), new THREE.MeshStandardMaterial({ color: PALETTE.gritstone, metalness: 0.35 }));
+      knob.rotation.x = Math.PI / 2; knob.position.set(x, -0.065, 0.071); group.add(knob);
+    }
+    const aerial = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.008, 0.23, 8), new THREE.MeshStandardMaterial({ color: PALETTE.slate, metalness: 0.65 }));
+    aerial.position.set(0.09, 0.19, -0.025); aerial.rotation.z = -0.16; group.add(aerial);
   } else if (instance.archetypeId === 'cordlessDrill') {
     addBox(0.2, 0.13, 0.085, 'terracotta', -0.015, 0.025, 0);
     addBox(0.065, 0.16, 0.075, 'ink', 0.025, -0.105, 0);
@@ -106,11 +116,19 @@ function worldObjectVisual(instance: WorldObjectInstance): THREE.Group {
     chuck.rotation.z = Math.PI / 2; chuck.position.set(0.13, 0.025, 0); group.add(chuck);
     addBox(0.04, 0.018, 0.018, 'teal', -0.02, 0.1, 0.04);
   } else if (instance.archetypeId === 'desktopComputer') {
-    addBox(0.22, 0.46, 0.43, 'slate', 0, 0, 0);
-    addBox(0.18, 0.39, 0.012, 'ink', 0, 0, 0.222);
-    addBox(0.12, 0.018, 0.015, 'gritstone', 0, 0.14, 0.235);
-    addBox(0.045, 0.045, 0.018, 'teal', 0.065, -0.15, 0.235);
-    for (let i = 0; i < 5; i++) addBox(0.12, 0.012, 0.012, 'ink', -0.025, 0.07 - i * 0.035, 0.235);
+    // Salvaged tower with side panel, front drive bays, I/O and rear cooling.
+    addBox(0.24, 0.47, 0.45, 'ink', 0, 0, 0);
+    addBox(0.215, 0.435, 0.018, 'slate', 0, 0, 0.232);
+    addBox(0.145, 0.24, 0.012, 'gritstone', -0.025, 0.055, 0.245);
+    addBox(0.12, 0.19, 0.008, 'ink', -0.025, 0.055, 0.253);
+    // Front optical bays and status strip.
+    for (let i = 0; i < 2; i++) addBox(0.15, 0.045, 0.012, 'gritstone', 0, 0.185 - i * 0.055, 0.24);
+    addBox(0.07, 0.012, 0.008, 'teal', 0, -0.12, 0.24);
+    for (const x of [-0.075, -0.025, 0.025, 0.075]) addBox(0.018, 0.025, 0.012, 'ink', x, -0.19, 0.24);
+    // Rear fan and expansion-slot detail.
+    const fan = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.018, 16), new THREE.MeshStandardMaterial({ color: PALETTE.gritstone, metalness: 0.3 }));
+    fan.rotation.x = Math.PI / 2; fan.position.set(0, 0.13, -0.233); group.add(fan);
+    for (let i = 0; i < 4; i++) addBox(0.14, 0.012, 0.008, 'slate', 0, -0.02 - i * 0.035, -0.235);
   } else if (instance.archetypeId === 'securityCamera') {
     // Compact outdoor bullet camera: weather hood, barrel, glass lens and adjustable wall mount.
     addBox(0.145, 0.105, 0.19, 'slate', 0, 0.015, -0.005);
