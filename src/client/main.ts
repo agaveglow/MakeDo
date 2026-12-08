@@ -194,6 +194,7 @@ async function start() {
         <button type="button" data-touch-control="inspect" data-touch-group="always">INSPECT</button>
         <button type="button" data-touch-control="survey" data-touch-group="always">SCAN</button>
         <button type="button" data-touch-control="cameraView" data-touch-group="walking">CCTV</button>
+        <button type="button" data-touch-control="cameraHistory" data-touch-group="walking">HISTORY</button>
         <button type="button" data-touch-control="radioTuneDown" data-touch-group="walking">TUNE −</button>
         <button type="button" data-touch-control="radioTuneUp" data-touch-group="walking">TUNE +</button>
         <button type="button" data-touch-control="radioVolumeDown" data-touch-group="walking">VOL −</button>
@@ -337,6 +338,11 @@ async function start() {
   cameraFeedLabel.className = 'camera-feed panel hidden';
   Object.assign(cameraFeedLabel.style, { position:'fixed', top:'14px', left:'50%', transform:'translateX(-50%)', zIndex:'30', padding:'8px 12px', background:'rgba(18,24,28,.88)', color:'#fff', fontFamily:'monospace', pointerEvents:'none', maxWidth:'90vw', textAlign:'center' });
   hud.appendChild(cameraFeedLabel);
+  const cameraHistoryPanel=document.createElement('div');
+  cameraHistoryPanel.className='camera-feed-history panel hidden';
+  Object.assign(cameraHistoryPanel.style,{position:'fixed',left:'14px',bottom:'88px',zIndex:'30',padding:'10px 12px',background:'rgba(18,24,28,.9)',color:'#fff',fontFamily:'monospace',fontSize:'12px',lineHeight:'1.5',pointerEvents:'none',maxWidth:'min(360px,85vw)',whiteSpace:'pre-line'});
+  hud.appendChild(cameraHistoryPanel);
+  let showCameraHistory=false;
   let lastSurveyId = '';
   const elMenuButton = q('.menu-button');
   const elConstructionPanel = q('.construction-panel');
@@ -351,7 +357,7 @@ async function start() {
   const elTouchControls = q('.touch-controls');
   const elTouchStick = q('.touch-stick');
   const elTouchKnob = q('.touch-stick-knob');
-  const touchControlNames = ['interact', 'inspect', 'survey', 'cameraView', 'handbrake', 'run', 'tow', 'buildMode', 'buildPlace', 'buildDismantle', 'buildPieceNext', 'buildRotateRight', 'buildPartNext', 'buildRepair', 'buildRepairPart', 'buildReplacePart'] as const;
+  const touchControlNames = ['interact', 'inspect', 'survey', 'cameraView', 'cameraHistory', 'handbrake', 'run', 'tow', 'buildMode', 'buildPlace', 'buildDismantle', 'buildPieceNext', 'buildRotateRight', 'buildPartNext', 'buildRepair', 'buildRepairPart', 'buildReplacePart'] as const;
   for (const control of touchControlNames) {
     const button = hud.querySelector(`[data-touch-control="${control}"]`);
     if (!button) continue;
@@ -1270,12 +1276,14 @@ async function start() {
     }
     if (!gameStarted || menuOpen) {
       cameraFeedLabel.classList.add('hidden');
+      cameraHistoryPanel.classList.add('hidden');
       input.endFrame();
       renderer.render(scene, camera);
       requestAnimationFrame(frame);
       return;
     }
     const driving = p.inVehicle ? sim.vehicle(p.inVehicle) : undefined;
+    if(input.pressed('cameraHistory')&&monitoredCameraId)showCameraHistory=!showCameraHistory;
     if(input.pressed('cameraView')){
       if(monitoredCameraId)monitoredCameraId=null;
       else {
@@ -1290,7 +1298,7 @@ async function start() {
       const hidden = group === 'driving' ? !driving
         : group === 'walking' ? !!driving
           : group === 'build' ? !constructionMode : false;
-      button.classList.toggle('hidden', hidden);
+      button.classList.toggle('hidden', hidden || (button.dataset.touchControl==='cameraHistory'&&!monitoredCameraId));
     });
     if (now - lastRadioRefresh >= 250) { refreshRadioReadout(); lastRadioRefresh = now; }
 
@@ -1585,10 +1593,13 @@ async function start() {
         const pitch=device.pitch??-0.08,horizontal=12*Math.cos(pitch);feedCamera.fov=device.fieldOfViewDegrees;feedCamera.updateProjectionMatrix();feedCamera.lookAt(source.x+Math.sin(device.yaw)*horizontal,source.y+Math.sin(pitch)*12,source.z+Math.cos(device.yaw)*horizontal);
         activeCamera=feedCamera;
         const detections=device.detectedTargets.length?device.detectedTargets.join(', '):'NO MOTION IN VIEW';
-        cameraFeedLabel.textContent='LIVE CCTV · '+source.name+' · '+Math.round(device.fieldOfViewDegrees)+'° · '+detections+' · DRAG PAN/TILT · SCROLL ZOOM · O / CCTV EXIT';
+        cameraFeedLabel.textContent='LIVE CCTV · '+source.name+' · '+Math.round(device.fieldOfViewDegrees)+'° · REC '+(device.recordings?.length??0)+' · '+detections+' · DRAG PAN/TILT · SCROLL ZOOM · Y / HISTORY · O EXIT';
+        const history=(device.recordings??[]).slice(-6).reverse();
+        cameraHistoryPanel.textContent='RECENT MOTION EVENTS\\n'+(history.length?history.map(event=>{const day=Math.floor(event.timeHours/24)+1,hour=Math.floor(event.timeHours%24),minute=Math.floor((event.timeHours%1)*60);return 'D'+day+' '+String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+'  '+event.targets.join(', ');}).join('\\n'):'No events recorded');
       }
     }
     cameraFeedLabel.classList.toggle('hidden',!monitoredCameraId);
+    cameraHistoryPanel.classList.toggle('hidden',!monitoredCameraId||!showCameraHistory);
     renderer.render(scene, activeCamera);
     requestAnimationFrame(frame);
   }

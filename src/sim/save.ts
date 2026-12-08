@@ -115,7 +115,10 @@ function isWorldObject(value: unknown): value is WorldObjectInstance {
         c.detectedTargets.every((v) => typeof v === 'string' && v.length <= 80) &&
         Number.isInteger(c.detectionCount) && c.detectionCount === c.detectedTargets.length &&
         Number.isFinite(c.rangeMetres) && c.rangeMetres >= 1 && c.rangeMetres <= 40 &&
-        Number.isFinite(c.fieldOfViewDegrees) && c.fieldOfViewDegrees >= 20 && c.fieldOfViewDegrees <= 160;
+        Number.isFinite(c.fieldOfViewDegrees) && c.fieldOfViewDegrees >= 20 && c.fieldOfViewDegrees <= 160 &&
+        (c.recordings === undefined || (Array.isArray(c.recordings) && c.recordings.length <= 32 && c.recordings.every((event) =>
+          !!event && Number.isFinite(event.timeHours) && event.timeHours >= 0 && Array.isArray(event.targets) &&
+          event.targets.length >= 1 && event.targets.length <= 20 && event.targets.every((target) => typeof target === 'string' && target.length <= 80))));
     })()) && (object.deployedRadio === undefined || (() => {
       const radio = object.deployedRadio;
       return !!radio && typeof radio === 'object' &&

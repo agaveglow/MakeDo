@@ -25,6 +25,7 @@ export type Control =
   | 'radioVolumeDown'
   | 'radioVolumeUp'
   | 'cameraView'
+  | 'cameraHistory'
   | 'buildMode'
   | 'buildPlace'
   | 'buildDismantle'
@@ -66,6 +67,7 @@ export const DEFAULT_KEYMAP: Record<Control, string[]> = {
   radioVolumeDown: ['Comma'],
   radioVolumeUp: ['Period'],
   cameraView: ['KeyO'],
+  cameraHistory: ['KeyY'],
   buildMode: ['KeyB'],
   buildPlace: ['KeyP'],
   buildDismantle: ['KeyX'],

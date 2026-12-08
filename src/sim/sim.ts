@@ -185,7 +185,7 @@ export class Sim {
     if(this.state.world.objects.length>=500)return{ok:false as const,message:'The world has reached its deployed-object limit.'};
     const battery=this.state.player.inventory.parts[bi];let n=1,id='';do{id='deployed-camera:'+this.state.world.seed+':'+n++;}while(this.state.world.objects.some(o=>o.id===id));
     const p=this.state.player,x=p.x+Math.sin(p.rot)*0.9,z=p.z+Math.cos(p.rot)*0.9,components=a.components.map(c=>({...structuredClone(c),interfaces:[...c.interfaces],faults:[...c.faults]})),condition=components.reduce((s,c)=>s+c.condition,0)/components.length;
-    const object:WorldObjectInstance={id,x,z,y:1.8,archetypeId:'securityCamera',name:a.name||'Security camera',family:'security',dimensions:{width:0.13,height:0.12,depth:0.2},condition,damage:[],components,opened:false,dismantled:false,deployedCamera:{yaw:p.rot,pitch:-0.08,powered:true,battery:{def:battery.def,condition:battery.condition,charge:battery.charge??1},connections:structuredClone(a.connections),state:'online',detectedTargets:[],detectionCount:0,rangeMetres:18,fieldOfViewDegrees:90}};
+    const object:WorldObjectInstance={id,x,z,y:1.8,archetypeId:'securityCamera',name:a.name||'Security camera',family:'security',dimensions:{width:0.13,height:0.12,depth:0.2},condition,damage:[],components,opened:false,dismantled:false,deployedCamera:{yaw:p.rot,pitch:-0.08,powered:true,battery:{def:battery.def,condition:battery.condition,charge:battery.charge??1},connections:structuredClone(a.connections),state:'online',detectedTargets:[],detectionCount:0,rangeMetres:18,fieldOfViewDegrees:90,recordings:[]}};
     this.state.world.objects.push(object);this.state.player.inventory.parts.splice(bi,1);this.state.deviceAssemblies=this.state.deviceAssemblies.filter(v=>v.id!==assemblyId);return{ok:true as const,object,message:'Security camera deployed · PoE supplied by the recovered battery · 18 m range · 90° field of view.'};
   }
   adjustCameraFov(objectId:string,deltaDegrees:number):boolean {
@@ -210,7 +210,9 @@ export class Sim {
       const a:DeviceAssembly={id:object.id,name:object.name,components:object.components,connections:c.connections,tests:[]},targets=[{id:'player',label:'Player',x:this.state.player.x,z:this.state.player.z},...this.state.world.npcs.map(n=>({id:n.id,label:n.name,x:n.x,z:n.z}))],supplied=c.battery.charge>0.001&&c.battery.condition>=0.2;
       const occluders=this.state.world.blocks.filter(b=>b.solid!==false&&b.shape!=='hill'&&b.h>=1).map(b=>({x:b.x,z:b.z,width:b.w,depth:b.d,rotation:b.rot??0,baseY:b.y??0,height:b.h}));
       const result=simulateSecurityCamera(a,{x:object.x,z:object.z,y:object.y,yaw:c.yaw,pitch:c.pitch??-0.08,targets,occluders,rangeMetres:c.rangeMetres,fieldOfViewDegrees:c.fieldOfViewDegrees}),load=applyBatteryLoad({id:object.id+':battery',kind:'battery',condition:c.battery.condition,charge:c.battery.charge},supplied&&result.state==='online'?0.8:0.1,hours);
-      c.battery.charge=load.remainingCharge;c.state=supplied?result.state:'offline';c.detectedTargets=supplied?result.detectedTargets:[];c.detectionCount=c.detectedTargets.length;
+      const previous=new Set(c.detectedTargets),current=supplied?result.detectedTargets:[],entered=current.filter(label=>!previous.has(label));
+      if(entered.length){c.recordings??=[];c.recordings.push({timeHours:this.state.clock,targets:entered});if(c.recordings.length>32)c.recordings.splice(0,c.recordings.length-32);}
+      c.battery.charge=load.remainingCharge;c.state=supplied?result.state:'offline';c.detectedTargets=current;c.detectionCount=c.detectedTargets.length;
     }
   }
 
