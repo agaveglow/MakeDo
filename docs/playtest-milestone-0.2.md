@@ -39,12 +39,15 @@ The MENU button in the top-right also opens world management.
 1. Start the game and walk around the yard.
 2. Open the radio with E and recover components individually with F.
 3. Repeat with the cordless drill, desktop computer and security camera.
-4. Press V in different parts of the yard and check the survey summary.
-5. Open MENU and save the world under a new name.
-6. Move or recover another component, then load the named save and confirm the earlier state returns.
-7. Rename the save, duplicate it, create a second slot, and delete a disposable slot.
-8. Start a new world with a chosen seed, then confirm the named save slots remain available.
-9. Start another world with the same seed and check that its generated dressing and object variants are identical.
+4. Open MENU → Open workbench. Create a build, add recovered parts, test compatible connections and run component diagnostics.
+5. Try assembling the radio components into one connected structural assembly; return one component to inventory and confirm its links disappear.
+6. Create a second build, switch between projects, then delete the second build and confirm its parts return to inventory.
+7. Press V in different parts of the yard and check the survey summary.
+8. Open MENU and save the world under a new name.
+9. Move or recover another component, then load the named save and confirm the earlier state returns, including assembly projects and component ownership.
+10. Rename the save, duplicate it, create a second slot, and delete a disposable slot.
+11. Start a new world with a chosen seed, then confirm the named save slots remain available.
+12. Start another world with the same seed and check that its generated dressing and object variants are identical.
 
 ## What should now work
 
