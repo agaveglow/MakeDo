@@ -79,7 +79,6 @@ export function buildCircuitView(board: CircuitBoard): THREE.Group {
         new THREE.CylinderGeometry(0.022, 0.022, 0.012, 8),
         new THREE.MeshStandardMaterial({ color: PALETTE.terracotta, metalness: 0.55, roughness: 0.4 }),
       );
-      pad.rotation.x = Math.PI / 2;
       pad.position.set(x + side * 0.055, 0.017, 0);
       root.add(pad);
     }
