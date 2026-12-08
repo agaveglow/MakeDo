@@ -193,8 +193,9 @@ export function instantiateWorldObject(
   instanceId: string,
   rng: Rng,
   position: { x: number; z: number; y?: number } = { x: 0, z: 0, y: 0 },
+  archetypes: Readonly<Record<string, WorldObjectArchetype>> = WORLD_OBJECTS,
 ): WorldObjectInstance {
-  const archetype = WORLD_OBJECTS[archetypeId];
+  const archetype = archetypes[archetypeId];
   if (!archetype) throw new Error(`Unknown world object archetype: ${archetypeId}`);
 
   const components = archetype.components
