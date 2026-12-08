@@ -218,7 +218,7 @@ export interface PlayerState {
   inVehicle?: string;
 }
 
-export type CircuitComponentKind = 'battery' | 'switch' | 'resistor' | 'led';
+export type CircuitComponentKind = 'battery' | 'switch' | 'fuse' | 'resistor' | 'led';
 export interface CircuitComponent {
   id: string;
   kind: CircuitComponentKind;
