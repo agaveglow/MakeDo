@@ -862,3 +862,10 @@ Connections now support a small, explicit compatibility registry rather than req
 
 
 Build capability evidence now also depends on topology: a recovered, fault-free component does not advertise an interface as available to a build unless that interface is actually connected in the assembly. This prevents a loose or dangling interface from satisfying a device requirement. The test suite includes a connected radio component topology as a structural example.
+
+
+## First bench-service operation
+
+The workbench now supports one conservative service action for recovered components. A service operation consumes one unit of the player's generic workshop **components** stock, clears one explicitly supported contamination or minor mechanical fault, and restores up to 0.12 condition. Supported examples include corroded contacts, dirt/contamination, dry bearings or grease, loose contacts and intermittent contacts.
+
+This is intentionally not a universal repair button. Burnt traces, failed capacitors, broken structures, stripped gears, unknown faults and other unsupported failures remain unresolved and require specialist repair workflows. One operation clears only one supported fault, so a component with multiple faults must be inspected and serviced repeatedly. Service results and remaining stock persist through the existing world save.
