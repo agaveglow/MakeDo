@@ -187,14 +187,17 @@ export class Sim {
       .map((block) => ({ block, distance: Math.hypot(block.x - player.x, block.z - player.z) }))
       .sort((a, b) => a.distance - b.distance)[0];
     if (!nearest || nearest.distance > maxDistance) return { ok: false as const, message: 'No player-built component is close enough to repair.' };
-    const result = repairConstruction(nearest.block);
-    if (!result.ok || !result.material) return { ok: false as const, message: result.reason ?? 'Repair unavailable.' };
-    if (this.state.player.inventory[result.material] < 1) {
-      // Roll back the condition change when the required material is unavailable.
-      nearest.block.construction!.condition = Math.max(0, result.condition - 25);
-      return { ok: false as const, message: 'Need 1 ' + result.material + ' to repair this component.' };
+    const kind = constructionKindFromId(nearest.block.id)!;
+    const material = CONSTRUCTION_PIECES[kind].material;
+    if ((nearest.block.construction?.condition ?? 100) >= 100) {
+      return { ok: false as const, message: 'This component is already in good condition.' };
     }
-    this.state.player.inventory[result.material] -= 1;
+    if (this.state.player.inventory[material] < 1) {
+      return { ok: false as const, message: 'Need 1 ' + material + ' to repair this component.' };
+    }
+    const result = repairConstruction(nearest.block);
+    if (!result.ok) return { ok: false as const, message: result.reason ?? 'Repair unavailable.' };
+    this.state.player.inventory[material] -= 1;
     refreshConstructionConnections(this.state.world.blocks);
     return { ok: true as const, condition: result.condition, message: 'Repaired component to ' + result.condition + '% · used 1 ' + result.material + '.' };
   }
