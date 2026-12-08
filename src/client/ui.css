@@ -485,4 +485,4 @@ h2,
   color: var(--teal);
 }
 
-.construction-feedback { margin-top: 4px; color: var(--sand); min-height: 1.2em; }
+.construction-feedback { margin-top: 4px; color: var(--sand); min-height: 1.2em; white-space: pre-line; line-height: 1.45; }
