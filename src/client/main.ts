@@ -88,11 +88,15 @@ async function start() {
     // Storage can be disabled or full; the game remains playable without it.
   }
   let pendingSeed = 0;
+  let pendingMapId: 'graft' | 'moorland-depot' = 'graft';
   try {
     pendingSeed = Number(localStorage.getItem('makedo.pending-world-seed'));
     localStorage.removeItem('makedo.pending-world-seed');
+    const storedMapId = localStorage.getItem('makedo.pending-world-map');
+    if (storedMapId === 'moorland-depot') pendingMapId = 'moorland-depot';
+    localStorage.removeItem('makedo.pending-world-map');
   } catch {
-    // Storage can be disabled; fall back to the default seed.
+    // Storage can be disabled; fall back to the default seed and map.
   }
   if (bootStatus) bootStatus.textContent = 'Generating the edge of Graft…';
   let initialModIds: string[] = [];
@@ -113,6 +117,7 @@ async function start() {
     savedState?.world.seed ?? (Number.isInteger(pendingSeed) && pendingSeed > 0 ? pendingSeed : SEED),
     savedState,
     initialModArchetypes,
+    pendingMapId,
   );
   if (!savedState) sim.state.world.modIds = initialModIds;
 
@@ -606,6 +611,10 @@ async function start() {
   });
   q('.menu-new').addEventListener('click', () => {
     if (!window.confirm('Start a new world? Your named save slots will be kept.')) return;
+    const mapChoice = window.prompt('Choose a map preset:\n1. Garage Street, Graft\n2. Moorland Service Depot', '1');
+    if (mapChoice === null) return;
+    const mapId = mapChoice.trim() === '1' ? 'graft' : mapChoice.trim() === '2' ? 'moorland-depot' : undefined;
+    if (!mapId) { window.alert('Choose 1 for Graft or 2 for Moorland Service Depot.'); return; }
     const seedInput = window.prompt('Enter a world seed, or leave blank for a random seed.', '');
     if (seedInput === null) return;
     const seed = seedInput.trim() ? Number(seedInput) : Math.floor(Math.random() * 2_000_000_000) + 1;
@@ -618,6 +627,7 @@ async function start() {
       localStorage.removeItem(SAVE_KEY);
       for (const key of LEGACY_SAVE_KEYS) localStorage.removeItem(key);
       localStorage.setItem('makedo.pending-world-seed', String(seed));
+      localStorage.setItem('makedo.pending-world-map', mapId);
       window.location.reload();
     } catch {
       suppressExitSave = false;
