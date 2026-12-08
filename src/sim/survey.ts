@@ -19,6 +19,7 @@ export interface SurveyInstrument {
 }
 
 export interface SurveyRequest {
+  id: string;
   instrumentId: string;
   centre: { x: number; z: number };
   radius: number;
