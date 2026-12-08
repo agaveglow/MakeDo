@@ -255,6 +255,8 @@ export interface World {
   salvage: SalvagePile[];
   /** Individually simulated gadgets, tools and machinery placed in the world. */
   objects: WorldObjectInstance[];
+  /** Mod pack IDs this world was created with; optional for older saves. */
+  modIds?: string[];
   /** Where the player starts. */
   spawn: { x: number; z: number; rot: number };
 }
