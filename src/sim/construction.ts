@@ -238,6 +238,7 @@ export function repairConstructionComponent(block: Block, componentId: string): 
   const kind = constructionKindFromId(block.id);
   if (!kind) return { ok: false, condition: 0, reason: 'That is not a player-built component.' };
   const state = block.construction ?? { kind, condition: 100, connections: [], supported: true };
+  if (state.collapsed) return { ok: false, condition: state.condition, reason: 'This structure has collapsed; dismantle the rubble first.' };
   const parts = state.components ?? SUBCOMPONENTS[kind].map((part) => ({ ...part, condition: state.condition }));
   const part = parts.find((candidate) => candidate.id === componentId);
   if (!part) return { ok: false, condition: state.condition, reason: 'That subcomponent does not exist.' };
@@ -254,6 +255,7 @@ export function removeConstructionComponent(block: Block, componentId: string): 
   const kind = constructionKindFromId(block.id);
   if (!kind) return { ok: false, reason: 'That is not a player-built component.' };
   const state = block.construction ?? { kind, condition: 100, connections: [], supported: true };
+  if (state.collapsed) return { ok: false, reason: 'This structure has collapsed; dismantle the rubble first.' };
   const parts = state.components ?? SUBCOMPONENTS[kind].map((part) => ({ ...part, condition: state.condition, installed: true }));
   const part = parts.find((candidate) => candidate.id === componentId);
   if (!part) return { ok: false, reason: 'That subcomponent does not exist.' };
@@ -268,6 +270,7 @@ export function replaceConstructionComponent(block: Block, componentId: string):
   const kind = constructionKindFromId(block.id);
   if (!kind) return { ok: false, reason: 'That is not a player-built component.' };
   const state = block.construction ?? { kind, condition: 100, connections: [], supported: true };
+  if (state.collapsed) return { ok: false, reason: 'This structure has collapsed; dismantle the rubble first.' };
   const parts = state.components ?? SUBCOMPONENTS[kind].map((part) => ({ ...part, condition: state.condition, installed: true }));
   const part = parts.find((candidate) => candidate.id === componentId);
   if (!part) return { ok: false, reason: 'That subcomponent does not exist.' };
@@ -283,6 +286,7 @@ export function repairConstruction(block: Block): { ok: boolean; material?: 'tim
   const kind = constructionKindFromId(block.id);
   if (!kind) return { ok: false, condition: 0, reason: 'That is not a player-built component.' };
   const state = block.construction ?? { kind, condition: 100, connections: [], supported: true };
+  if (state.collapsed) return { ok: false, condition: state.condition, reason: 'This structure has collapsed; dismantle the rubble first.' };
   const parts = state.components ?? SUBCOMPONENTS[kind].map((part) => ({ ...part, condition: state.condition }));
   const installedParts = parts.filter((part) => part.installed !== false);
   if (installedParts.every((part) => part.condition >= 100)) return { ok: false, condition: 100, reason: 'This component is already in good condition.' };
