@@ -4,11 +4,12 @@ import { createServer } from 'vite';
 const server = await createServer({ configFile: false, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
 try {
   const { instantiateWorldObject } = await server.ssrLoadModule('/src/sim/data/worldObjects.ts');
+  const { createRng } = await server.ssrLoadModule('/src/sim/rng.ts');
   const { createDeviceAssembly, addAssemblyComponent, connectAssemblyComponents } = await server.ssrLoadModule('/src/sim/deviceAssembly.ts');
   const { validateRegionalMachineAssembly } = await server.ssrLoadModule('/src/sim/regionalReconstruction.ts');
 
-  const computer = instantiateWorldObject('desktopComputer', 'machine-computer', { next: () => 0.99, range: (a) => a } );
-  const radio = instantiateWorldObject('portableRadio', 'machine-radio', { next: () => 0.99, range: (a) => a } );
+  const computer = instantiateWorldObject('desktopComputer', 'machine-computer', createRng(1101));
+  const radio = instantiateWorldObject('portableRadio', 'machine-radio', createRng(2202));
   const part = (object, slot) => {
     const found = object.components.find((item) => item.slot === slot);
     assert.ok(found, `Expected source object component slot: ${slot}`);
