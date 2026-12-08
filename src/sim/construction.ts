@@ -31,15 +31,90 @@ export function createConstructionBlock(id: string, kind: ConstructionPieceKind,
   return {
     id, x, z, y: 0, w: spec.width, h: spec.height, d: spec.depth,
     rot, color: spec.color, solid: kind !== 'timber-floor', roof: 'none',
+    construction: { kind, condition: 100, connections: [] },
   };
 }
 
-/** Keep placement deterministic and reject overlaps before charging the player. */
+type Point = { x: number; z: number };
+
+function footprint(block: Block): Point[] {
+  const angle = block.rot ?? 0;
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  return [
+    [-block.w / 2, -block.d / 2], [block.w / 2, -block.d / 2],
+    [block.w / 2, block.d / 2], [-block.w / 2, block.d / 2],
+  ].map(([lx, lz]) => ({ x: block.x + lx! * c + lz! * s, z: block.z - lx! * s + lz! * c }));
+}
+
+function project(points: Point[], axis: Point): [number, number] {
+  const values = points.map((point) => point.x * axis.x + point.z * axis.z);
+  return [Math.min(...values), Math.max(...values)];
+}
+
+/** Separating-axis test for two rotated rectangular footprints. */
+function footprintsOverlap(a: Block, b: Block): boolean {
+  const pa = footprint(a);
+  const pb = footprint(b);
+  for (const polygon of [pa, pb]) {
+    for (let i = 0; i < polygon.length; i++) {
+      const p = polygon[i]!;
+      const q = polygon[(i + 1) % polygon.length]!;
+      const edge = { x: q.x - p.x, z: q.z - p.z };
+      const axis = { x: -edge.z, z: edge.x };
+      const [amin, amax] = project(pa, axis);
+      const [bmin, bmax] = project(pb, axis);
+      if (amax <= bmin + 0.015 || bmax <= amin + 0.015) return false;
+    }
+  }
+  return true;
+}
+
+function pointSegmentDistance(p: Point, a: Point, b: Point): number {
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const lengthSq = dx * dx + dz * dz;
+  const t = lengthSq === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / lengthSq));
+  return Math.hypot(p.x - (a.x + t * dx), p.z - (a.z + t * dz));
+}
+
+function edgeDistance(a: Block, b: Block): number {
+  const pa = footprint(a);
+  const pb = footprint(b);
+  let best = Infinity;
+  for (let i = 0; i < 4; i++) {
+    for (let j = 0; j < 4; j++) {
+      best = Math.min(best,
+        pointSegmentDistance(pa[i]!, pb[j]!, pb[(j + 1) % 4]!),
+        pointSegmentDistance(pb[j]!, pa[i]!, pa[(i + 1) % 4]!));
+    }
+  }
+  return best;
+}
+
+/** Rebuild the physical attachment graph. Ground-contact pieces are the current foundations. */
+export function refreshConstructionConnections(blocks: Block[]): void {
+  const built = blocks.filter((block) => constructionKindFromId(block.id));
+  for (const block of built) {
+    const connections = built.filter((other) => other.id !== block.id &&
+      Math.min((block.y ?? 0) + block.h, (other.y ?? 0) + other.h) - Math.max(block.y ?? 0, other.y ?? 0) > 0.05 &&
+      edgeDistance(block, other) <= 0.24).map((other) => other.id);
+    block.construction = {
+      kind: constructionKindFromId(block.id)!,
+      condition: block.construction?.condition ?? 100,
+      connections: connections.sort(),
+    };
+  }
+}
+
+/** Keep placement deterministic and reject true rotated-footprint overlaps before charging the player. */
 export function checkConstructionPlacement(world: World, block: Block, player: { x: number; z: number }): ConstructionCheck {
   const bounds = world.bounds;
-  const radius = Math.hypot(block.w / 2, block.d / 2);
-  if (block.x - radius < bounds.minX || block.x + radius > bounds.maxX ||
-      block.z - radius < bounds.minZ || block.z + radius > bounds.maxZ) {
+  const angle = block.rot ?? 0;
+  const extentX = Math.abs(Math.cos(angle)) * block.w / 2 + Math.abs(Math.sin(angle)) * block.d / 2;
+  const extentZ = Math.abs(Math.sin(angle)) * block.w / 2 + Math.abs(Math.cos(angle)) * block.d / 2;
+  if (block.x - extentX < bounds.minX || block.x + extentX > bounds.maxX ||
+      block.z - extentZ < bounds.minZ || block.z + extentZ > bounds.maxZ) {
     return { ok: false, reason: 'That piece would be outside the buildable world boundary.' };
   }
   if (Math.hypot(block.x - player.x, block.z - player.z) < 1.15) {
@@ -47,11 +122,12 @@ export function checkConstructionPlacement(world: World, block: Block, player: {
   }
   const overlaps = world.blocks.some((other) => {
     if (other.solid === false || other.shape === 'hill') return false;
-    const reach = Math.hypot((other.w + block.w) / 2, (other.d + block.d) / 2);
-    return Math.hypot(other.x - block.x, other.z - block.z) < reach * 0.72;
+    const verticalOverlap = Math.min((block.y ?? 0) + block.h, (other.y ?? 0) + other.h) >
+      Math.max(block.y ?? 0, other.y ?? 0) + 0.02;
+    return verticalOverlap && footprintsOverlap(other, block);
   });
   if (overlaps) return { ok: false, reason: 'There is already a structure in that space.' };
-  const nearVehicle = world.vehicles.some((vehicle) => Math.hypot(vehicle.x - block.x, vehicle.z - block.z) < radius + 2.2);
+  const nearVehicle = world.vehicles.some((vehicle) => Math.hypot(vehicle.x - block.x, vehicle.z - block.z) < Math.hypot(extentX, extentZ) + 2.2);
   if (nearVehicle) return { ok: false, reason: 'Keep clear of vehicles and wrecks.' };
   return { ok: true };
 }
