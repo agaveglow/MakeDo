@@ -42,5 +42,7 @@ jobs:
         run: npm run test:save-slots
       - name: Test regional reconstruction planning
         run: npm run test:regional-reconstruction
+      - name: Test survey instrument
+        run: npm run test:survey
       - name: Build production bundle
         run: npm run build
