@@ -105,7 +105,16 @@ export class Sim {
     this.state.surveys ??= [];
     this.state.deviceAssemblies ??= [];
     this.statics = buildStaticColliders(world);
-    this.physics = new Physics(world, this.statics, RULES.dt);
+    // Keep player-built colliders addressable so dismantling still removes them after a save/load.
+    const physicsWorld = { ...world, blocks: world.blocks.filter((block) => !block.id.startsWith('player-build:')) };
+    this.physics = new Physics(physicsWorld, buildStaticColliders(physicsWorld), RULES.dt);
+    for (const block of world.blocks) {
+      if (block.id.startsWith('player-build:') && block.solid !== false && block.shape !== 'hill' && (block.y ?? 0) <= 1.8) {
+        this.physics.addConstructionBlock(block.id, {
+          x: block.x, z: block.z, hw: block.w / 2, hd: block.d / 2, rot: block.rot ?? 0,
+        }, block.h);
+      }
+    }
     // Recreate the physics joint as well as the saved tow-link data.
     if (this.state.tow) {
       const towing = this.vehicle(this.state.tow.towing);
