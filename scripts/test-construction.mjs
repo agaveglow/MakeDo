@@ -94,6 +94,25 @@ const world = {
   refreshConstructionConnections(jointTest);
   assert.equal(jointBase.construction?.joints?.length, 0, 'a critically degraded fastener should remove the joint');
 
+  // A joint can remain physically connected yet become too weak to carry a supported load path.
+  const bearingBase = createConstructionBlock('player-build:timber-wall:bearing:1', 'timber-wall', 12, 8, 0);
+  const bearingUpper = createConstructionBlock('player-build:timber-wall:bearing:2', 'timber-wall', 12, 8, 0);
+  bearingUpper.y = 2.4;
+  const bearingTest = [bearingBase, bearingUpper];
+  refreshConstructionConnections(bearingTest);
+  assert.equal(bearingUpper.construction?.supported, true);
+  assert.equal(bearingBase.construction?.joints?.[0]?.type, 'resting');
+  damageConstruction(bearingBase, 50, 'fixings');
+  refreshConstructionConnections(bearingTest);
+  const weakBearing = bearingBase.construction?.joints?.find((joint) => joint.otherId === bearingUpper.id);
+  assert.equal(weakBearing?.strength, 18);
+  assert.ok(bearingBase.construction?.connections.includes(bearingUpper.id), 'a weak but intact joint remains physically connected');
+  assert.equal(bearingUpper.construction?.supported, false, 'a joint below the carrying threshold must stop transferring support');
+  repairConstructionComponent(bearingBase, 'fixings');
+  refreshConstructionConnections(bearingTest);
+  assert.equal(bearingBase.construction?.joints?.[0]?.strength, 26);
+  assert.equal(bearingUpper.construction?.supported, true, 'repairing the joint above its carrying threshold restores support');
+
   // A badly damaged foundation stops carrying support; repair restores the support chain.
   assert.equal(damageConstruction(base, 90), 10);
   refreshConstructionConnections(structure);
