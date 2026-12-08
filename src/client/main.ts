@@ -17,6 +17,8 @@ import { radioSignalAt } from '../sim/radioEnvironment';
 import { checkConstructionPlacement, CONSTRUCTION_PIECES, createConstructionBlock } from '../sim/construction';
 import { runAssemblyBenchTests } from '../sim/assemblyBenchTests';
 import { validateRegionalMachineAssembly } from '../sim/regionalReconstruction';
+import { previewRegionalMachineOperation, executeRegionalMachineOperation } from '../sim/regionalMachineOperation';
+import type { RegionalTerrainRequest } from '../sim/regionalReconstruction';
 import { shared } from './clearLine';
 import { Input } from './input';
 import { lightingAt } from './palette';
@@ -243,6 +245,23 @@ async function start() {
         <button class="assembly-validate" type="button">Validate assembly</button>
         <button class="assembly-regional-check" type="button">Check reconstruction controller</button>
         <div class="assembly-regional-results" aria-live="polite"></div>
+        <section class="regional-machine-operation">
+          <h3>Field terrain reconstruction</h3>
+          <p class="menu-subtitle">Deploys the validated controller as a prototype field operation at your current position. The yard generator must be running. Only terrain explicitly marked as generated can be replaced.</p>
+          <label>Terrain profile
+            <select class="regional-profile">
+              <option value="moorland">Moorland</option>
+              <option value="scrub">Scrub</option>
+              <option value="industrial">Industrial</option>
+            </select>
+          </label>
+          <label>Operating radius · metres
+            <input class="regional-radius" type="number" min="3" max="12" step="1" value="8">
+          </label>
+          <button class="regional-preview" type="button">Preview field operation</button>
+          <button class="regional-execute" type="button" disabled>Execute reconstruction</button>
+          <div class="regional-operation-status" aria-live="polite">Run a preview to check the controller, generator and material requirements.</div>
+        </section>
         <div class="assembly-tests" aria-live="polite"></div>
         <div class="assembly-diagnostics" aria-live="polite"></div>
         <section class="radio-test">
@@ -903,6 +922,59 @@ async function start() {
     elAssemblyStatus.textContent = report.readyForPrototype
       ? 'REGIONAL MACHINE · PROTOTYPE READY. Next: define and test the field assembly and its operating envelope.'
       : 'REGIONAL MACHINE · INCOMPLETE. ' + report.issues.join(' ');
+  });
+
+  let pendingRegionalOperation: RegionalTerrainRequest | null = null;
+  const regionalStatus = q('.regional-operation-status');
+  const regionalExecute = q('.regional-execute') as HTMLButtonElement;
+  const makeRegionalRequest = (): RegionalTerrainRequest | null => {
+    const radius = Number((q('.regional-radius') as HTMLInputElement).value);
+    const profile = (q('.regional-profile') as HTMLSelectElement).value as RegionalTerrainRequest['profile'];
+    if (!Number.isFinite(radius) || radius < 3 || radius > 12) {
+      regionalStatus.textContent = 'Choose a radius between 3 and 12 metres.';
+      return null;
+    }
+    const centre = { x: sim.state.player.x, z: sim.state.player.z };
+    const cellX = Math.round(centre.x / 4), cellZ = Math.round(centre.z / 4);
+    return {
+      id: `field-${cellX}-${cellZ}`,
+      centre,
+      radius,
+      profile,
+      seed: sim.state.world.seed,
+    };
+  };
+  q('.regional-preview').addEventListener('click', () => {
+    persistDeviceAssembly();
+    const operation = makeRegionalRequest();
+    if (!operation) { pendingRegionalOperation = null; regionalExecute.disabled = true; return; }
+    const preview = previewRegionalMachineOperation(sim.state, deviceAssembly.id, operation);
+    pendingRegionalOperation = preview.feasible ? operation : null;
+    regionalExecute.disabled = !preview.feasible;
+    regionalStatus.replaceChildren();
+    const summary = document.createElement('p');
+    summary.textContent = preview.feasible
+      ? `READY · ${preview.cellsToGenerate} new terrain cells · ${preview.cellsToReplace} generated cells replaced · ${preview.cost.scrap} scrap · ${preview.cost.components} components · ${preview.cost.generatorFuelHours.toFixed(2)} generator fuel hours.`
+      : 'NOT READY · ' + preview.diagnostics.join(' ');
+    regionalStatus.appendChild(summary);
+    const protection = document.createElement('p');
+    protection.textContent = 'Authored map ground, legacy scenery, player construction, buildings, stations, vehicles, salvage and world objects are preserved.';
+    regionalStatus.appendChild(protection);
+  });
+  regionalExecute.addEventListener('click', () => {
+    if (!pendingRegionalOperation) return;
+    const result = executeRegionalMachineOperation(sim.state, deviceAssembly.id, pendingRegionalOperation);
+    pendingRegionalOperation = null;
+    regionalExecute.disabled = true;
+    regionalStatus.textContent = result.message;
+    if (!result.ok) return;
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(createSave(sim.state)));
+      window.alert(result.message + '\\nThe world will reload to rebuild the terrain visuals.');
+      window.location.reload();
+    } catch {
+      regionalStatus.textContent = result.message + ' The terrain changed in memory, but the recovery save could not be written. Use Save current world before leaving.';
+    }
   });
   q('.assembly-reset').addEventListener('click', () => {
     for (const component of deviceAssembly.components) {
