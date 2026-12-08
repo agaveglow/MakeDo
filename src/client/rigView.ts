@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { bodyDef, frameDef, rigStats, wheelDef } from '../sim/rig';
 import type { PaletteKey, Vehicle } from '../sim/types';
 import { box, outlined } from './clearLine';
+import { addVehicleDetails } from './vehicleDetails';
 
 export interface RigObject {
   object: THREE.Group;
@@ -177,6 +178,8 @@ export function buildRig(v: Vehicle): RigObject {
   if (v.mods.body === 'sidePlate') {
     add(box(0.04, 0.8, 1.6, 'slate'), stats.width / 2 + 0.03, deck + 0.3, 0.5);
   }
+
+  addVehicleDetails(body, v, { width: stats.width, length: stats.length, height: stats.height, deck });
 
   return { object: g, frontWheels, rev: v.rev };
 }
