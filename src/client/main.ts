@@ -761,9 +761,29 @@ async function start() {
         } else { const empty = document.createElement('small'); empty.textContent = 'No travelling survivors available to assign.'; row.append(empty); }
       }
       if (settlement.residentIds.length) {
-        const residents = document.createElement('small');
-        residents.textContent = 'Residents: ' + settlement.residentIds.map((id) => sim.state.world.npcs.find((npc) => npc.id === id)?.name ?? 'Unknown resident').join(', ');
-        row.append(residents);
+        const residentHeading = document.createElement('strong'); residentHeading.textContent = 'Resident duties'; row.append(residentHeading);
+        for (const residentId of settlement.residentIds) {
+          const resident = sim.state.world.npcs.find((npc) => npc.id === residentId);
+          if (!resident) continue;
+          const residentRow = document.createElement('div'); residentRow.className = 'settlement-resident-row';
+          const residentName = document.createElement('span'); residentName.textContent = resident.name + ' · ' + resident.role;
+          const duty = document.createElement('select'); duty.setAttribute('aria-label', resident.name + ' camp duty');
+          for (const [value, label] of [['idle', 'Idle'], ['mechanic', 'Mechanic'], ['builder', 'Builder']] as const) { const option = document.createElement('option'); option.value = value; option.textContent = label; duty.append(option); }
+          duty.value = resident.settlementDuty ?? 'idle';
+          duty.addEventListener('change', () => { const result = sim.setSettlementResidentDuty(settlement.id, resident.id, duty.value as 'idle' | 'mechanic' | 'builder'); settlementFeedback.textContent = result.message; refreshSettlementPanel(); });
+          residentRow.append(residentName, duty); row.append(residentRow);
+        }
+      }
+      if (settlement.workOrder) {
+        const progress = document.createElement('p');
+        const duration = settlement.workOrder.kind === 'fabricate_components' ? 4 : 6;
+        progress.textContent = (settlement.workOrder.kind === 'fabricate_components' ? 'Component fabrication' : 'Storage expansion') + ' · ' + Math.min(100, Math.floor(settlement.workOrder.progressHours / duration * 100)) + '% complete';
+        row.append(progress);
+      } else {
+        const mechanic = settlement.residentIds.some((id) => sim.state.world.npcs.find((npc) => npc.id === id)?.settlementDuty === 'mechanic');
+        const builder = settlement.residentIds.some((id) => sim.state.world.npcs.find((npc) => npc.id === id)?.settlementDuty === 'builder');
+        if (mechanic) { const fabricate = document.createElement('button'); fabricate.type = 'button'; fabricate.textContent = 'Fabricate component · 3 scrap / 4 in-game hours'; fabricate.addEventListener('click', () => { const result = sim.startSettlementWorkOrder(settlement.id, 'fabricate_components'); settlementFeedback.textContent = result.message; refreshSettlementPanel(); }); row.append(fabricate); }
+        if (builder && settlement.storageCapacity < 120) { const expand = document.createElement('button'); expand.type = 'button'; expand.textContent = 'Expand stockpile · 8 timber + 4 scrap / 6 in-game hours'; expand.addEventListener('click', () => { const result = sim.startSettlementWorkOrder(settlement.id, 'expand_storage'); settlementFeedback.textContent = result.message; refreshSettlementPanel(); }); row.append(expand); }
       }
       settlementList.append(row);
     }

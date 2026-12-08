@@ -199,3 +199,12 @@ This remains an initial outpost foundation: no resident work schedules, producti
 ### Shared camp stockpile
 
 Each player camp now has a shared stockpile with 60 total resource units of capacity. Players can deposit or withdraw carried scrap, timber, components, fuel and cables while at the camp. The stockpile is persistent and save validation rejects negative, non-integer or over-capacity values. It is a shared resource store only; it does not yet produce or consume supplies autonomously.
+
+
+### Resident duties and camp work orders
+
+Camp residents can be assigned one of two initial specialist duties:
+- **Mechanic:** fabricate one component from 3 stored scrap every 4 in-game hours. Work pauses safely if scrap or stockpile space runs out.
+- **Builder:** expand the shared stockpile by 30 units after 6 in-game hours, consuming 8 timber and 4 scrap when the work order starts. Expansion is capped at 120 total capacity.
+
+Each camp has one mechanic and one builder duty slot. Work orders and fractional progress persist in saves. Progress uses simulation time, not wall-clock timers, and pauses if the required resident is no longer assigned. This is the first functional resident-work loop; it is not a full economy or autonomous scavenging system.

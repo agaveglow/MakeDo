@@ -67,10 +67,14 @@ try {
   }];
   survivor.recruitmentStatus = 'settled';
   survivor.settlementId = 'settlement:test:1';
+  survivor.settlementDuty = 'mechanic';
+  settlementSave.state.world.settlements[0].workOrder = { kind: 'fabricate_components', progressHours: 1.5 };
   const parsedSettlement = parseSave(JSON.stringify(settlementSave));
   assert.ok(parsedSettlement, 'valid settlement and resident references survive save validation');
   assert.equal(parsedSettlement.state.world.settlements[0].residentIds[0], survivor.id);
   assert.equal(parsedSettlement.state.world.npcs.find((npc) => npc.id === survivor.id).settlementId, 'settlement:test:1');
+  assert.equal(parsedSettlement.state.world.npcs.find((npc) => npc.id === survivor.id).settlementDuty, 'mechanic');
+  assert.equal(parsedSettlement.state.world.settlements[0].workOrder.progressHours, 1.5, 'active work order progress persists across saves');
   const orphanedResident = structuredClone(settlementSave);
   orphanedResident.state.world.settlements[0].residentIds = [];
   assert.equal(parseSave(JSON.stringify(orphanedResident)), undefined, 'settled NPCs cannot load without a matching resident record');
@@ -80,6 +84,9 @@ try {
   const missingSettlement = structuredClone(settlementSave);
   missingSettlement.state.world.settlements = [];
   assert.equal(parseSave(JSON.stringify(missingSettlement)), undefined, 'settled NPCs cannot reference a missing settlement');
+  const invalidWorkOrder = structuredClone(settlementSave);
+  invalidWorkOrder.state.world.settlements[0].workOrder.progressHours = 8;
+  assert.equal(parseSave(JSON.stringify(invalidWorkOrder)), undefined, 'work order progress cannot exceed its task duration');
   const invalidStores = structuredClone(settlementSave);
   invalidStores.state.world.settlements[0].stores.scrap = 100;
   assert.equal(parseSave(JSON.stringify(invalidStores)), undefined, 'stockpiles cannot exceed their shared capacity');

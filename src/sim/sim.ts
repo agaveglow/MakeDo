@@ -20,7 +20,7 @@ import { Physics, bodyYaw, initPhysics } from './physics';
 import type { Action, GameState, Hint, Npc, Place, SalvagePile, Station, Vehicle, WorldMapId } from './types';
 import { generateWorld } from './world/generate';
 import { MAX_RECRUITED_SURVIVORS, recruitSurvivor, updateRecruitedSurvivors } from './world/population';
-import { assignSurvivorToSettlement, buildSettlementShelter, foundSettlement, transferSettlementSupplies } from './world/settlements';
+import { advanceSettlementWork, assignSurvivorToSettlement, buildSettlementShelter, foundSettlement, setSettlementResidentDuty, startSettlementWorkOrder, transferSettlementSupplies } from './world/settlements';
 import { createSurveyTargets, HAND_SCANNER, performSurvey } from './survey';
 import { checkConstructionPlacement, CONSTRUCTION_PIECES, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent as repairConstructionSubcomponent, removeConstructionComponent, replaceConstructionComponent, advanceConstructionStability, type ConstructionPieceKind } from './construction';
 
@@ -592,7 +592,9 @@ export class Sim {
     const dt = RULES.dt;
     const s = this.state;
 
-    s.clock += dt * RULES.gameHoursPerSecond;
+    const gameHours = dt * RULES.gameHoursPerSecond;
+    s.clock += gameHours;
+    advanceSettlementWork(s.world, gameHours);
 
     this.time += dt;
     this.constructionCheckTime += dt;
@@ -1338,6 +1340,8 @@ export class Sim {
   buildSettlementShelter(settlementId: string) { return buildSettlementShelter(this.state.world, this.state.player, settlementId); }
   assignSurvivorToSettlement(settlementId: string, npcId: string) { return assignSurvivorToSettlement(this.state.world, this.state.player, settlementId, npcId); }
   transferSettlementSupplies(settlementId: string, direction: 'deposit' | 'withdraw') { return transferSettlementSupplies(this.state.world, this.state.player, settlementId, direction); }
+  setSettlementResidentDuty(settlementId: string, npcId: string, duty: 'idle' | 'mechanic' | 'builder') { return setSettlementResidentDuty(this.state.world, this.state.player, settlementId, npcId, duty); }
+  startSettlementWorkOrder(settlementId: string, kind: 'fabricate_components' | 'expand_storage') { return startSettlementWorkOrder(this.state.world, this.state.player, settlementId, kind); }
 
   getJobOfferForNpc(npcId:string){
     return getJobOffer(this.state.jobs??[],npcId);

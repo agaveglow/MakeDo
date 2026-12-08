@@ -72,3 +72,59 @@ export function transferSettlementSupplies(world: World, player: PlayerState, se
   if (!moved) return { ok: false as const, message: direction === 'deposit' ? 'No carried materials can fit in this stockpile.' : 'The camp stockpile is empty.' };
   return { ok: true as const, settlement, moved, message: direction === 'deposit' ? 'Stored ' + moved + ' resource units at ' + settlement.name + '.' : 'Retrieved ' + moved + ' resource units from ' + settlement.name + '.' };
 }
+
+
+export type SettlementDuty = 'idle' | 'mechanic' | 'builder';
+export type SettlementWorkKind = 'fabricate_components' | 'expand_storage';
+
+export function setSettlementResidentDuty(world: World, player: PlayerState, settlementId: string, npcId: string, duty: SettlementDuty) {
+  const settlement = world.settlements?.find((site) => site.id === settlementId);
+  if (!settlement) return { ok: false as const, message: 'Settlement not found.' };
+  if (Math.hypot(player.x - settlement.x, player.z - settlement.z) > settlement.radius + 5) return { ok: false as const, message: 'You need to be at the camp to change resident duties.' };
+  const npc = world.npcs.find((person) => person.id === npcId);
+  if (!npc || npc.recruitmentStatus !== 'settled' || npc.settlementId !== settlement.id || !settlement.residentIds.includes(npc.id)) return { ok: false as const, message: 'That person is not a resident of this camp.' };
+  if (!['idle', 'mechanic', 'builder'].includes(duty)) return { ok: false as const, message: 'Unknown camp duty.' };
+  if (duty !== 'idle' && settlement.residentIds.some((id) => id !== npcId && world.npcs.find((person) => person.id === id)?.settlementDuty === duty)) return { ok: false as const, message: 'This camp already has a ' + duty + '.' };
+  npc.settlementDuty = duty;
+  return { ok: true as const, npc, message: npc.name + ' assigned to ' + duty + '.' };
+}
+
+export function startSettlementWorkOrder(world: World, player: PlayerState, settlementId: string, kind: SettlementWorkKind) {
+  const settlement = world.settlements?.find((site) => site.id === settlementId);
+  if (!settlement) return { ok: false as const, message: 'Settlement not found.' };
+  if (Math.hypot(player.x - settlement.x, player.z - settlement.z) > settlement.radius + 5) return { ok: false as const, message: 'You need to be at the camp to start a work order.' };
+  if (settlement.workOrder) return { ok: false as const, message: 'This camp already has an active work order.' };
+  const requiredDuty = kind === 'fabricate_components' ? 'mechanic' : 'builder';
+  if (!settlement.residentIds.some((id) => world.npcs.find((npc) => npc.id === id)?.settlementDuty === requiredDuty)) return { ok: false as const, message: 'Assign a resident as ' + requiredDuty + ' before starting this work order.' };
+  if (kind === 'fabricate_components') {
+    if (settlement.stores.scrap < 3) return { ok: false as const, message: 'Component fabrication requires 3 scrap in the camp stockpile.' };
+    settlement.workOrder = { kind, progressHours: 0 };
+    return { ok: true as const, message: 'Mechanic started component fabrication. Each component takes 4 in-game hours and 3 scrap.' };
+  }
+  if (settlement.storageCapacity >= 120) return { ok: false as const, message: 'This camp has reached its maximum stockpile expansion.' };
+  if (settlement.stores.timber < 8 || settlement.stores.scrap < 4) return { ok: false as const, message: 'Storage expansion requires 8 timber and 4 scrap in the camp stockpile.' };
+  settlement.stores.timber -= 8; settlement.stores.scrap -= 4;
+  settlement.workOrder = { kind, progressHours: 0 };
+  return { ok: true as const, message: 'Builder started the storage extension. It will add 30 storage capacity after 6 in-game hours.' };
+}
+
+export function advanceSettlementWork(world: World, gameHours: number) {
+  if (!Number.isFinite(gameHours) || gameHours <= 0) return;
+  for (const settlement of world.settlements ?? []) {
+    const order = settlement.workOrder;
+    if (!order) continue;
+    const requiredDuty = order.kind === 'fabricate_components' ? 'mechanic' : 'builder';
+    if (!settlement.residentIds.some((id) => world.npcs.find((npc) => npc.id === id)?.settlementDuty === requiredDuty)) continue;
+    order.progressHours += gameHours;
+    if (order.kind === 'fabricate_components') {
+      while (order.progressHours >= 4) {
+        const stored = Object.values(settlement.stores).reduce((sum, amount) => sum + amount, 0);
+        if (settlement.stores.scrap < 3 || stored >= settlement.storageCapacity) { order.progressHours = Math.min(order.progressHours, 4); break; }
+        settlement.stores.scrap -= 3; settlement.stores.components += 1; order.progressHours -= 4;
+      }
+    } else if (order.kind === 'expand_storage' && order.progressHours >= 6) {
+      settlement.storageCapacity = Math.min(120, settlement.storageCapacity + 30);
+      settlement.workOrder = undefined;
+    }
+  }
+}

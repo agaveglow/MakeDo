@@ -227,6 +227,8 @@ export interface Npc {
   recruitmentStatus?: 'unrecruited' | 'recruited' | 'settled';
   /** Settlement the survivor currently lives at, when assigned. */
   settlementId?: string;
+  /** Optional specialist duty assigned while living at a player camp. */
+  settlementDuty?: 'idle' | 'mechanic' | 'builder';
   /** Stable order in the player's travelling group. */
   recruitmentOrder?: number;
 }
@@ -272,6 +274,7 @@ export interface Settlement {
   id: string; name: string; x: number; z: number; radius: number;
   tier: 'camp'; foundedAtHours: number; shelterBuilt: boolean; shelterCapacity: number; residentIds: string[];
   stores: SettlementStores; storageCapacity: number;
+  workOrder?: { kind: 'fabricate_components' | 'expand_storage'; progressHours: number };
 }
 
 export interface World {
