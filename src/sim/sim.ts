@@ -85,11 +85,13 @@ export class Sim {
     const world = savedState?.world ?? generateWorld(seed);
     this.state = savedState ?? {
       world,
-      player: { x: world.spawn.x, z: world.spawn.z, rot: world.spawn.rot, speed: 0, inventory: { scrap: 0, timber: 0, components: 0, parts: [], modules: [] } },
+      player: { x: world.spawn.x, z: world.spawn.z, rot: world.spawn.rot, speed: 0, inventory: { scrap: 0, timber: 0, components: 0, fuel: 0, parts: [], modules: [] } },
       clock: RULES.startHour,
       circuit: newCircuitBoard(),
+      generator: { running: false, fuelHours: 0 },
     };
     this.state.circuit ??= newCircuitBoard();
+    this.state.generator ??= { running: false, fuelHours: 0 };
     this.statics = buildStaticColliders(world);
     this.physics = new Physics(world, this.statics, RULES.dt);
     // Recreate the physics joint as well as the saved tow-link data.
@@ -153,6 +155,7 @@ export class Sim {
     s.clock += dt * RULES.gameHoursPerSecond;
 
     this.time += dt;
+    this.updateGenerator(dt);
 
     if (this.wantInteract) {
       this.wantInteract = false;
@@ -345,6 +348,7 @@ export class Sim {
         return;
       }
       if (this.useElectronicsBench()) return;
+      if (this.useGenerator()) return;
       if (this.useWorkbench()) return;
     }
     if (p.inVehicle) {
@@ -365,6 +369,61 @@ export class Sim {
       p.inVehicle = v.id;
       this.drive = { throttle: 0, steer: 0, handbrake: false };
     }
+  }
+
+  private nearestGenerator(): Station | undefined {
+    const p = this.state.player;
+    let best: Station | undefined;
+    let bestD = 1.9;
+    for (const station of this.state.world.stations) {
+      if (station.kind !== 'generator') continue;
+      const d = Math.hypot(p.x - station.x, p.z - station.z);
+      if (d < bestD) { best = station; bestD = d; }
+    }
+    return best;
+  }
+
+  private useGenerator(): boolean {
+    if (!this.nearestGenerator()) return false;
+    const generator = this.state.generator;
+    if (generator.running) {
+      generator.running = false;
+      return true;
+    }
+    const battery = this.state.circuit.components.find((part) => part.kind === 'battery');
+    if (battery && (battery.charge ?? 1) >= 1) return true;
+    if (generator.fuelHours <= 0) {
+      if (this.state.player.inventory.fuel < 1) return true;
+      this.state.player.inventory.fuel--;
+      generator.fuelHours += 2;
+    }
+    generator.running = true;
+    return true;
+  }
+
+  private updateGenerator(dt: number) {
+    const gameHours = dt * RULES.gameHoursPerSecond;
+    const battery = this.state.circuit.components.find((part) => part.kind === 'battery');
+    if (battery && this.state.circuit.lastTest?.status === 'powered') {
+      battery.charge = Math.max(0, (battery.charge ?? 1) - gameHours * 0.15);
+    }
+    if (!this.state.generator.running) return;
+    this.state.generator.fuelHours = Math.max(0, this.state.generator.fuelHours - gameHours);
+    if (battery) battery.charge = Math.min(1, (battery.charge ?? 1) + gameHours * 0.5);
+    if (this.state.generator.fuelHours <= 0) this.state.generator.running = false;
+    if (battery && (battery.charge ?? 1) < 0.05 && this.state.circuit.lastTest?.status === 'powered') {
+      this.state.circuit.lastTest = testCircuit(this.state.circuit, this.state.clock);
+    }
+  }
+
+  private generatorHint(): string | undefined {
+    if (!this.nearestGenerator()) return undefined;
+    const generator = this.state.generator;
+    const battery = this.state.circuit.components.find((part) => part.kind === 'battery');
+    if (generator.running) return `Stop generator (${generator.fuelHours.toFixed(1)} in-game hours fuel remaining)`;
+    if (battery && (battery.charge ?? 1) >= 0.999) return 'Generator idle: circuit battery is fully charged';
+    if (generator.fuelHours <= 0 && this.state.player.inventory.fuel < 1) return 'Generator: collect a fuel can';
+    return `Start generator (${generator.fuelHours.toFixed(1)} hours stored)`;
   }
 
   private nearestElectronicsBench(): Station | undefined {
@@ -702,6 +761,8 @@ export class Sim {
     }
     const electronics = this.electronicsHint();
     if (electronics.length) return electronics;
+    const generator = this.generatorHint();
+    if (generator) { out.push({ control: 'interact', text: generator }); return out; }
     const bench = this.workbenchHint();
     if (bench) { out.push({ control: 'interact', text: bench }); return out; }
     const v = this.nearestDrivable();
