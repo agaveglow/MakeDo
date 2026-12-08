@@ -404,7 +404,17 @@ export class Sim {
       return true;
     }
 
-    // With no recovered item selected, E removes the next installed module or part.
+    // With no recovered item selected, remove small service parts first.
+    const slots = ['battery', 'exhaust', 'brakePads', 'caliper'] as const;
+    for (const slot of slots) {
+      const part = target.parts[slot];
+      if (!part) continue;
+      p.inventory.parts.push({ ...part });
+      target.parts[slot] = null;
+      target.rev++;
+      return true;
+    }
+    // Major modules can then be stripped individually, with wheel positions preserved.
     for (const i of [0, 1, 2, 3] as const) {
       const wheel = target.wheels[i];
       if (!wheel) continue;
@@ -418,15 +428,6 @@ export class Sim {
       if (!module) continue;
       p.inventory.modules.push({ ref: { ...module } });
       target[slot] = null;
-      target.rev++;
-      return true;
-    }
-    const slots = ['battery', 'exhaust', 'brakePads', 'caliper'] as const;
-    for (const slot of slots) {
-      const part = target.parts[slot];
-      if (!part) continue;
-      p.inventory.parts.push({ ...part });
-      target.parts[slot] = null;
       target.rev++;
       return true;
     }
@@ -458,14 +459,14 @@ export class Sim {
     if (module) return `Fit or swap ${MODULES[module.ref.def].name} on ${called(target)}`;
     const part = this.state.player.inventory.parts[0];
     if (part) return `Fit or swap ${PARTS[part.def].name} on ${called(target)}`;
+    const serviceSlot = (['battery', 'exhaust', 'brakePads', 'caliper'] as const).find((key) => !!target.parts[key]);
+    if (serviceSlot) return `Remove ${PARTS[target.parts[serviceSlot]!.def].name} from ${called(target)}`;
     const wheel = target.wheels.find(Boolean);
     if (wheel) return `Remove ${MODULES[wheel.def].name} from ${called(target)}`;
     for (const slot of ['engine', 'drivetrain', 'body'] as const) {
       const item = target[slot];
       if (item) return `Remove ${MODULES[item.def].name} from ${called(target)}`;
     }
-    const serviceSlot = (['battery', 'exhaust', 'brakePads', 'caliper'] as const).find((key) => !!target.parts[key]);
-    if (serviceSlot) return `Remove ${PARTS[target.parts[serviceSlot]!.def].name} from ${called(target)}`;
     return 'Workbench: no removable components fitted';
   }
 
