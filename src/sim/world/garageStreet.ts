@@ -16,6 +16,7 @@
 // Everything is placeholder blocks. Sizes in metres.
 
 import { createRng } from '../rng';
+import { instantiateWorldObject } from '../data/worldObjects';
 import type { Block, Ground, Npc, PaletteKey, Place, Plot, Station, Vehicle, World } from '../types';
 import { deadBoxVan, tomaszCab, townRig, wrecks } from './rigs';
 
@@ -36,6 +37,9 @@ export function buildGarageStreet(seed: number): World {
   // The street is hand-built and ignores the seed for now (real generation comes in 0.7).
   // Small decorative scatter still uses a seeded RNG, fixed so the street never changes.
   const rng = createRng(0x9a4a6e);
+  const objects = [
+    instantiateWorldObject('portableRadio', 'yard-radio-001', createRng(seed ^ 0x52414449), { x: 56.1, z: -26.3, y: 0.92 }),
+  ];
 
   const ground: Ground[] = [];
   const blocks: Block[] = [];
@@ -260,6 +264,9 @@ export function buildGarageStreet(seed: number): World {
   add({ x: 64.5, z: -28.5, w: 0.9, h: 0.9, d: 0.9, color: 'ink' });
   add({ x: 62.5, z: -29.2, w: 1.8, h: 0.7, d: 1.3, rot: 0.3, color: 'rust' });
 
+  // A damaged radio sits on a work surface: the first component-level salvage target.
+  add({ id: 'yard-radio-visual', x: 56.1, z: -26.3, y: 0.92, w: 0.28, h: 0.14, d: 0.18, color: 'ink', solid: false });
+
   // Your dead box-van rig, in the middle of the yard.
   vehicles.push(deadBoxVan({ id: 'van', x: yardCx + 1, z: -18, rot: 0 }));
 
@@ -384,6 +391,7 @@ export function buildGarageStreet(seed: number): World {
     vehicles,
     npcs,
     salvage,
+    objects,
     // Dropped off just inside your yard gate, looking at the dead van.
     spawn: { x: 52, z: -10, rot: Math.PI },
   };
