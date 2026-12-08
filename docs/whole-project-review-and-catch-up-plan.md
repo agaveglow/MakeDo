@@ -123,6 +123,23 @@ Catch-up work:
 - Add keyboard-only menu navigation and focus states.
 - Add ambient world audio and feedback for tools, vehicles, devices and machines; implement radio playback as a separate, safe audio milestone.
 
+
+### World-generation direction: dispersed population and player-chosen starts
+
+The long-term world model must not assume a pre-built town with most NPCs gathered around the player. Generated regions should distribute people and groups across the landscape: isolated survivors, roadside camps, abandoned properties, remote workshops, small settlements and travelling groups. NPC discovery, trust and recruitment should be part of exploration. Recruits can later be brought to player-created settlements, assigned roles and supported with shelter, facilities, resources and infrastructure. Existing authored places such as Graft remain useful legacy/special locations, not the mandatory template for every generated region.
+
+New-world creation must also separate **world identity**, **generation settings** and **player starting location**. The player should be able to:
+- Choose a generated or discovered starting site, or ask the generator to choose one.
+- Compare starting-site factors such as nearby resources, salvage, shelter, structures, roads, water, infrastructure, NPC presence, environmental difficulty and distance from points of interest.
+- Configure preferred start conditions and challenge, or use balanced/default settings.
+- Choose a generation preset or customise world-generation parameters.
+- Preview the generated region and starting conditions before creating the save.
+- Enter a seed, roll a random seed, retain a seed library, and import/export/share seed configurations.
+
+A seed must not encode the player's start choice. The same seed and generation version should reproduce the same underlying world; different starting locations and player-start preferences should allow distinct playthroughs in that world. Store the seed, generation version, full generation settings and selected start descriptor in the world/save metadata. Imported seed configurations should be validated and versioned; importing a seed is distinct from importing a complete save.
+
+This is a planned architecture, not a claim that the current two authored presets already support these options.
+
 ## 3. Highest-priority catch-up milestones
 
 ### C0 — Audit, stability and coherent foundation
@@ -136,6 +153,10 @@ Catch-up work:
 ### C1 — Bring the old world up to the current systems
 - [x] Add a recoverable network recorder and powered eight-port switch to Moorland, alongside its existing camera and patch-lead salvage.
 - [ ] Bring remaining salvage, service and exploration opportunities into closer parity between maps.
+- [ ] Add a generation profile system for region scale, terrain/biome mix, roads, structures, resources, NPC/group density and settlement distribution.
+- [ ] Add player-selected or generator-selected starting locations with a preview and meaningful site factors.
+- [ ] Add custom start preferences and balanced/challenge presets.
+- [ ] Add seed entry, random seed generation, saved seed library, and validated seed import/export, distinct from full save import/export.
 - [ ] Add a more substantial explorable district to both presets.
 - [ ] Add meaningful interior/exploration spaces and landmark navigation.
 - [ ] Ensure salvage and component ecosystems support the full set of current devices.
