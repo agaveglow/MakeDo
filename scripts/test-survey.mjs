@@ -51,6 +51,14 @@ try {
   assert.equal(SAVE_VERSION, 10);
   assert.equal(restored.state.surveys.length, 1, 'survey history should survive save parsing');
   assert.equal(restored.state.surveys[0].instrumentId, HAND_SCANNER.id);
+  const legacyV9 = JSON.parse(JSON.stringify(saved));
+  legacyV9.version = 9;
+  delete legacyV9.state.player.inventory.cables;
+  delete legacyV9.state.world.networkLinks;
+  const migratedV9 = parseSave(JSON.stringify(legacyV9));
+  assert.ok(migratedV9, 'version 9 saves should migrate into the cable-aware format');
+  assert.equal(migratedV9.state.player.inventory.cables, 0);
+  assert.deepEqual(migratedV9.state.world.networkLinks, []);
   const legacyV8 = JSON.parse(JSON.stringify(saved));
   legacyV8.version = 8;
   const migratedV8 = parseSave(JSON.stringify(legacyV8));
