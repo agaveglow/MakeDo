@@ -87,7 +87,7 @@ async function start() {
   hud.innerHTML = `
     <div class="clock panel"><span class="day heading"></span><span class="time"></span><span class="mood"></span></div>
     <div class="place panel"></div>
-    <div class="inventory panel">Materials: <span class="inventory-count"></span></div>
+    <div class="inventory panel">Materials: <span class="inventory-count"></span><span class="parts-count"></span></div>
     <div class="help panel walk-help">
       ${k('forward')}${k('left')}${k('back')}${k('right')} walk &nbsp; ${k('run')} run &nbsp;
       mouse or <kbd>←</kbd><kbd>→</kbd> look &nbsp; <kbd>Esc</kbd> free the mouse
@@ -116,6 +116,7 @@ async function start() {
   const elMood = q('.mood');
   const elPlace = q('.place');
   const elInventory = q('.inventory-count');
+  const elParts = q('.parts-count');
   const elClick = q('.click-to-play');
   const elWalkHelp = q('.walk-help');
   const elDriveHelp = q('.drive-help');
@@ -186,6 +187,7 @@ async function start() {
       });
     }
     if (input.pressed('interact')) sim.send({ type: 'interact' });
+    if (input.pressed('inspect')) sim.send({ type: 'inspect' });
     if (input.pressed('tow')) sim.send({ type: 'tow' });
     input.endFrame();
 
@@ -280,6 +282,7 @@ async function start() {
     elMood.textContent = light.name;
     const bag = p.inventory;
     elInventory.textContent = `Scrap ${bag.scrap} · Timber ${bag.timber} · Components ${bag.components}`;
+    elParts.textContent = bag.parts.length ? ` · Recovered parts ${bag.parts.length}` : '';
     const placeName = sim.placeAtPlayer()?.name ?? 'Outskirts of Graft';
     if (placeName !== lastPlace) {
       elPlace.textContent = placeName;
