@@ -31,6 +31,11 @@ try {
   const first = writeSaveSlot(storage, 'slot-a', 'First world', save);
   assert.equal(first.name, 'First world');
   assert.equal(first.seed, 90210);
+  assert.deepEqual(first.modIds, ['base-pack', 'radio-pack'], 'slot metadata includes required mod IDs');
+  const legacySlot = JSON.parse(storage.getItem('makedo.slot.v1.slot-a'));
+  delete legacySlot.metadata.modIds;
+  storage.setItem('makedo.slot.v1.slot-a', JSON.stringify(legacySlot));
+  assert.deepEqual(listSaveSlots(storage)[0].modIds, ['base-pack', 'radio-pack'], 'older slot metadata recovers mod IDs from its save payload');
   assert.equal(listSaveSlots(storage).length, 1);
   const loaded = readSaveSlot(storage, 'slot-a');
   assert.ok(loaded);
