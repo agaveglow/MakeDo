@@ -148,6 +148,18 @@ async function start() {
     <div class="inventory panel">Materials: <span class="inventory-count"></span><span class="parts-count"></span></div>
     <div class="survey-readout panel hidden"></div>
     <button class="menu-button" type="button">MENU</button>
+    <div class="touch-controls hidden" aria-label="Touch game controls">
+      <div class="touch-stick" aria-label="Movement joystick"><div class="touch-stick-knob"></div></div>
+      <div class="touch-actions">
+        <button type="button" data-touch-control="interact">USE</button>
+        <button type="button" data-touch-control="inspect">INSPECT</button>
+        <button type="button" data-touch-control="survey">SCAN</button>
+        <button type="button" data-touch-control="handbrake">BRAKE</button>
+        <button type="button" data-touch-control="buildMode">BUILD</button>
+        <button type="button" data-touch-control="buildPlace">PLACE</button>
+        <button type="button" data-touch-control="buildDismantle">REMOVE</button>
+      </div>
+    </div>
     <div class="construction-panel panel hidden"><strong>BUILD MODE</strong><div class="construction-piece">1 Timber wall · 2 Timber floor · 3 Support post · 4 Scrap panel</div><div>Z / C rotate · P place · F inspect parts · N/M select · L repair · K remove · J replace · U repair piece · X dismantle · B exit</div><div class="construction-status">Select a piece and place it in front of you.</div><div class="construction-feedback" aria-live="polite"></div></div>
     <div class="world-menu panel hidden">
       <h2>WORLD MANAGEMENT</h2>
@@ -238,8 +250,64 @@ async function start() {
   const elWorldMenu = q('.world-menu');
   const elSaveSlots = q('.save-slots');
   let menuOpen = false;
+  let gameStarted = false;
   let suppressExitSave = false;
   const elClick = q('.click-to-play');
+  const elTouchControls = q('.touch-controls');
+  const elTouchStick = q('.touch-stick');
+  const elTouchKnob = q('.touch-stick-knob');
+  const touchControlNames = ['interact', 'inspect', 'survey', 'handbrake', 'buildMode', 'buildPlace', 'buildDismantle'] as const;
+  for (const control of touchControlNames) {
+    const button = hud.querySelector(`[data-touch-control="${control}"]`);
+    if (!button) continue;
+    button.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      (button as HTMLElement).setPointerCapture?.((event as PointerEvent).pointerId);
+      input.setTouchControl(control, true);
+    });
+    const release = () => input.setTouchControl(control, false);
+    button.addEventListener('pointerup', release);
+    button.addEventListener('pointercancel', release);
+    button.addEventListener('lostpointercapture', release);
+  }
+  let stickPointer: number | undefined;
+  const updateStick = (event: PointerEvent) => {
+    const rect = elTouchStick.getBoundingClientRect();
+    const radius = Math.max(1, Math.min(rect.width, rect.height) * 0.36);
+    const dx = event.clientX - (rect.left + rect.width / 2);
+    const dy = event.clientY - (rect.top + rect.height / 2);
+    const length = Math.hypot(dx, dy);
+    const scale = length > radius ? radius / length : 1;
+    const x = dx * scale;
+    const y = dy * scale;
+    elTouchKnob.style.transform = `translate(${x}px, ${y}px)`;
+    input.setTouchAxes(x / radius, y / radius);
+  };
+  elTouchStick.addEventListener('pointerdown', (event) => {
+    const pointer = event as PointerEvent;
+    pointer.preventDefault();
+    stickPointer = pointer.pointerId;
+    elTouchStick.setPointerCapture(pointer.pointerId);
+    updateStick(pointer);
+  });
+  elTouchStick.addEventListener('pointermove', (event) => {
+    const pointer = event as PointerEvent;
+    if (pointer.pointerId === stickPointer) updateStick(pointer);
+  });
+  const releaseStick = (event: PointerEvent) => {
+    if (event.pointerId !== stickPointer) return;
+    stickPointer = undefined;
+    input.setTouchAxes(0, 0);
+    elTouchKnob.style.transform = 'translate(0px, 0px)';
+  };
+  elTouchStick.addEventListener('pointerup', releaseStick);
+  elTouchStick.addEventListener('pointercancel', releaseStick);
+  elTouchStick.addEventListener('lostpointercapture', releaseStick);
+  elClick.addEventListener('click', () => {
+    gameStarted = true;
+    elClick.classList.add('hidden');
+    if (matchMedia('(pointer: fine)').matches) renderer.domElement.requestPointerLock?.();
+  });
   const elWalkHelp = q('.walk-help');
   const elDriveHelp = q('.drive-help');
   const elPrompt = q('.prompt');
@@ -1086,7 +1154,9 @@ async function start() {
       elPlace.textContent = placeName;
       lastPlace = placeName;
     }
-    elClick.classList.toggle('hidden', input.locked);
+    if (input.locked) gameStarted = true;
+    elClick.classList.toggle('hidden', gameStarted);
+    elTouchControls.classList.toggle('hidden', !gameStarted || !matchMedia('(pointer: coarse)').matches || menuOpen);
     elWalkHelp.classList.toggle('hidden', inCab);
     elDriveHelp.classList.toggle('hidden', !inCab);
 
