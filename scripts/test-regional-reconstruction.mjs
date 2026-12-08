@@ -33,10 +33,24 @@ try {
   assert.equal(clear.changes.find((x) => x.entityId === 'protected-cable').action, 'preserve');
 
   const authoredWorld = buildGarageStreet(551);
-  authoredWorld.blocks.push({ id: 'player-build:test-wall', x: 0, z: 0, w: 1, h: 2, d: 0.2, color: 'teal' });
+  authoredWorld.blocks.push(
+    { id: 'player-build:test-wall', x: 0, z: 0, w: 1, h: 2, d: 0.2, color: 'teal' },
+    { id: 'legacy-unclassified-wall', x: 1, z: 0, w: 1, h: 2, d: 0.2, color: 'teal' },
+    { id: 'procedural-rock', x: 2, z: 0, w: 1, h: 1, d: 1, color: 'moor', regionalProvenance: 'generated' },
+    { id: 'sealed-landmark', x: 3, z: 0, w: 1, h: 2, d: 0.2, color: 'gritstone', regionalProvenance: 'protected' },
+  );
+  authoredWorld.ground.push({ id: 'procedural-terrain-cell', x: 0, z: 0, w: 2, d: 2, color: 'moor', layer: 0, regionalProvenance: 'generated' });
   const indexed = createSurveyTargets(authoredWorld);
   assert.equal(indexed.find((entity) => entity.id === 'player-build:test-wall').provenance, 'player',
     'player construction must be protected from regional operations');
+  assert.equal(indexed.find((entity) => entity.id === 'legacy-unclassified-wall').provenance, 'authored',
+    'legacy and unclassified map blocks must default to authored, never disposable');
+  assert.equal(indexed.find((entity) => entity.id === 'procedural-rock').provenance, 'generated',
+    'only explicitly marked procedural blocks may be regenerated');
+  assert.equal(indexed.find((entity) => entity.id === 'sealed-landmark').provenance, 'protected',
+    'explicitly protected map blocks remain protected');
+  assert.equal(indexed.find((entity) => entity.id === 'procedural-terrain-cell').provenance, 'generated',
+    'terrain is regenerable only when its builder explicitly marks it generated');
   assert.equal(indexed.find((entity) => entity.id === 'cafe').provenance, 'authored',
     'named story landmarks must be protected from regional operations');
   assert.equal(indexed.find((entity) => entity.id === 'yard-radio-001').provenance, 'authored',
