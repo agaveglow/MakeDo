@@ -22,7 +22,7 @@ Then open http://localhost:5173 in your browser and click the page to start. Pro
 - Towing: back the van up to the front of a stranded rig (within 4.5 m), get out, stand by the van's back or the rig's front and press **R** to hook up the rope. **R** again unhooks it. Towing caps you at 27 mph and doubles fuel use.
 - `npm run check` checks the code for type errors; `npm run test:electronics` runs circuit-solver regression checks; `npm run build` runs the type check and creates the production bundle.
 - GitHub Actions runs both checks on pushes to the development branch and pull requests to `main`.
-- Browser saves use local storage on this device and browser. Clearing site data removes the save; saves do not yet sync between devices. Save format v5 stores salvage, recovered vehicle modules and the electronics bench circuit; v3 and v4 saves migrate automatically.
+- Browser saves use local storage on this device and browser. Clearing site data removes the save; saves do not yet sync between devices. Save format v6 stores salvage, recovered vehicle modules, the electronics circuit and generator fuel/state; v3–v5 saves migrate automatically.
 
 ## Developer testing shortcut
 
@@ -39,7 +39,7 @@ For testing in the browser console: `__makedo.sim.state` shows the game state, `
 
 ### Electronics bench
 
-Collect loose electronic components, then use the electronics bench in the yard:
+Collect loose electronic components and fuel cans, then use the electronics bench and generator in the yard:
 
 - **E** fits the next component: 12 V battery, toggle switch, 50 mA fuse, 470 Ω resistor and indicator LED. Each costs one recovered component from the salvage stock.
 - **Q** selects the source component; **G** selects the target component.
@@ -48,6 +48,13 @@ Collect loose electronic components, then use the electronics bench in the yard:
 - **F** tests continuity, switch state, LED polarity, battery charge, current limiting and fuse protection.
 
 A complete working circuit is a closed loop from battery positive, through the switch, fuse, resistor and LED, back to battery negative. The circuit and its wiring persist in the v5 save.
+
+### Generator and battery charging
+
+- Collect the two fuel cans beside the salvaged generator.
+- Press **E** at the generator to start or stop it. Each can provides two in-game hours of runtime.
+- While running, the generator charges the electronics-board battery. A circuit left powered slowly drains its battery; the generator can replenish it.
+- The generator stops automatically when its fuel is exhausted or the board battery is full.
 
 ### Wreck salvage
 
