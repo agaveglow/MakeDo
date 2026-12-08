@@ -152,6 +152,24 @@ export function constructionCollisionParts(block: Block): ConstructionCollisionP
   return parts;
 }
 
+/** The installed members that physically transfer attachment forces between pieces. */
+const connectionMembers: Record<ConstructionPieceKind, string[]> = {
+  'timber-wall': ['frame', 'fixings'],
+  'timber-floor': ['joists', 'fixings'],
+  'timber-post': ['post', 'base-fixing'],
+  'scrap-panel': ['sheet', 'mounts'],
+};
+
+function canTransferConnection(block: Block): boolean {
+  const kind = constructionKindFromId(block.id);
+  if (!kind || block.construction?.collapsed) return false;
+  const components = block.construction?.components;
+  return connectionMembers[kind].every((id) => {
+    const part = components?.find((candidate) => candidate.id === id);
+    return part ? part.installed !== false && part.condition >= 20 : (block.construction?.condition ?? 100) >= 20;
+  });
+}
+
 /** Rebuild physical attachments and propagate support from ground-contact foundations. */
 export function refreshConstructionConnections(blocks: Block[]): void {
   const built = blocks.filter((block) => constructionKindFromId(block.id));
@@ -164,6 +182,9 @@ export function refreshConstructionConnections(blocks: Block[]): void {
       const verticalOverlap = Math.min(blockBottom + block.h, otherBottom + other.h) -
         Math.max(blockBottom, otherBottom);
       const verticalGap = Math.max(otherBottom - (blockBottom + block.h), blockBottom - (otherBottom + other.h), 0);
+      // Geometric proximity alone is not a structural joint: both assemblies need
+      // their load-transfer members and fixings installed and serviceable.
+      if (!canTransferConnection(block) || !canTransferConnection(other)) return false;
       const sideContact = verticalOverlap > 0.05 && edgeDistance(block, other) <= 0.24;
       const stackedContact = verticalGap <= 0.16 && footprintsOverlap(block, other);
       return sideContact || stackedContact;
