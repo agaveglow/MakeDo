@@ -12,7 +12,7 @@ import { Physics, bodyYaw, initPhysics } from './physics';
 import type { Action, GameState, Hint, Place, SalvagePile, Station, Vehicle } from './types';
 import { generateWorld } from './world/generate';
 import { createSurveyTargets, HAND_SCANNER, performSurvey } from './survey';
-import { checkConstructionPlacement, CONSTRUCTION_PIECES, constructionKindFromId, constructionRefund, createConstructionBlock, refreshConstructionConnections, type ConstructionPieceKind } from './construction';
+import { checkConstructionPlacement, CONSTRUCTION_PIECES, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, type ConstructionPieceKind } from './construction';
 
 export const RULES = {
   walkSpeed: 3.4, // m/s
@@ -168,6 +168,35 @@ export class Sim {
     this.physics.removeConstructionBlock(nearest.block.id);
     this.statics = buildStaticColliders(this.state.world);
     return { ok: true as const, message: 'Dismantled ' + CONSTRUCTION_PIECES[kind].label + ' · recovered ' + refund.amount + ' ' + refund.material + '.', block: nearest.block };
+  }
+
+  /** Apply wear or impact damage to a specific player-built component. */
+  damageConstruction(id: string, amount: number) {
+    const block = this.state.world.blocks.find((candidate) => candidate.id === id && constructionKindFromId(candidate.id));
+    if (!block) return { ok: false as const, message: 'Player-built component not found.' };
+    const condition = damageConstruction(block, amount);
+    refreshConstructionConnections(this.state.world.blocks);
+    return { ok: true as const, condition, message: 'Component condition: ' + condition + '%. ' + (condition < 20 ? 'Structural support compromised.' : ' ') };
+  }
+
+  /** Repair the nearest damaged component using one unit of its original material. */
+  repairNearestConstruction(maxDistance = 4.5) {
+    const player = this.state.player;
+    const nearest = this.state.world.blocks
+      .filter((block) => constructionKindFromId(block.id))
+      .map((block) => ({ block, distance: Math.hypot(block.x - player.x, block.z - player.z) }))
+      .sort((a, b) => a.distance - b.distance)[0];
+    if (!nearest || nearest.distance > maxDistance) return { ok: false as const, message: 'No player-built component is close enough to repair.' };
+    const result = repairConstruction(nearest.block);
+    if (!result.ok || !result.material) return { ok: false as const, message: result.reason ?? 'Repair unavailable.' };
+    if (this.state.player.inventory[result.material] < 1) {
+      // Roll back the condition change when the required material is unavailable.
+      nearest.block.construction!.condition = Math.max(0, result.condition - 25);
+      return { ok: false as const, message: 'Need 1 ' + result.material + ' to repair this component.' };
+    }
+    this.state.player.inventory[result.material] -= 1;
+    refreshConstructionConnections(this.state.world.blocks);
+    return { ok: true as const, condition: result.condition, message: 'Repaired component to ' + result.condition + '% · used 1 ' + result.material + '.' };
   }
 
   /** Queue an action from a player. */
