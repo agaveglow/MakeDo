@@ -9,9 +9,10 @@ const server = await createServer({
 });
 
 try {
-  const [{ WORLD_OBJECTS, instantiateWorldObject }, { createRng }] = await Promise.all([
+  const [{ WORLD_OBJECTS, instantiateWorldObject }, { createRng }, { generateWorld }] = await Promise.all([
     server.ssrLoadModule('/src/sim/data/worldObjects.ts'),
     server.ssrLoadModule('/src/sim/rng.ts'),
+    server.ssrLoadModule('/src/sim/world/generate.ts'),
   ]);
 
   assert.ok(Object.keys(WORLD_OBJECTS).length >= 5, 'object catalogue should cover several families');
@@ -20,6 +21,12 @@ try {
   assert.equal(WORLD_OBJECTS.desktopComputer.family, 'computer');
   assert.equal(WORLD_OBJECTS.securityCamera.family, 'security');
   assert.equal(WORLD_OBJECTS.fieldSidearm.family, 'weapon');
+
+  const worldA = generateWorld(4455);
+  const worldARepeat = generateWorld(4455);
+  const worldB = generateWorld(4456);
+  assert.deepEqual(worldA.blocks, worldARepeat.blocks, 'same seed should reproduce the same authored district dressing');
+  assert.notDeepEqual(worldA.blocks, worldB.blocks, 'different seeds should vary the district dressing');
 
   const a = instantiateWorldObject('portableRadio', 'radio-a', createRng(12345));
   const b = instantiateWorldObject('portableRadio', 'radio-a', createRng(12345));
