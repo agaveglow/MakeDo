@@ -3,7 +3,7 @@
 
 import { createRng } from '../rng';
 import { instantiateWorldObject, WORLD_OBJECTS, type WorldObjectArchetype } from '../data/worldObjects';
-import type { Block, Ground, PaletteKey, Place, Plot, Station, World } from '../types';
+import type { Block, Ground, Npc, PaletteKey, Place, Plot, Station, World } from '../types';
 import { deadBoxVan, wrecks } from './rigs';
 
 export function buildMoorlandDepot(seed: number, modArchetypes: WorldObjectArchetype[] = []): World {
