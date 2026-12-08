@@ -97,7 +97,7 @@ function blockObject(b: Block): THREE.Object3D {
   if(b.roof==='gable'){const roof=gableRoof(b.w+0.5,Math.min(3,b.d*0.32),b.d+0.6,b.roofColor??'slate');roof.position.y=b.h;g.add(roof);
     const chimney=box(0.55,1.25,0.55,'slate');chimney.position.set(b.w/2-0.85,b.h+0.5,-b.d*0.18);g.add(chimney);
   } else if(b.roof==='flat'){const lip=box(b.w+0.3,0.3,b.d+0.3,b.roofColor??'slate');lip.position.y=b.h;g.add(lip);}
-  if(b.roof&&b.roof!=='none'&&b.w>4&&b.h>2){
+  if((b.roof&&b.roof!=='none'||b.w>5.5)&&b.w>4&&b.h>2&&b.d>1.5){
     const fz=b.d/2+0.035;
     for(const side of [-1,1]){const pier=box(0.18,b.h*0.88,0.16,'slate');pier.position.set(side*(b.w/2-0.16),b.h*0.44,fz);g.add(pier);}
     const plinth=box(b.w+0.12,0.18,b.d+0.12,'slate');plinth.position.y=0.08;g.add(plinth);
