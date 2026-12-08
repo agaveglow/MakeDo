@@ -20,7 +20,7 @@ import { lightingAt } from './palette';
 import { RopeView } from './rope';
 import { buildRig } from './rigView';
 import { buildCircuitView, disposeCircuitView } from './circuitView';
-import { buildBlockVisual, buildWorldView, personObject } from './worldView';
+import { buildBlockVisual, buildWorldView, highlightConstructionComponent, personObject } from './worldView';
 
 const SEED = 1;
 const MPH = 2.237; // m/s to miles per hour
@@ -664,6 +664,14 @@ async function start() {
   let inspectedConstructionId: string | null = null;
   let inspectedConstructionComponents: { id: string; label: string; material: 'timber' | 'scrap'; condition: number }[] = [];
   let inspectedConstructionIndex = 0;
+  function updateConstructionHighlight() {
+    const visual = inspectedConstructionId ? constructionVisuals.get(inspectedConstructionId) : undefined;
+    for (const [id, candidate] of constructionVisuals) {
+      if (id !== inspectedConstructionId) highlightConstructionComponent(candidate);
+    }
+    const selected = inspectedConstructionComponents[inspectedConstructionIndex];
+    if (visual) highlightConstructionComponent(visual, selected?.id);
+  }
   function renderConstructionInspection(message?: string) {
     const selected = inspectedConstructionComponents[inspectedConstructionIndex];
     const selectionLine = selected
@@ -678,12 +686,14 @@ async function start() {
       inspectedConstructionId = null;
       inspectedConstructionComponents = [];
       inspectedConstructionIndex = 0;
+      updateConstructionHighlight();
       return;
     }
     inspectedConstructionId = result.blockId;
     inspectedConstructionComponents = result.components;
     inspectedConstructionIndex = Math.min(inspectedConstructionIndex, Math.max(0, inspectedConstructionComponents.length - 1));
     renderConstructionInspection(result.message);
+    updateConstructionHighlight();
   }
   function moveConstructionPart(direction: number) {
     if (!inspectedConstructionId || inspectedConstructionComponents.length === 0) {
@@ -692,6 +702,7 @@ async function start() {
     }
     inspectedConstructionIndex = (inspectedConstructionIndex + direction + inspectedConstructionComponents.length) % inspectedConstructionComponents.length;
     renderConstructionInspection('Subcomponent selected');
+    updateConstructionHighlight();
   }
   function repairSelectedConstructionPart() {
     const selected = inspectedConstructionComponents[inspectedConstructionIndex];
@@ -762,6 +773,12 @@ async function start() {
       const visual = constructionVisuals.get(result.block.id);
       if (visual) view.root.remove(visual);
       constructionVisuals.delete(result.block.id);
+      if (inspectedConstructionId === result.block.id) {
+        inspectedConstructionId = null;
+        inspectedConstructionComponents = [];
+        inspectedConstructionIndex = 0;
+        updateConstructionHighlight();
+      }
     }
   }
 
