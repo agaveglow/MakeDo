@@ -113,9 +113,7 @@ export class Sim {
     this.physics = new Physics(physicsWorld, buildStaticColliders(physicsWorld), RULES.dt);
     for (const block of world.blocks) {
       if (block.id.startsWith('player-build:') && !block.construction?.collapsed && block.solid !== false && block.shape !== 'hill' && (block.y ?? 0) <= 1.8) {
-        this.physics.addConstructionBlock(block.id, {
-          x: block.x, z: block.z, hw: block.w / 2, hd: block.d / 2, rot: block.rot ?? 0,
-        }, block.h);
+        this.physics.addConstructionBlock(block);
       }
     }
     // Recreate the physics joint as well as the saved tow-link data.
@@ -157,7 +155,7 @@ export class Sim {
     this.state.world.blocks.push(block);
     refreshConstructionConnections(this.state.world.blocks);
     this.statics = buildStaticColliders(this.state.world);
-    if (block.solid !== false) this.physics.addConstructionBlock(id, { x, z, hw: block.w / 2, hd: block.d / 2, rot }, block.h);
+    if (block.solid !== false) this.physics.addConstructionBlock(block);
     return { ok: true as const, message: spec.label + ' placed · ' + spec.cost + ' ' + spec.material + ' used · ' + (block.construction?.connections.length ?? 0) + ' structural connection(s).', block };
   }
 
@@ -189,6 +187,8 @@ export class Sim {
     if (!result.ok || !result.material) return { ok: false as const, message: result.reason ?? 'Removal unavailable.' };
     this.state.player.inventory[result.material] += 1;
     refreshConstructionConnections(this.state.world.blocks);
+    this.physics.addConstructionBlock(block);
+    this.statics = buildStaticColliders(this.state.world);
     return { ok: true as const, message: 'Removed ' + part.label + ' · recovered 1 ' + result.material + '.' };
   }
 
@@ -206,6 +206,8 @@ export class Sim {
     if (!result.ok || !result.material) return { ok: false as const, message: result.reason ?? 'Replacement unavailable.' };
     this.state.player.inventory[result.material] -= 1;
     refreshConstructionConnections(this.state.world.blocks);
+    this.physics.addConstructionBlock(block);
+    this.statics = buildStaticColliders(this.state.world);
     return { ok: true as const, message: 'Replaced ' + part.label + ' · used 1 ' + result.material + ' · condition restored to 100%.' };
   }
 
