@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { buildRig, type RigObject } from './rigView';
-import type { Block, Npc, PaletteKey, Place, Station, Vehicle, World } from '../sim/types';
+import type { Block, Npc, PaletteKey, Place, SalvagePile, Station, Vehicle, World } from '../sim/types';
 import { box, gableRoof, groundPatch, hill, outlined } from './clearLine';
 import { PALETTE } from './palette';
 
@@ -15,6 +15,7 @@ export interface WorldView {
   npcs: { npc: Npc; object: THREE.Object3D }[];
   /** Vehicles move, so the client updates these from the sim every frame. */
   vehicles: ({ vehicle: Vehicle } & RigObject)[];
+  salvage: { pile: SalvagePile; object: THREE.Group }[];
 }
 
 export function buildWorldView(world: World): WorldView {
@@ -23,6 +24,7 @@ export function buildWorldView(world: World): WorldView {
   const hideables: WorldView['hideables'] = [];
   const npcs: WorldView['npcs'] = [];
   const vehicles: WorldView['vehicles'] = [];
+  const salvage: WorldView['salvage'] = [];
 
   // Ground patches.
   for (const g of world.ground) {
@@ -41,6 +43,11 @@ export function buildWorldView(world: World): WorldView {
   }
 
   for (const s of world.stations) root.add(stationObject(s));
+  for (const pile of world.salvage) {
+    const object = salvageObject(pile);
+    root.add(object);
+    salvage.push({ pile, object });
+  }
   for (const v of world.vehicles) {
     const vo = buildRig(v);
     root.add(vo.object);
@@ -55,7 +62,21 @@ export function buildWorldView(world: World): WorldView {
     npcs.push({ npc: n, object: obj });
   }
 
-  return { root, occluders, hideables, npcs, vehicles };
+  return { root, occluders, hideables, npcs, vehicles, salvage };
+}
+
+function salvageObject(pile: SalvagePile): THREE.Group {
+  const g = new THREE.Group();
+  g.position.set(pile.x, 0, pile.z);
+  const material = pile.kind === 'timber' ? 'moor' : pile.kind === 'components' ? 'teal' : 'rust';
+  const count = Math.min(5, pile.amount);
+  for (let i = 0; i < count; i++) {
+    const piece = box(pile.kind === 'timber' ? 0.75 : 0.42, 0.22, pile.kind === 'timber' ? 0.18 : 0.42, material);
+    piece.position.set((i % 3 - 1) * 0.28, 0.12 + Math.floor(i / 3) * 0.2, (i % 2) * 0.22 - 0.1);
+    piece.rotation.y = (i * 0.71) % Math.PI;
+    g.add(piece);
+  }
+  return g;
 }
 
 function blockObject(b: Block): THREE.Object3D {
