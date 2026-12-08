@@ -9,6 +9,7 @@ import { deleteSaveSlot, listSaveSlots, readSaveSlot, renameSaveSlot, writeSaveS
 import type { GameState } from '../sim/types';
 import { compatibleInterfacePairs, connectAssemblyComponents, createDeviceAssembly, installRecoveredComponent, returnAssemblyComponent, toBuildInstance, validateDeviceAssembly, type DeviceAssembly } from '../sim/deviceAssembly';
 import { diagnoseAssembly } from '../sim/componentDiagnostics';
+import { repairComponent } from '../sim/componentRepair';
 import { shared } from './clearLine';
 import { Input } from './input';
 import { lightingAt } from './palette';
@@ -528,6 +529,29 @@ async function start() {
         ? 'Potential bench-service candidate; confirm the fault and required tools before repair.'
         : 'Do not assume a routine bench repair will resolve this fault.';
       card.appendChild(bench);
+      const installed = deviceAssembly.components.find((component) => component.id === report.componentId);
+      if (installed && report.repairableAtBench) {
+        const service = document.createElement('button');
+        service.type = 'button';
+        service.textContent = 'Service one fault · 1 stock unit (available: ' + sim.state.player.inventory.components + ')';
+        service.disabled = sim.state.player.inventory.components < 1;
+        service.addEventListener('click', () => {
+          const index = deviceAssembly.components.findIndex((component) => component.id === report.componentId);
+          if (index < 0) return;
+          const result = repairComponent(deviceAssembly.components[index], sim.state.player.inventory.components);
+          if (result.issues.length) {
+            elAssemblyStatus.textContent = result.issues.join(' ');
+            return;
+          }
+          deviceAssembly.components[index] = result.component;
+          sim.state.player.inventory.components = result.componentsRemaining;
+          persistDeviceAssembly();
+          elAssemblyStatus.textContent = 'Serviced ' + result.component.name + ': resolved "' + result.repairedFault + '", condition +' + Math.round(result.conditionGain * 100) + '%. Remaining workshop stock: ' + result.componentsRemaining + '.';
+          q('.assembly-diagnose').click();
+          refreshAssemblyControls();
+        });
+        card.appendChild(service);
+      }
       output.appendChild(card);
     }
   });
