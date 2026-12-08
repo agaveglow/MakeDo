@@ -555,3 +555,25 @@ h2,
   .save-slot-actions button, .world-menu button { min-height: 40px; }
   .help { display: none !important; }
 }
+
+
+.title-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 18px;
+}
+.title-actions button {
+  min-width: 112px;
+  min-height: 42px;
+  border: 1px solid var(--teal);
+  background: #242A39;
+  color: var(--sand);
+  padding: 9px 14px;
+  font: 700 .88em 'Josefin Sans', sans-serif;
+  letter-spacing: .06em;
+  cursor: pointer;
+}
+.title-actions button:first-child { background: rgba(57, 169, 181, .2); }
+.title-actions button:active { background: #33414b; }
