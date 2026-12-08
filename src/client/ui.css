@@ -531,7 +531,10 @@ h2,
   right: max(14px, env(safe-area-inset-right));
   bottom: max(18px, env(safe-area-inset-bottom));
   display: grid;
-  grid-template-columns: repeat(2, minmax(68px, 88px));
+  grid-template-columns: repeat(2, minmax(64px, 82px));
+  max-height: 40vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   gap: 7px;
   pointer-events: auto;
 }
