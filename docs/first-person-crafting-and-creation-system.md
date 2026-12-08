@@ -851,3 +851,6 @@ Diagnostics are advisory and do not modify the component. A clean report is not 
 ### Persistent assembly drafts and inventory ownership
 
 Save format v8 stores workbench assemblies in the world state. Adding a recovered component to the active draft moves that component out of loose inventory; it cannot be added twice. Returning a component removes its connections and places the same component identity back into inventory. The assembly draft and its connections are included in automatic and named saves. Older v3–v7 saves migrate with an empty assembly list.
+
+
+The workbench supports multiple named assembly projects in one world. Use **New build** to create another draft, the project selector to switch between them, and **Delete build** to remove a draft and return its installed components to inventory. Deleting a project does not destroy its parts. The save validator enforces unique component ownership across loose inventory and all saved assemblies.
