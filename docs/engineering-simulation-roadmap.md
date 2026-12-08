@@ -294,3 +294,7 @@ The yard generator now consumes salvaged fuel cans. Each can provides two in-gam
 ### Generator regression verification
 
 GitHub Actions run #144 passed after the v6 generator implementation. The same CI job passed TypeScript checking, the circuit/generator regression suite and the production build. The regression suite checks fuel consumption, charging rate, powered-load drain and automatic stop at full charge in addition to circuit continuity and fault cases.
+
+### Save migration and generator test coverage
+
+GitHub Actions run #148 passed after adding explicit save-format regression checks. The suite now verifies migration from v3, v4 and v5 into v6, preservation of current v6 generator state, and rejection of a running generator with no fuel. TypeScript checking, electronics/generator regression tests and the production build all passed.
