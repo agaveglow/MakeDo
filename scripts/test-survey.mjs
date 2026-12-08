@@ -44,6 +44,8 @@ try {
   sim.send({ type: 'survey' });
   sim.step();
   assert.equal(sim.state.surveys.length, 1, 'survey action should create a persistent scan record');
+  assert.ok(sim.state.surveys[0].findings.every((finding) => typeof finding.label === 'string' && Array.isArray(finding.details) && Array.isArray(finding.materials)));
+  assert.ok(sim.state.surveys[0].findings.some((finding) => finding.label === 'Security camera' && finding.materials.length > 0), 'scan should reveal identifiable object and material details when in range');
   const saved = createSave(sim.state, '2026-12-08T16:00:00.000Z');
   const restored = parseSave(JSON.stringify(saved));
   assert.equal(SAVE_VERSION, 7);
