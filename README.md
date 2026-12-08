@@ -1,28 +1,28 @@
-# Make Do (prototype 0.1: "Get it running")
+# MakeDo (prototype 0.2: workshop, salvage and survey)
 
 You start in an empty yard on the edge of Graft with a dead box-van rig and a wreck field behind it.
-You can walk around, explore Graft, collect loose salvage, recover reusable components from wrecks, and rebuild the van at the yard's mechanical workbench.
+You can explore Graft, recover vehicle parts and componentised gadgets, inspect materials and faults, survey nearby structures, build an electronics circuit, run a generator and manage multiple saved worlds. The authored Graft landmarks remain in place, while seeded district dressing and object condition vary between new worlds.
 
 ## Run it
 
 You need Node.js (already installed). In this folder:
 
 ```powershell
-npm install
+npm.cmd install
 ```
 
 ```powershell
-npm run dev
+npm.cmd run dev
 ```
 
-Then open http://localhost:5173 in your browser and click the page to start. Progress is saved in this browser automatically every 10 seconds and when the page is closed; reopening the game restores the saved world.
+Then open http://localhost:5173 in your browser. Click the page to start; use MENU or Escape while playing to open world management. The automatic recovery save is separate from named save slots.
 
-- **W A S D** walk, **Shift** run, **mouse** or **← →** look, **Esc** frees the mouse.
-- **E** collects a nearby salvage pile, gets you in or out of the van, or uses the nearby workbench. At the workbench, recovered parts and modules can be fitted or swapped; with no recovered item carried, installed components can be removed. **F** recovers one wheel, engine, gearbox, body shell or small service part from the nearest wreck. The HUD tracks materials and lists recovered items. Driving: **W** accelerate, **S** brake then reverse, **A D** steer, **Space** handbrake.
+- **W A S D** walk, **Shift** run, **mouse** or **← →** look, **V** survey the local area, **Esc** opens world management (or frees the mouse when the menu is closed).
+- **E** opens/closes nearby componentised objects, collects one unit from a salvage pile, gets you in or out of the van, or uses a workshop station. Open an object, then press **F** to recover one component at a time. Inspection prompts reveal material, condition, faults and functional interfaces. The yard contains a portable radio, cordless drill, desktop computer and security camera. At the mechanical workbench, recovered vehicle parts and modules can be fitted or swapped. Driving: **W** accelerate, **S** brake then reverse, **A D** steer, **Space** handbrake.
 - Towing: back the van up to the front of a stranded rig (within 4.5 m), get out, stand by the van's back or the rig's front and press **R** to hook up the rope. **R** again unhooks it. Towing caps you at 27 mph and doubles fuel use.
-- `npm run check` checks the code for type errors; `npm run test:electronics` runs circuit-solver regression checks; `npm run build` runs the type check and creates the production bundle.
+- `npm.cmd run check` checks the code for type errors; regression commands include `test:electronics`, `test:item-creator`, `test:world-objects`, `test:save-slots`, `test:regional-reconstruction` and `test:survey`; `npm.cmd run build` creates the production bundle.
 - GitHub Actions runs both checks on pushes to the development branch and pull requests to `main`.
-- Browser saves use local storage on this device and browser. Clearing site data removes the save; saves do not yet sync between devices. Save format v6 stores salvage, recovered vehicle modules, the electronics circuit and generator fuel/state; v3–v5 saves migrate automatically.
+- Saves use browser local storage on this device and browser. Clearing site data removes automatic and named saves; saves do not yet sync between devices. Save format v7 stores salvage, recovered components, survey history, the electronics circuit and generator state; v3–v6 saves migrate automatically.
 
 ## Developer testing shortcut
 
@@ -47,7 +47,7 @@ Collect loose electronic components and fuel cans, then use the electronics benc
 - **E** toggles the selected switch, changes the selected resistor between 47 Ω, 470 Ω and 1 kΩ, or replaces a blown fuse (one spare component required).
 - **F** tests continuity, switch state, LED polarity, battery charge, current limiting and fuse protection.
 
-A complete working circuit is a closed loop from battery positive, through the switch, fuse, resistor and LED, back to battery negative. The circuit and its wiring persist in the v5 save.
+A complete working circuit is a closed loop from battery positive, through the switch, fuse, resistor and LED, back to battery negative. The circuit and its wiring persist in the v7 save.
 
 ### Generator and battery charging
 
@@ -60,4 +60,12 @@ See [the electronics and generator playtest checklist](docs/electronics-playtest
 
 ### Wreck salvage
 
-Stand beside a wreck and press **F** to recover one component at a time. Available wheels, engines, gearboxes and body shells are recovered before small service parts. Wheel recovery retains the original corner position. Batteries, exhaust sections, brake pads and calipers keep their condition data. Stripped wrecks retain their missing-component state in the v4 local save. At the workbench, fit or swap recovered modules and service parts onto your player-owned rig.
+Stand beside a wreck and press **F** to recover one component at a time. Available wheels, engines, gearboxes and body shells are recovered before small service parts. Wheel recovery retains the original corner position. Batteries, exhaust sections, brake pads and calipers keep their condition data. Stripped wrecks retain their missing-component state in the v7 local save. At the workbench, fit or swap recovered modules and service parts onto your player-owned rig.
+
+
+### World management and surveying
+
+- Press **V** while on foot to scan a 24 m local radius. The HUD shows nearby terrain, structures, stations, objects, vehicles and salvage, including scan confidence and available component material families.
+- Use **MENU** to create a named save, load, rename or delete a slot, or start a new seeded world. Named save slots are retained when starting a new world.
+- New seeds currently vary district dressing, object condition and component variants. The broad Graft landmark layout is still authored; full procedural towns and interiors are not implemented yet.
+- See [the 0.2 playtest route and acceptance checks](docs/playtest-milestone-0.2.md).
