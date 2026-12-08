@@ -244,3 +244,97 @@ h2,
   font-size: 0.82em;
   color: var(--teal);
 }
+
+
+.menu-button {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  pointer-events: auto;
+  border: 1px solid var(--teal);
+  background: rgba(23, 25, 35, 0.94);
+  color: var(--sand);
+  padding: 8px 14px;
+  font: 700 0.85em 'Josefin Sans', sans-serif;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.world-menu {
+  position: absolute;
+  z-index: 20;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(680px, calc(100vw - 28px));
+  max-height: min(82vh, 760px);
+  overflow-y: auto;
+  pointer-events: auto;
+  padding: 20px;
+}
+.world-menu h2 {
+  margin: 0 0 6px;
+  color: var(--teal);
+}
+.world-menu h3 {
+  margin: 20px 0 8px;
+  color: var(--sand);
+  font: 700 1em 'Josefin Sans', sans-serif;
+  letter-spacing: 0.06em;
+}
+.menu-subtitle, .empty-slots {
+  margin: 0;
+  color: var(--sky);
+  font-size: 0.88em;
+}
+.menu-actions, .save-slot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.menu-actions {
+  margin-top: 14px;
+}
+.world-menu button {
+  border: 1px solid var(--teal);
+  background: #242A39;
+  color: var(--sand);
+  padding: 7px 10px;
+  font: 600 0.88em Karla, sans-serif;
+  cursor: pointer;
+}
+.world-menu button:hover, .menu-button:hover {
+  background: #33414b;
+}
+.save-slots {
+  display: grid;
+  gap: 8px;
+}
+.save-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid rgba(140, 167, 176, 0.3);
+  padding: 10px 0;
+}
+.save-slot-details {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.save-slot-details strong {
+  color: var(--teal);
+}
+.save-slot-details small {
+  color: var(--sky);
+  overflow-wrap: anywhere;
+}
+.save-slot-actions {
+  flex-shrink: 0;
+}
+@media (max-width: 560px) {
+  .save-slot {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
