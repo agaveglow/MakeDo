@@ -208,6 +208,7 @@ export function repairConstructionComponent(block: Block, componentId: string): 
   const parts = state.components ?? SUBCOMPONENTS[kind].map((part) => ({ ...part, condition: state.condition }));
   const part = parts.find((candidate) => candidate.id === componentId);
   if (!part) return { ok: false, condition: state.condition, reason: 'That subcomponent does not exist.' };
+  if (part.installed === false) return { ok: false, condition: part.condition, reason: 'Replace that subcomponent before repairing it.' };
   if (part.condition >= 100) return { ok: false, condition: 100, reason: 'That subcomponent is already in good condition.' };
   part.condition = Math.min(100, part.condition + 25);
   const condition = parts.reduce((sum, candidate) => sum + candidate.condition, 0) / parts.length;
