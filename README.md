@@ -21,7 +21,7 @@ Then open http://localhost:5173 in your browser and click the page to start. Pro
 - **E** collects a nearby salvage pile, or gets you in (and out of) your van when no pile is in reach. Scrap, timber and components are tracked in the top-left inventory. Driving: **W** accelerate, **S** brake then reverse, **A D** steer, **Space** handbrake.
 - Towing: back the van up to the front of a stranded rig (within 4.5 m), get out, stand by the van's back or the rig's front and press **R** to hook up the rope. **R** again unhooks it. Towing caps you at 27 mph and doubles fuel use.
 - `npm run check` checks the code for type errors.
-- Browser saves use local storage on this device and browser. Clearing site data removes the save; saves do not yet sync between devices. Save format v2 includes collected salvage and inventory.
+- Browser saves use local storage on this device and browser. Clearing site data removes the save; saves do not yet sync between devices. Save format v3 includes collected salvage, inventory and recovered vehicle parts.
 
 ## Testing shortcut
 
