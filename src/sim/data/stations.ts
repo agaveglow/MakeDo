@@ -23,4 +23,5 @@ export const STATIONS: Record<StationKind, StationData> = {
   },
   toolWall: { name: 'Tool wall', colliders: [] },
   partsShelf: { name: 'Parts shelf', colliders: [{ x: 0, z: 0, w: 2.2, d: 0.6 }] },
+  electronicsBench: { name: 'Electronics bench', colliders: [{ x: 0, z: 0, w: 1.9, d: 0.8 }] },
 };
