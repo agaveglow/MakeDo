@@ -342,6 +342,11 @@ async function start() {
   const persistDeviceAssembly = () => {
     deviceAssembly.name = elAssemblyName.value.trim() || 'Workshop prototype';
     sim.state.deviceAssemblies[0] = structuredClone(deviceAssembly);
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(createSave(sim.state)));
+    } catch {
+      // Keep the live draft; the next manual save can retry if browser storage is full.
+    }
   };
   const elWorkbench = q('.assembly-workbench');
   const elAssemblyStatus = q('.assembly-status');
