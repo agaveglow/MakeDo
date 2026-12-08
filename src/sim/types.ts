@@ -38,6 +38,17 @@ export interface ConstructionSubcomponent {
   installed?: boolean;
 }
 
+/** A derived joint between two built assemblies. Strength is a gameplay rating, not an engineering unit. */
+export interface ConstructionJoint {
+  id: string;
+  otherId: string;
+  type: 'nailed' | 'bolted' | 'bracketed' | 'resting';
+  condition: number;
+  strength: number;
+  contact: 'side' | 'stacked';
+  members: Array<{ local: string; remote: string }>;
+}
+
 /** Persistent construction metadata. Older saves may omit subcomponents. */
 export interface ConstructionState {
   kind: string;
@@ -47,6 +58,8 @@ export interface ConstructionState {
   components?: ConstructionSubcomponent[];
   /** Derived member-to-member joints, keyed by local component ID; rebuilt from geometry. */
   memberConnections?: Record<string, string[]>;
+  /** Derived joint descriptions; rebuilt when the structural graph refreshes. */
+  joints?: ConstructionJoint[];
   /** Time spent without structural support; persisted so collapse progresses across saves. */
   unsupportedSeconds?: number;
   /** A collapsed piece is non-solid rubble and cannot transmit support. */
