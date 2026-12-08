@@ -103,7 +103,7 @@ export class Sim {
     const world = savedState?.world ?? generateWorld(seed, modArchetypes, mapId);
     this.state = savedState ?? {
       world,
-      player: { x: world.spawn.x, z: world.spawn.z, rot: world.spawn.rot, speed: 0, inventory: { scrap: 0, timber: 0, components: 0, fuel: 0, parts: [], modules: [], recoveredComponents: [] } },
+      player: { x: world.spawn.x, z: world.spawn.z, rot: world.spawn.rot, speed: 0, inventory: { scrap: 0, timber: 0, components: 0, fuel: 0, cables: 0, parts: [], modules: [], recoveredComponents: [] } },
       clock: RULES.startHour,
       circuit: newCircuitBoard(),
       generator: { running: false, fuelHours: 0 },
@@ -111,6 +111,8 @@ export class Sim {
       deviceAssemblies: [],
     };
     this.state.world.objects ??= [];
+    this.state.world.networkLinks ??= [];
+    this.state.player.inventory.cables ??= 0;
     this.state.player.inventory.recoveredComponents ??= [];
     this.state.circuit ??= newCircuitBoard();
     this.state.generator ??= { running: false, fuelHours: 0 };
@@ -219,12 +221,45 @@ export class Sim {
       if(node.deployedSwitch)return[{id:node.id,x:node.x,z:node.z,online:!node.dismantled&&!node.opened&&node.deployedSwitch.powered&&node.deployedSwitch.state==='online',relayRangeMetres:node.deployedSwitch.relayRangeMetres}];
       return[];
     });
-    const reachable=resolveNetworkReachability(
-      {id:recorderObject.id,x:recorderObject.x,z:recorderObject.z,rangeMetres:recorder.networkRangeMetres},
-      relayNodes,
-    );
+    const healthyLinks=this.state.world.networkLinks??[];
+    const linkedDevices=(deviceId:string)=>healthyLinks.filter(link=>link.condition>=0.2&&(link.a.deviceId===deviceId||link.b.deviceId===deviceId)).map(link=>link.a.deviceId===deviceId?link.b.deviceId:link.a.deviceId);
+    const linkedSource={id:recorderObject.id,x:recorderObject.x,z:recorderObject.z,rangeMetres:recorder.networkRangeMetres,links:linkedDevices(recorderObject.id)};
+    const linkedNodes=relayNodes.map(node=>({...node,links:linkedDevices(node.id)}));
+    const reachable=resolveNetworkReachability(linkedSource,linkedNodes);
     const ids=new Set(reachable);
     return candidates.filter(camera=>ids.has(camera.id)).sort((a,b)=>a.id.localeCompare(b.id));
+  }
+
+  /** Install a recovered 25 m Ethernet patch lead between two free device ports. */
+  connectNetworkCable(aDeviceId:string,aPort:number,bDeviceId:string,bPort:number){
+    const objects=this.state.world.objects;
+    const a=objects.find(object=>object.id===aDeviceId),b=objects.find(object=>object.id===bDeviceId);
+    if(!a||!b||a===b)return{ok:false as const,message:'Choose two different network devices.'};
+    const ports=(object:WorldObjectInstance)=>object.deployedSwitch?.portCount??(object.deployedCamera||object.deployedRecorder?1:0);
+    const aCount=ports(a),bCount=ports(b);
+    if(!aCount||!bCount)return{ok:false as const,message:'Both endpoints need an operational network interface.'};
+    if(!Number.isInteger(aPort)||aPort<1||aPort>aCount||!Number.isInteger(bPort)||bPort<1||bPort>bCount)return{ok:false as const,message:'Choose valid ports on both devices.'};
+    const links=this.state.world.networkLinks??(this.state.world.networkLinks=[]);
+    const used=(deviceId:string,port:number)=>links.some(link=>(link.a.deviceId===deviceId&&link.a.port===port)||(link.b.deviceId===deviceId&&link.b.port===port));
+    if(used(aDeviceId,aPort)||used(bDeviceId,bPort))return{ok:false as const,message:'One of those ports is already occupied.'};
+    if(this.state.player.inventory.cables<1)return{ok:false as const,message:'You need a recovered 25 m Ethernet patch lead.'};
+    const distance=Math.hypot(a.x-b.x,a.z-b.z);
+    const length=Math.ceil(distance);
+    if(length>25)return{ok:false as const,message:'That run is '+length+' m; a recovered patch lead reaches 25 m.'};
+    let sequence=1,id='';
+    do{id='network-cable:'+this.state.world.seed+':'+sequence++;}while(links.some(link=>link.id===id));
+    const link={id,a:{deviceId:aDeviceId,port:aPort},b:{deviceId:bDeviceId,port:bPort},lengthMetres:Math.max(1,length),condition:1};
+    links.push(link);this.state.player.inventory.cables--;
+    return{ok:true as const,link,message:'Ethernet link installed · '+link.lengthMetres+' m · '+a.name+' port '+aPort+' → '+b.name+' port '+bPort+'.'};
+  }
+
+  /** Disconnect a patch lead and return it to the player's cable inventory. */
+  disconnectNetworkCable(linkId:string):boolean{
+    const links=this.state.world.networkLinks??[];
+    const index=links.findIndex(link=>link.id===linkId);
+    if(index<0||this.state.player.inventory.cables>=100)return false;
+    links.splice(index,1);this.state.player.inventory.cables++;
+    return true;
   }
 
   adjustCameraFov(objectId:string,deltaDegrees:number):boolean {
