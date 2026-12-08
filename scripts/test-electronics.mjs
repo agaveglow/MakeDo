@@ -12,6 +12,7 @@ try {
   const { newCircuitBoard, connectCircuitComponents, testCircuit } =
     await server.ssrLoadModule('/src/sim/data/electronics.ts');
   const { advanceGenerator } = await server.ssrLoadModule('/src/sim/data/generator.ts');
+  const { parseSave, SAVE_VERSION } = await server.ssrLoadModule('/src/sim/save.ts');
 
   function buildBoard({ closed = true, resistance = 470, reversedLed = false } = {}) {
     const board = newCircuitBoard();
@@ -94,7 +95,54 @@ try {
   assert.equal(drainingBattery.charge, 0.35);
   assert.equal(idleGenerator.fuelHours, 2);
 
-  console.log('Electronics checks passed: circuit continuity, polarity, fuse overload/replacement path, wire removal, generator fuel, charging and powered-load drain.');
+  const baseWorld = {
+    seed: 1,
+    name: 'Test yard',
+    bounds: { minX: -10, maxX: 10, minZ: -10, maxZ: 10 },
+    ground: [],
+    blocks: [],
+    places: [],
+    plots: [],
+    stations: [],
+    vehicles: [],
+    npcs: [],
+    salvage: [],
+    spawn: { x: 0, z: 0, rot: 0 },
+  };
+  const legacyInventory = { scrap: 0, timber: 0, components: 0, parts: [] };
+  for (const version of [3, 4, 5]) {
+    const inventory = { ...legacyInventory, ...(version >= 4 ? { modules: [] } : {}) };
+    const state = {
+      world: baseWorld,
+      player: { x: 0, z: 0, inventory },
+      clock: 8,
+      ...(version >= 5 ? { circuit: newCircuitBoard() } : {}),
+    };
+    const migrated = parseSave(JSON.stringify({ version, savedAt: '2026-12-08T00:00:00.000Z', state }));
+    assert.equal(migrated.version, SAVE_VERSION);
+    assert.equal(migrated.state.player.inventory.fuel, 0);
+    assert.deepEqual(migrated.state.circuit.components, []);
+    assert.equal(migrated.state.generator.running, false);
+    assert.equal(migrated.state.generator.fuelHours, 0);
+  }
+
+  const currentState = {
+    world: baseWorld,
+    player: { x: 0, z: 0, inventory: { ...legacyInventory, fuel: 2, modules: [] } },
+    clock: 8,
+    circuit: newCircuitBoard(),
+    generator: { running: true, fuelHours: 1.5 },
+  };
+  const currentSave = parseSave(JSON.stringify({ version: 6, savedAt: '2026-12-08T00:00:00.000Z', state: currentState }));
+  assert.equal(currentSave.state.player.inventory.fuel, 2);
+  assert.equal(currentSave.state.generator.fuelHours, 1.5);
+
+  const invalidGenerator = structuredClone(currentState);
+  invalidGenerator.generator = { running: true, fuelHours: 0 };
+  assert.equal(parseSave(JSON.stringify({ version: 6, savedAt: '2026-12-08T00:00:00.000Z', state: invalidGenerator })), undefined);
+
+  console.log('Regression checks passed: circuit continuity/faults, reversible wiring, generator fuel/charging/drain, and v3–v6 save migration/validation.');
+
 
 } finally {
   await server.close();
