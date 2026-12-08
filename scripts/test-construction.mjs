@@ -3,7 +3,7 @@ import { createServer } from 'vite';
 
 const server = await createServer({ configFile: false, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
 try {
-  const { CONSTRUCTION_PIECES, checkConstructionPlacement, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent } =
+  const { CONSTRUCTION_PIECES, checkConstructionPlacement, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent, removeConstructionComponent, replaceConstructionComponent } =
     await server.ssrLoadModule('/src/sim/construction.ts');
   const { buildBlockVisual, highlightConstructionComponent } = await server.ssrLoadModule('/src/client/worldView.ts');
 const world = {
@@ -82,6 +82,28 @@ const world = {
   assert.equal(detailedWall.construction?.components?.find((part) => part.id === 'fixings')?.condition, 40);
   assert.deepEqual(repairConstructionComponent(detailedWall, 'fixings'), { ok: true, material: 'scrap', condition: 65 });
   assert.equal(repairConstructionComponent(detailedWall, 'missing').ok, false);
+  // Removing and replacing a part changes the rendered assembly and preserves part identity.
+  assert.deepEqual(removeConstructionComponent(detailedWall, 'cladding'), { ok: true, material: 'timber' });
+  assert.equal(detailedWall.construction?.components?.find((part) => part.id === 'cladding')?.installed, false);
+  assert.equal(removeConstructionComponent(detailedWall, 'cladding').ok, false);
+  assert.deepEqual(replaceConstructionComponent(detailedWall, 'cladding'), { ok: true, material: 'timber' });
+  assert.equal(detailedWall.construction?.components?.find((part) => part.id === 'cladding')?.condition, 100);
+  assert.equal(replaceConstructionComponent(detailedWall, 'cladding').ok, false);
+
+  const coreWall = createConstructionBlock('player-build:timber-wall:1:13', 'timber-wall', 0, 12, 0);
+  const upperWall = createConstructionBlock('player-build:timber-wall:1:14', 'timber-wall', 0, 12, 0);
+  upperWall.y = 2.4;
+  const coreChain = [coreWall, upperWall];
+  refreshConstructionConnections(coreChain);
+  assert.equal(upperWall.construction?.supported, true);
+  assert.equal(removeConstructionComponent(coreWall, 'frame').ok, true);
+  refreshConstructionConnections(coreChain);
+  assert.equal(coreWall.construction?.supported, false);
+  assert.equal(upperWall.construction?.supported, false);
+  assert.equal(replaceConstructionComponent(coreWall, 'frame').ok, true);
+  refreshConstructionConnections(coreChain);
+  assert.equal(upperWall.construction?.supported, true);
+
 
 
 
@@ -95,6 +117,13 @@ const world = {
       if (object.userData.constructionComponentId) renderedParts.push(object.userData.constructionComponentId);
     });
     assert.ok(renderedParts.length > 1, kind + ' should render multiple physical subcomponents');
+    const removable = piece.construction.components?.[0];
+    assert.ok(removable);
+    removeConstructionComponent(piece, removable.id);
+    const damagedVisual = buildBlockVisual(piece);
+    const remainingParts = [];
+    damagedVisual.traverse((object) => { if (object.userData.constructionComponentId) remainingParts.push(object.userData.constructionComponentId); });
+    assert.ok(!remainingParts.includes(removable.id), kind + ' should omit removed parts from the rendered assembly');
     const selectedPart = piece.construction.components?.[0]?.id;
     assert.ok(selectedPart);
     assert.ok(highlightConstructionComponent(visual, selectedPart) > 0, kind + ' should visibly highlight its selected component');
@@ -104,7 +133,7 @@ const world = {
     }
   }
 
-  console.log('Construction tests passed: catalogue, rotated placement, boundaries, overlap, player clearance, attachment links, condition damage, subcomponent condition, material-specific repair, support propagation, physical subcomponent rendering, floor collision and dismantle refunds.');
+  console.log('Construction tests passed: catalogue, rotated placement, boundaries, overlap, player clearance, attachment links, condition damage, subcomponent condition, material-specific repair, removable/replacable parts, core support failure, physical subcomponent rendering, floor collision and dismantle refunds.');
 } finally {
   await server.close();
 }
