@@ -1,0 +1,138 @@
+/**
+ * Player-facing assembly model for recovered world components.
+ *
+ * The workbench UI can call these pure functions; the simulation remains the
+ * authority over inventory and persistence. Connections are explicit and only
+ * valid when both component instances expose the same interface identifier.
+ */
+import type { ObjectComponentInstance } from './data/worldObjects';
+import { capabilitiesFromRecoveredComponents, type BuildInstance } from './itemCreator';
+
+export interface AssemblyConnection {
+  id: string;
+  a: { componentId: string; interfaceId: string };
+  b: { componentId: string; interfaceId: string };
+}
+
+export interface DeviceAssembly {
+  id: string;
+  name: string;
+  components: ObjectComponentInstance[];
+  connections: AssemblyConnection[];
+  tests: BuildInstance['tests'];
+}
+
+export interface AssemblyResult {
+  assembly: DeviceAssembly;
+  issues: string[];
+}
+
+export function createDeviceAssembly(id: string, name: string): DeviceAssembly {
+  return { id, name, components: [], connections: [], tests: [] };
+}
+
+export function addAssemblyComponent(
+  assembly: DeviceAssembly,
+  component: ObjectComponentInstance,
+): AssemblyResult {
+  const issues: string[] = [];
+  if (!component.recovered) issues.push(`Component "${component.id}" is still installed in its source object.`);
+  if (assembly.components.some((item) => item.id === component.id)) issues.push(`Component "${component.id}" is already in this assembly.`);
+  if (issues.length) return { assembly, issues };
+  return {
+    assembly: { ...assembly, components: [...assembly.components, structuredClone(component)] },
+    issues,
+  };
+}
+
+export function connectAssemblyComponents(
+  assembly: DeviceAssembly,
+  a: { componentId: string; interfaceId: string },
+  b: { componentId: string; interfaceId: string },
+): AssemblyResult {
+  const left = assembly.components.find((component) => component.id === a.componentId);
+  const right = assembly.components.find((component) => component.id === b.componentId);
+  const issues: string[] = [];
+  if (!left || !right) issues.push('Both components must be installed in this assembly before connecting them.');
+  if (a.componentId === b.componentId) issues.push('A component cannot be connected to itself.');
+  if (left && !left.interfaces.includes(a.interfaceId)) issues.push(`Component "${left.name}" does not expose "${a.interfaceId}".`);
+  if (right && !right.interfaces.includes(b.interfaceId)) issues.push(`Component "${right.name}" does not expose "${b.interfaceId}".`);
+  if (a.interfaceId !== b.interfaceId) issues.push('Interface mismatch: both connection ends must use the same interface identifier.');
+  const duplicate = assembly.connections.some((connection) =>
+    (connection.a.componentId === a.componentId && connection.a.interfaceId === a.interfaceId
+      && connection.b.componentId === b.componentId && connection.b.interfaceId === b.interfaceId)
+    || (connection.a.componentId === b.componentId && connection.a.interfaceId === b.interfaceId
+      && connection.b.componentId === a.componentId && connection.b.interfaceId === a.interfaceId));
+  if (duplicate) issues.push('These component interfaces are already connected.');
+  if (issues.length) return { assembly, issues };
+  const connection: AssemblyConnection = {
+    id: `link:${a.componentId}:${a.interfaceId}:${b.componentId}:${b.interfaceId}`,
+    a: { ...a },
+    b: { ...b },
+  };
+  return { assembly: { ...assembly, connections: [...assembly.connections, connection] }, issues };
+}
+
+export function removeAssemblyComponent(assembly: DeviceAssembly, componentId: string): DeviceAssembly {
+  return {
+    ...assembly,
+    components: assembly.components.filter((component) => component.id !== componentId),
+    connections: assembly.connections.filter((connection) =>
+      connection.a.componentId !== componentId && connection.b.componentId !== componentId),
+  };
+}
+
+export function validateDeviceAssembly(assembly: DeviceAssembly): string[] {
+  const issues: string[] = [];
+  if (!assembly.components.length) issues.push('The assembly is empty.');
+  const ids = new Set(assembly.components.map((component) => component.id));
+  if (ids.size !== assembly.components.length) issues.push('The assembly contains duplicate component identities.');
+  for (const component of assembly.components) {
+    if (!component.recovered) issues.push(`"${component.name}" is not a recovered component.`);
+    if (!Number.isFinite(component.condition) || component.condition < 0 || component.condition > 1) {
+      issues.push(`"${component.name}" has an invalid condition value.`);
+    }
+  }
+  for (const connection of assembly.connections) {
+    const a = assembly.components.find((component) => component.id === connection.a.componentId);
+    const b = assembly.components.find((component) => component.id === connection.b.componentId);
+    if (!a || !b) {
+      issues.push(`Connection "${connection.id}" references a missing component.`);
+      continue;
+    }
+    if (!a.interfaces.includes(connection.a.interfaceId) || !b.interfaces.includes(connection.b.interfaceId)
+      || connection.a.interfaceId !== connection.b.interfaceId) {
+      issues.push(`Connection "${connection.id}" has incompatible interfaces.`);
+    }
+  }
+  if (assembly.components.length > 1) {
+    const reached = new Set<string>([assembly.components[0].id]);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const connection of assembly.connections) {
+        if (reached.has(connection.a.componentId) && !reached.has(connection.b.componentId)) {
+          reached.add(connection.b.componentId); changed = true;
+        }
+        if (reached.has(connection.b.componentId) && !reached.has(connection.a.componentId)) {
+          reached.add(connection.a.componentId); changed = true;
+        }
+      }
+    }
+    const disconnected = assembly.components.filter((component) => !reached.has(component.id));
+    if (disconnected.length) issues.push(`Assembly has ${disconnected.length} disconnected component(s): ${disconnected.map((component) => component.name).join(', ')}.`);
+  }
+  return [...new Set(issues)];
+}
+
+/** Adapt the real assembly to the existing functional specification validator. */
+export function toBuildInstance(assembly: DeviceAssembly): BuildInstance {
+  const structuralIssues = validateDeviceAssembly(assembly);
+  return {
+    id: assembly.id,
+    specificationId: assembly.id,
+    capabilities: capabilitiesFromRecoveredComponents(assembly.components),
+    tests: [...assembly.tests],
+    structuralIssues,
+  };
+}
