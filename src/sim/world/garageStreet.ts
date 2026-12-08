@@ -400,11 +400,11 @@ export function buildGarageStreet(seed: number, modArchetypes: WorldObjectArchet
   vehicles.push(townRig({ id: 'ray-mule', x: 26, z: 9.2, rot: Math.PI / 2 }, "Ray's mule", 'mule', 'sage'));
 
   // ── People ──────────────────────────────────────────────
-  npcs.push({ id: 'ada', name: 'Ada Dobson', role: 'Runs the parts shop', x: -24, z: -6.0, rot: 0, color: 'teal' });
-  npcs.push({ id: 'ray', name: 'Ray Hartley', role: 'Runs the rival garage', x: 15.5, z: 9.6, rot: Math.PI, color: 'slate' });
-  npcs.push({ id: 'nell', name: 'Nell', role: 'Keeps the café; hears everything', x: -6.2, z: 5.8, rot: Math.PI, color: 'terracotta' });
-  npcs.push({ id: 'wilf', name: 'Wilf Tunnicliffe', role: 'Market trader: scrap for fuel', x: 3.5, z: -14.3, rot: 0, color: 'sage' });
-  npcs.push({ id: 'tomasz', name: 'Tomasz', role: 'Convoy driver, stranded', x: 210, z: 5.4, rot: Math.PI, color: 'sage' });
+  npcs.push({ id: 'ada', name: 'Ada Dobson', role: 'Runs the parts shop', x: -24, z: -6.0, rot: 0, color: 'teal', dialogue: ['You after something specific, or just seeing what the shelves have left?', 'I can usually find a substitute if you bring me a sample and know what it needs to do.', 'Batteries and decent copper are getting harder to come by. Ask Wilf what he has been pulling out of the scrap.'] });
+  npcs.push({ id: 'ray', name: 'Ray Hartley', role: 'Runs the rival garage', x: 15.5, z: 9.6, rot: Math.PI, color: 'slate', dialogue: ['Another engineer setting up shop? Graft is not short of people with big plans.', 'Customers care about a repair that lasts. A quick fix that fails on the road costs you twice.', 'Get that van moving before you start promising anyone a fleet service.'] });
+  npcs.push({ id: 'nell', name: 'Nell', role: 'Keeps the café; hears everything', x: -6.2, z: 5.8, rot: Math.PI, color: 'terracotta', dialogue: ['Tea is on. You look like you have been underneath that van all morning.', 'A convoy came through before the road closed. One driver never made it back to the others.', 'Tomasz is stranded out past the old road. If you can tow him in, he might know what is happening further east.'] });
+  npcs.push({ id: 'wilf', name: 'Wilf Tunnicliffe', role: 'Market trader: scrap for fuel', x: 3.5, z: -14.3, rot: 0, color: 'sage', dialogue: ['Scrap for fuel, copper for components. Nothing moves for free these days.', 'Bring me clean metal and I might make you a better deal than the yard price.', 'Keep an eye on the relay compound. The old equipment still has useful parts if you know what to look for.'] });
+  npcs.push({ id: 'tomasz', name: 'Tomasz', role: 'Convoy driver, stranded', x: 210, z: 5.4, rot: Math.PI, color: 'sage', dialogue: ['You are the mechanic? My cab is dead and the convoy has gone on without me.', 'I heard a grinding noise before the drivetrain locked. I did not have the tools to strip it here.', 'If you can tow the cab somewhere safe, I can tell you which road is still passable.'] });
 
   return {
     seed,
