@@ -55,7 +55,7 @@ Dismantling returns 60% of the material cost, rounded down with a minimum refund
 - [x] Visual placement preview with valid/invalid state.
 - [x] Structural attachment graph and support propagation from ground-contact foundations.
 - [x] Persistent component condition, repair costs and support failure below 20% condition.
-- [x] Logical subcomponent hierarchy with independent condition and material-specific repair rules.\n- [x] Close-range inspection readout for individual subcomponents.\n- [x] Targeted subcomponent selection and material-specific repair controls.\n- [ ] Rendered sub-parts and close-up 3D repair view.
+- [x] Logical subcomponent hierarchy with independent condition and material-specific repair rules.\n- [x] Close-range inspection readout for individual subcomponents.\n- [x] Targeted subcomponent selection and material-specific repair controls.\n- [x] Rendered sub-parts with per-component visual condition feedback.\n- [ ] Independently removable physics bodies and close-up 3D repair view.
 
 ## Structural engineering follow-on
 
@@ -66,3 +66,9 @@ Each player-built block now stores a condition value, a list of physical connect
 Each catalogue piece now carries a typed, save-persistent list of repairable subcomponents. Timber walls contain a frame, cladding and fixings; floors contain joists, boards and fixings; posts contain the post and base fixing; salvaged panels contain the sheet and mounting brackets. Each subcomponent has its own 0–100 condition and repair material. The piece's overall condition is derived from the average of its subcomponents and remains the value used by the current support threshold.
 
 The simulation exposes component-targeted damage and repair operations. Repairing a subcomponent restores 25 condition and consumes one unit of that subcomponent's material (for example, scrap fixings on a timber wall need scrap, not timber). In build mode, press F to inspect the nearest piece, N/M to cycle through its subcomponents, and L to repair the selected subcomponent. Targeted repair consumes one unit of that part's own material. Press U to repair all subcomponents of the nearest piece as a convenience action. These are logical subcomponents at present, not separately rendered 3D meshes or independent collision bodies.
+
+## Physical subcomponent rendering
+
+Player-built catalogue pieces are now assembled from separate Three.js meshes rather than one placeholder cuboid. Timber walls render frame uprights/plates, individual cladding boards and visible fixings; floors render joists, boards and fixings; posts render the post and base plate; scrap panels render the sheet, ribs and mounts. Each mesh carries the logical subcomponent ID and condition in its user data, creating a bridge between inspection/repair rules and the visible construction model. A subcomponent below 40% condition uses a worn material tint.
+
+These meshes are a first visual representation: they are not yet independently removable physics bodies, and there is no structural stress, load calculation, or collapse response. Collision remains at the parent construction-piece level.
