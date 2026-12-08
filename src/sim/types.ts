@@ -34,6 +34,8 @@ export interface ConstructionSubcomponent {
   label: string;
   material: 'timber' | 'scrap';
   condition: number;
+  /** False while the physical part is removed from the assembly. */
+  installed?: boolean;
 }
 
 /** Persistent construction metadata. Older saves may omit subcomponents. */
