@@ -12,6 +12,7 @@ import { diagnoseAssembly } from '../sim/componentDiagnostics';
 import { repairComponent } from '../sim/componentRepair';
 import { simulateRadio } from '../sim/deviceOperation';
 import { radioSignalAt } from '../sim/radioEnvironment';
+import { CONSTRUCTION_PIECES } from '../sim/construction';
 import { runAssemblyBenchTests } from '../sim/assemblyBenchTests';
 import { shared } from './clearLine';
 import { Input } from './input';
@@ -19,7 +20,7 @@ import { lightingAt } from './palette';
 import { RopeView } from './rope';
 import { buildRig } from './rigView';
 import { buildCircuitView, disposeCircuitView } from './circuitView';
-import { buildWorldView, personObject } from './worldView';
+import { buildBlockVisual, buildWorldView, personObject } from './worldView';
 
 const SEED = 1;
 const MPH = 2.237; // m/s to miles per hour
@@ -108,6 +109,11 @@ async function start() {
   });
 
   const view = buildWorldView(sim.state.world);
+  const constructionVisuals = new Map<string, THREE.Object3D>();
+  for (const child of view.root.children) {
+    const blockId = child.userData.blockId;
+    if (typeof blockId === 'string' && blockId.startsWith('player-build:')) constructionVisuals.set(blockId, child);
+  }
   scene.add(view.root);
   const generatorLampMaterial = new THREE.MeshStandardMaterial({
     color: sim.state.generator.running ? 0x39a9b5 : 0x96533f,
@@ -142,6 +148,7 @@ async function start() {
     <div class="inventory panel">Materials: <span class="inventory-count"></span><span class="parts-count"></span></div>
     <div class="survey-readout panel hidden"></div>
     <button class="menu-button" type="button">MENU</button>
+    <div class="construction-panel panel hidden"><strong>BUILD MODE</strong><div class="construction-piece">1 Timber wall · 2 Timber floor · 3 Support post · 4 Scrap panel</div><div>Z / C rotate · P place · X dismantle · B exit</div><div class="construction-status" aria-live="polite">Select a piece and place it in front of you.</div></div>
     <div class="world-menu panel hidden">
       <h2>WORLD MANAGEMENT</h2>
       <p class="menu-subtitle">Save slots are separate from the automatic recovery save.</p>
@@ -225,6 +232,8 @@ async function start() {
   const elSurvey = q('.survey-readout');
   let lastSurveyId = '';
   const elMenuButton = q('.menu-button');
+  const elConstructionPanel = q('.construction-panel');
+  const elConstructionStatus = q('.construction-status');
   const elWorldMenu = q('.world-menu');
   const elSaveSlots = q('.save-slots');
   let menuOpen = false;
@@ -647,6 +656,60 @@ async function start() {
   refreshRadioReadout();
   refreshAssemblyControls();
 
+  const constructionKinds = ['timber-wall', 'timber-floor', 'timber-post', 'scrap-panel'] as const;
+  let constructionMode = false;
+  let constructionSelection = 0;
+  let constructionRotation = 0;
+  const constructionGhostMaterial = new THREE.MeshBasicMaterial({ color: 0x39a9b5, wireframe: true, transparent: true, opacity: 0.48 });
+  let constructionGhost = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.4, 0.18), constructionGhostMaterial);
+  constructionGhost.visible = false;
+  scene.add(constructionGhost);
+  function updateConstructionGhost() {
+    const p = sim.state.player;
+    const kind = constructionKinds[constructionSelection];
+    const sizes = kind === 'timber-wall' ? [2.5, 2.4, 0.18] : kind === 'timber-floor' ? [2.5, 0.16, 2.5] : kind === 'timber-post' ? [0.18, 2.4, 0.18] : [2.5, 2.1, 0.12];
+    const geometry = constructionGhost.geometry as THREE.BoxGeometry;
+    const current = geometry.parameters;
+    if (current.width !== sizes[0] || current.height !== sizes[1] || current.depth !== sizes[2]) {
+      constructionGhost.geometry.dispose();
+      constructionGhost.geometry = new THREE.BoxGeometry(sizes[0], sizes[1], sizes[2]);
+    }
+    const distance = 3;
+    const x = Math.round((p.x + Math.sin(p.rot) * distance) * 2) / 2;
+    const z = Math.round((p.z + Math.cos(p.rot) * distance) * 2) / 2;
+    constructionGhost.position.set(x, sizes[1] / 2, z);
+    constructionGhost.rotation.y = constructionRotation;
+    constructionGhost.visible = constructionMode && !menuOpen && !p.inVehicle;
+    elConstructionPanel.classList.toggle('hidden', !constructionMode || menuOpen);
+    if (constructionMode) {
+      const spec = CONSTRUCTION_PIECES[kind];
+      const stock = sim.state.player.inventory[spec.material];
+      elConstructionStatus.textContent = spec.label + ' · cost ' + spec.cost + ' ' + spec.material + ' · carried ' + stock + ' · position ' + x.toFixed(1) + ', ' + z.toFixed(1);
+    }
+  }
+  function placeSelectedConstruction() {
+    const p = sim.state.player;
+    const x = Math.round((p.x + Math.sin(p.rot) * 3) * 2) / 2;
+    const z = Math.round((p.z + Math.cos(p.rot) * 3) * 2) / 2;
+    const result = sim.placeConstruction(constructionKinds[constructionSelection], x, z, constructionRotation);
+    elConstructionStatus.textContent = result.message;
+    if (result.ok && result.block) {
+      const visual = buildBlockVisual(result.block);
+      visual.userData.blockId = result.block.id;
+      view.root.add(visual);
+      constructionVisuals.set(result.block.id, visual);
+    }
+  }
+  function dismantleNearestConstruction() {
+    const result = sim.dismantleNearestConstruction();
+    elConstructionStatus.textContent = result.message;
+    if (result.ok && result.block) {
+      const visual = constructionVisuals.get(result.block.id);
+      if (visual) view.root.remove(visual);
+      constructionVisuals.delete(result.block.id);
+    }
+  }
+
   const rope = new RopeView(scene);
 
   // Name labels over people, shown when you're close.
@@ -730,7 +793,20 @@ async function start() {
     if (input.pressed('tow')) sim.send({ type: 'tow' });
     if (input.pressed('circuitSource')) sim.send({ type: 'circuitSource' });
     if (input.pressed('circuitTarget')) sim.send({ type: 'circuitTarget' });
-    if (input.pressed('circuitConnect')) sim.send({ type: 'circuitConnect' });
+    if (input.pressed('circuitConnect')) sim.send({ type: 'circuitConnect' });    if (input.pressed('buildMode') && !driving) {
+      constructionMode = !constructionMode;
+      if (!constructionMode) constructionGhost.visible = false;
+    }
+    if (constructionMode && !driving) {
+      if (input.pressed('buildPiece1')) constructionSelection = 0;
+      if (input.pressed('buildPiece2')) constructionSelection = 1;
+      if (input.pressed('buildPiece3')) constructionSelection = 2;
+      if (input.pressed('buildPiece4')) constructionSelection = 3;
+      if (input.pressed('buildRotateLeft')) constructionRotation -= Math.PI / 4;
+      if (input.pressed('buildRotateRight')) constructionRotation += Math.PI / 4;
+      if (input.pressed('buildPlace')) placeSelectedConstruction();
+      if (input.pressed('buildDismantle')) dismantleNearestConstruction();
+    }
     input.endFrame();
 
     // Run the sim in fixed steps so it behaves the same on any machine.
@@ -919,6 +995,7 @@ async function start() {
       }
     });
 
+    updateConstructionGhost();
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
