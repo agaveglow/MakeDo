@@ -21,7 +21,7 @@ try {
 
   const burnt = diagnoseComponent(component('burnt', 0.4, ['burnt trace']));
   assert.equal(burnt.findings[0].category, 'electrical');
-  assert.equal(burnt.findings[0].severity, 'major');
+  assert.equal(burnt.findings[0].severity, 'critical');
   assert.equal(burnt.repairableAtBench, false);
 
   const critical = diagnoseComponent(component('critical', 0.12, ['worn bearing']));
