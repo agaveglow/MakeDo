@@ -93,6 +93,7 @@ export class Sim {
       clock: RULES.startHour,
       circuit: newCircuitBoard(),
       generator: { running: false, fuelHours: 0 },
+      surveys: [],
     };
     this.state.world.objects ??= [];
     this.state.player.inventory.recoveredComponents ??= [];
