@@ -871,7 +871,7 @@ async function start() {
       if (input.pressed('buildRepair')) repairNearestConstruction();
       if (input.pressed('buildPartNext')) moveConstructionPart(1);
       if (input.pressed('buildPartPrevious')) moveConstructionPart(-1);
-      if (input.pressed('buildRepairPart')) repairSelectedConstructionPart();\n      if (input.pressed('buildPartNext')) moveConstructionPart(1);\n      if (input.pressed('buildPartPrevious')) moveConstructionPart(-1);\n      if (input.pressed('buildRepairPart')) repairSelectedConstructionPart();
+      if (input.pressed('buildRepairPart')) repairSelectedConstructionPart();
     }
     input.endFrame();
 
