@@ -61,6 +61,16 @@ function componentMesh(part: CircuitComponent, powered: boolean) {
     rim.position.y = 0.018;
     group.add(rim);
   }
+  if (part.kind !== 'battery') {
+    for (const side of [-1, 1]) {
+      const pin = new THREE.Mesh(
+        new THREE.BoxGeometry(0.018, 0.022, 0.018),
+        material(PALETTE.cream),
+      );
+      pin.position.set(side * 0.055, 0.085, 0);
+      group.add(pin);
+    }
+  }
   group.position.x = COMPONENT_X[part.kind];
   return group;
 }
