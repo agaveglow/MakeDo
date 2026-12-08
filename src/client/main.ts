@@ -95,6 +95,15 @@ async function start() {
 
   const view = buildWorldView(sim.state.world);
   scene.add(view.root);
+  const generatorLampMaterial = new THREE.MeshStandardMaterial({
+    color: sim.state.generator.running ? 0x39a9b5 : 0x96533f,
+    emissive: sim.state.generator.running ? 0x39a9b5 : 0x301b1a,
+    emissiveIntensity: 0.8,
+  });
+  const generatorLamp = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.06), generatorLampMaterial);
+  generatorLamp.position.set(62.58, 0.98, -22.82);
+  scene.add(generatorLamp);
+  let generatorRunningVisual = sim.state.generator.running;
   let circuitView = buildCircuitView(sim.state.circuit);
   scene.add(circuitView);
   let circuitSignature = circuitVisualSignature(sim.state.circuit);
@@ -228,6 +237,11 @@ async function start() {
     while (acc >= RULES.dt) {
       sim.step();
       acc -= RULES.dt;
+    }
+    if (sim.state.generator.running !== generatorRunningVisual) {
+      generatorLampMaterial.color.set(sim.state.generator.running ? 0x39a9b5 : 0x96533f);
+      generatorLampMaterial.emissive.set(sim.state.generator.running ? 0x39a9b5 : 0x301b1a);
+      generatorRunningVisual = sim.state.generator.running;
     }
     const nextCircuitSignature = circuitVisualSignature(sim.state.circuit);
     if (nextCircuitSignature !== circuitSignature) {
