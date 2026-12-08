@@ -80,6 +80,8 @@ try {
   };
   const recoveredEvidence = capabilitiesFromRecoveredComponents([recoveredReceiver]);
   assert.equal(recoveredEvidence.length, 2);
+  const stillInstalled = capabilitiesFromRecoveredComponents([{ ...recoveredReceiver, recovered: false }]);
+  assert.equal(stillInstalled.every((evidence) => !evidence.available), true, 'components still attached to their source object cannot be reused');
   const receiverSpec = {
     id: 'receiver-test', name: 'Signal receiver', purpose: 'Receive a compatible signal.',
     requirements: [{ id: 'receive', label: 'Signal input', description: 'Receive RF signal.', kind: 'sensing', severity: 'required', capability: 'signal.receive', interface: 'signal.receive' }],
