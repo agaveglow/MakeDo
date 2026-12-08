@@ -412,16 +412,32 @@ async function start() {
   const npcDialogueText=document.createElement('p');
   const npcDialogueActions=document.createElement('div');
   npcDialogueActions.className='npc-dialogue-actions';
+  const npcDialogueJob=document.createElement('button');
+  npcDialogueJob.type='button';
+  npcDialogueJob.className='npc-dialogue-job hidden';
   const npcDialogueContinue=document.createElement('button');
   npcDialogueContinue.type='button';
   const npcDialogueClose=document.createElement('button');
   npcDialogueClose.type='button';
   npcDialogueClose.textContent='Close';
-  npcDialogueActions.append(npcDialogueContinue,npcDialogueClose);
+  npcDialogueActions.append(npcDialogueJob,npcDialogueContinue,npcDialogueClose);
   npcDialoguePanel.append(npcDialogueHeading,npcDialogueText,npcDialogueActions);
   hud.appendChild(npcDialoguePanel);
   npcDialogueContinue.addEventListener('click',()=>sim.send({type:'interact'}));
+  npcDialogueJob.addEventListener('click',()=>{
+    const conversation=sim.getConversation();
+    const offer=conversation?sim.getJobOfferForNpc(conversation.npcId):undefined;
+    if(offer)sim.acceptJob(offer.id);
+  });
   npcDialogueClose.addEventListener('click',()=>sim.dismissConversation());
+  const jobTrackerPanel=document.createElement('section');
+  jobTrackerPanel.className='job-tracker panel hidden';
+  const jobTrackerTitle=document.createElement('strong');
+  const jobTrackerObjective=document.createElement('p');
+  const jobTrackerReward=document.createElement('small');
+  jobTrackerPanel.append(jobTrackerTitle,jobTrackerObjective,jobTrackerReward);
+  hud.appendChild(jobTrackerPanel);
+  let lastJobSignature='';
   let lastDialogueSignature='';
   let showCameraHistory=false;
   let lastSurveyId = '';
@@ -1698,6 +1714,9 @@ async function start() {
     const conversation=sim.getConversation();
     const dialogueSignature=conversation?conversation.npcId+':'+conversation.lineIndex+':'+conversation.text:'';
     npcDialoguePanel.classList.toggle('hidden',!conversation);
+    const jobOffer=conversation?sim.getJobOfferForNpc(conversation.npcId):undefined;
+    npcDialogueJob.classList.toggle('hidden',!jobOffer);
+    if(jobOffer)npcDialogueJob.textContent='Accept job · '+jobOffer.title;
     if(conversation&&dialogueSignature!==lastDialogueSignature){
       npcDialogueName.textContent=conversation.name;
       npcDialogueRole.textContent=conversation.role;
@@ -1705,6 +1724,15 @@ async function start() {
       npcDialogueContinue.textContent=conversation.lineIndex+1>=conversation.total?'Finish':'Continue';
       lastDialogueSignature=dialogueSignature;
     }else if(!conversation)lastDialogueSignature='';
+    const job=sim.getJobTracker();
+    const jobSignature=job?job.status+':'+job.title+':'+job.objective:'';
+    jobTrackerPanel.classList.toggle('hidden',!job);
+    if(job&&jobSignature!==lastJobSignature){
+      jobTrackerTitle.textContent=(job.status==='completed'?'COMPLETE · ':'ACTIVE JOB · ')+job.title;
+      jobTrackerObjective.textContent=job.objective;
+      jobTrackerReward.textContent=job.reward;
+      lastJobSignature=jobSignature;
+    }else if(!job)lastJobSignature='';
     const hints = sim.hints();
     const promptHtml = conversation ? '' : hints.map((h) => `<div><kbd>${input.label(h.control)}</kbd> ${h.text}</div>`).join('');
     if (promptHtml !== lastPrompt) {
