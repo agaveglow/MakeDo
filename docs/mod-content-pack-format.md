@@ -75,3 +75,10 @@ The validator and dependency resolver are implemented in `src/sim/mods.ts` and c
 ## In-game library status
 
 The world-management menu includes a local mod library. Use **Import mod pack** to install a `.json` pack, then enable or uninstall it from the list. Packs are stored in the current browser's local storage, not synced between devices. Enabling currently records and validates the dependency-first load set; it does not yet inject content into the active world or persist a per-world mod list. Export/backup of the mod library is a later task.
+
+
+## Current world-generation behaviour
+
+When a **new world** is created, enabled packs are resolved in dependency-first order and their world-object archetypes are added to the seeded Graft generator. The first integration spawns at most 12 mod-defined salvage objects per new world to keep scene size bounded. Their component variants and condition values are deterministic for the world seed. The generated instances are stored directly in the world save, so loading an existing world does not need to regenerate them.
+
+The world's `modIds` list records the full enabled pack set, including packs that currently contribute no object archetypes. Named save metadata exposes these dependencies. Loading a save checks that the required packs are installed and compatible, then offers to restore the save's enabled set. Adding mod objects to an already-generated world, removing spawned mod objects, and extending the schema to other content types remain future work.
