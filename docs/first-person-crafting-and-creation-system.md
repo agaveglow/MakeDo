@@ -806,3 +806,17 @@ Not yet implemented:
 - A functional test harness that measures real behaviour of a player-built generic device.
 
 The next meaningful integration step is to let the player select recovered components at a specialist bench, connect compatible interfaces in a build instance, and run a diagnostic/acceptance test. The capability validator should evaluate that actual assembly rather than a preset recipe.
+
+
+### Recovered-component assembly model (next implementation slice)
+
+The simulation now has a renderer-independent assembly model in `src/sim/deviceAssembly.ts`:
+
+- Create a named device assembly and add recovered component instances by their stable IDs.
+- Reject components that are still installed in a source object and prevent duplicate component identities.
+- Connect two installed components only when both expose the exact same interface identifier. The model does not guess that `power.input` and `power.dc`, for example, are interchangeable.
+- Remove a component and automatically remove its attached connections.
+- Validate that every component belongs to one connected assembly graph; report disconnected parts and invalid connections.
+- Adapt the assembly to the existing item specification validator, retaining component condition and faults and exposing no invented capacity measurements.
+
+This is the first data/logic layer for a workbench. It is not yet wired to an in-game bench UI, save format or physical connection visuals. Interface direction, voltage/load compatibility and measured operating behaviour still need richer component metadata and simulation tests before an assembly can be considered operational.
