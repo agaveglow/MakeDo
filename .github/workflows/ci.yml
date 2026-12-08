@@ -34,5 +34,9 @@ jobs:
         run: npm run check
       - name: Test electronics simulation
         run: npm run test:electronics
+      - name: Test seeded world objects
+        run: npm run test:world-objects
+      - name: Test item creator validation
+        run: npm run test:item-creator
       - name: Build production bundle
         run: npm run build
