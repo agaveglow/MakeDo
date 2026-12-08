@@ -8,9 +8,9 @@ import type { ObjectComponentInstance, WorldObjectInstance } from './data/worldO
 import type { SurveyRecord } from './survey';
 import type { DeviceAssembly, AssemblyConnection } from './deviceAssembly';
 
-export const SAVE_VERSION = 9;
-export const SAVE_KEY = 'makedo.save.v9';
-export const LEGACY_SAVE_KEYS = ['makedo.save.v8', 'makedo.save.v7', 'makedo.save.v6', 'makedo.save.v5', 'makedo.save.v4', 'makedo.save.v3'] as const;
+export const SAVE_VERSION = 10;
+export const SAVE_KEY = 'makedo.save.v10';
+export const LEGACY_SAVE_KEYS = ['makedo.save.v9', 'makedo.save.v8', 'makedo.save.v7', 'makedo.save.v6', 'makedo.save.v5', 'makedo.save.v4', 'makedo.save.v3'] as const;
 
 export interface SaveFile {
   version: typeof SAVE_VERSION;
@@ -222,7 +222,7 @@ export function parseSave(raw: string): SaveFile | undefined {
     const save = value as { version?: number; savedAt?: unknown; state?: unknown };
     const version = save.version;
     const state = save.state;
-    if (version === undefined || ![3, 4, 5, 6, 7, 8, SAVE_VERSION].includes(version) || !state || typeof state !== 'object') return undefined;
+    if (version === undefined || ![3, 4, 5, 6, 7, 8, 9, SAVE_VERSION].includes(version) || !state || typeof state !== 'object') return undefined;
     if (typeof save.savedAt !== 'string') return undefined;
 
     const candidate = state as GameState;
@@ -234,6 +234,21 @@ export function parseSave(raw: string): SaveFile | undefined {
     if (!Array.isArray(candidate.world.salvage)) return undefined;
     // Older saves predate componentised world objects, recovered components and mod metadata.
     candidate.world.objects ??= [];
+    candidate.world.networkLinks ??= [];
+    if (!Array.isArray(candidate.world.networkLinks) || candidate.world.networkLinks.length > 256) return undefined;
+    const usedNetworkPorts = new Set<string>();
+    const networkLinkIds = new Set<string>();
+    for (const link of candidate.world.networkLinks) {
+      if (!link || typeof link.id !== 'string' || !link.id || networkLinkIds.has(link.id) || !link.a || !link.b ||
+          typeof link.a.deviceId !== 'string' || typeof link.b.deviceId !== 'string' || link.a.deviceId === link.b.deviceId ||
+          !Number.isInteger(link.a.port) || link.a.port < 1 || link.a.port > 48 ||
+          !Number.isInteger(link.b.port) || link.b.port < 1 || link.b.port > 48 ||
+          !Number.isFinite(link.lengthMetres) || link.lengthMetres < 1 || link.lengthMetres > 25 ||
+          !Number.isFinite(link.condition) || link.condition < 0 || link.condition > 1) return undefined;
+      const aPort = link.a.deviceId + ':' + link.a.port, bPort = link.b.deviceId + ':' + link.b.port;
+      if (usedNetworkPorts.has(aPort) || usedNetworkPorts.has(bPort)) return undefined;
+      usedNetworkPorts.add(aPort); usedNetworkPorts.add(bPort); networkLinkIds.add(link.id);
+    }
     candidate.world.mapId ??= 'graft';
     if (!['graft', 'moorland-depot'].includes(candidate.world.mapId)) return undefined;
     candidate.world.modIds ??= [];
@@ -248,8 +263,8 @@ export function parseSave(raw: string): SaveFile | undefined {
       if (inventory) inventory.fuel = 0;
       candidate.generator = { running: false, fuelHours: 0 };
     }
-    if (inventory) inventory.recoveredComponents ??= [];
-    if (!inventory || !Number.isFinite(inventory.scrap) || inventory.scrap < 0 || !Number.isFinite(inventory.timber) || inventory.timber < 0 || !Number.isFinite(inventory.components) || inventory.components < 0 || !Number.isFinite(inventory.fuel) || inventory.fuel < 0 || !Array.isArray(inventory.parts) || !Array.isArray(inventory.recoveredComponents) || !inventory.recoveredComponents.every(isObjectComponent)) return undefined;
+    if (inventory) { inventory.recoveredComponents ??= []; inventory.cables ??= 0; }
+    if (!inventory || !Number.isFinite(inventory.cables) || inventory.cables < 0 || inventory.cables > 100 || !Number.isFinite(inventory.scrap) || inventory.scrap < 0 || !Number.isFinite(inventory.timber) || inventory.timber < 0 || !Number.isFinite(inventory.components) || inventory.components < 0 || !Number.isFinite(inventory.fuel) || inventory.fuel < 0 || !Array.isArray(inventory.parts) || !Array.isArray(inventory.recoveredComponents) || !inventory.recoveredComponents.every(isObjectComponent)) return undefined;
     if (!inventory.parts.every(isPartRef)) return undefined;
     // Version 3 predates recovered major modules; migrate it as an empty module bag.
     if (version === 3) inventory.modules = [];
