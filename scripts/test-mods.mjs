@@ -4,6 +4,7 @@ import { createServer } from 'vite';
 const server = await createServer({ configFile: false, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
 try {
   const { parseContentMod, resolveModLoadOrder } = await server.ssrLoadModule('/src/sim/mods.ts');
+  const { buildGarageStreet } = await server.ssrLoadModule('/src/sim/world/garageStreet.ts');
   const archetype = (id = 'radio-pack:field-radio') => ({
     id,
     name: 'Field radio',
@@ -37,6 +38,13 @@ try {
   assert.equal(parsed.ok, true, 'valid data-only world-object pack should load: ' + (parsed.ok ? 'ok' : parsed.error));
   assert.equal(parsed.pack.manifest.id, 'radio-pack');
   assert.equal(parsed.pack.content.worldObjects[0].id, 'radio-pack:field-radio');
+  const modWorld = buildGarageStreet(77123, parsed.pack.content.worldObjects);
+  const modObject = modWorld.objects.find((item) => item.archetypeId === 'radio-pack:field-radio');
+  assert.ok(modObject, 'enabled mod archetypes should spawn as recoverable world objects');
+  assert.equal(modObject.components[0].def, 'radio-pack:receiver-board');
+  const repeatedModWorld = buildGarageStreet(77123, parsed.pack.content.worldObjects);
+  const repeatedModObject = repeatedModWorld.objects.find((item) => item.archetypeId === 'radio-pack:field-radio');
+  assert.equal(repeatedModObject.condition, modObject.condition, 'mod object condition must be deterministic for a world seed');
 
   assert.equal(parseContentMod('{not-json').ok, false, 'malformed JSON should be rejected');
   assert.equal(parseContentMod(JSON.stringify({ ...pack('radio-pack'), script: 'alert(1)' })).ok, false, 'unknown executable fields must be rejected');
@@ -66,7 +74,7 @@ try {
   assert.match(cycle.error, /cycle/i);
   assert.equal(resolveModLoadOrder([newerCore, newerCore], ['core-pack']).ok, false, 'duplicate installed IDs must be rejected');
 
-  console.log('Mod checks passed: strict JSON schema, namespaced content, safe field rejection, dependency/version/conflict validation and deterministic load order.');
+  console.log('Mod checks passed: strict JSON schema, namespaced content, generated salvage objects, deterministic conditions, safe field rejection, dependency/version/conflict validation and load order.');
 } finally {
   await server.close();
 }
