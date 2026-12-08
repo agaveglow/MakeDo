@@ -63,6 +63,7 @@ export class Sim {
   private wantRun = false;
   private drive: DriveInput = { throttle: 0, steer: 0, handbrake: false };
   private wantInteract = false;
+  private wantInspect = false;
   private wantTow = false;
   /** Rope span last step, to tell if the towed car is catching up. */
   private lastRopeSpan?: number;
@@ -79,7 +80,7 @@ export class Sim {
     const world = savedState?.world ?? generateWorld(seed);
     this.state = savedState ?? {
       world,
-      player: { x: world.spawn.x, z: world.spawn.z, rot: world.spawn.rot, speed: 0, inventory: { scrap: 0, timber: 0, components: 0 } },
+      player: { x: world.spawn.x, z: world.spawn.z, rot: world.spawn.rot, speed: 0, inventory: { scrap: 0, timber: 0, components: 0, parts: [] } },
       clock: RULES.startHour,
     };
     this.statics = buildStaticColliders(world);
@@ -119,6 +120,9 @@ export class Sim {
       case 'interact':
         this.wantInteract = true;
         break;
+      case 'inspect':
+        this.wantInspect = true;
+        break;
       case 'tow':
         this.wantTow = true;
         break;
@@ -137,6 +141,10 @@ export class Sim {
     if (this.wantInteract) {
       this.wantInteract = false;
       this.interact();
+    }
+    if (this.wantInspect) {
+      this.wantInspect = false;
+      this.stripWreckPart();
     }
     if (this.wantTow) {
       this.wantTow = false;
@@ -354,6 +362,36 @@ export class Sim {
     return undefined;
   }
 
+  /** Remove one reusable small part from the nearest wreck. */
+  private stripWreckPart() {
+    const p = this.state.player;
+    if (p.inVehicle) return;
+    const wreck = this.nearestWreck();
+    if (!wreck) return;
+    const slots = ['battery', 'exhaust', 'brakePads', 'caliper'] as const;
+    for (const slot of slots) {
+      const part = wreck.parts[slot];
+      if (!part) continue;
+      p.inventory.parts.push({ ...part });
+      wreck.parts[slot] = null;
+      wreck.rev++;
+      return;
+    }
+  }
+
+  /** Nearest wreck close enough to work on by hand. */
+  private nearestWreck(): Vehicle | undefined {
+    const p = this.state.player;
+    let best: Vehicle | undefined;
+    let bestD = 2.2;
+    for (const v of this.state.world.vehicles) {
+      if (!v.wreck) continue;
+      const d = distanceToBox(p.x, p.z, vehicleBox(v));
+      if (d < bestD) { best = v; bestD = d; }
+    }
+    return best;
+  }
+
   /** Nearest uncollected resource pile within arm's reach. */
   private nearestSalvage() {
     const p = this.state.player;
@@ -405,6 +443,12 @@ export class Sim {
     }
     const v = this.nearestDrivable();
     if (v) out.push({ control: 'interact', text: `Get in ${called(v)}` });
+    const wreck = this.nearestWreck();
+    if (wreck) {
+      const hasPart = ['battery', 'exhaust', 'brakePads', 'caliper'].some((slot) => !!wreck.parts[slot as 'battery' | 'exhaust' | 'brakePads' | 'caliper']);
+      if (hasPart) out.push({ control: 'inspect', text: `Strip a part from ${called(wreck)}` });
+      else out.push({ control: 'inspect', text: `${called(wreck)} has no recoverable small parts` });
+    }
     const tow = this.towOption();
     if (tow) out.push({ control: 'tow', text: tow.text });
     return out;
