@@ -29,7 +29,7 @@ However, the overall game is not yet at the level implied by its wider design. T
 | World generation | Two authored presets: Garage Street/Graft and Moorland Service Depot; deterministic seed variation | Seeds vary dressing/condition/variants, not complete terrain, towns, roads, buildings or interiors |
 | World management | Title/loading flow, shared menu, named save slots, import/export, new-world seed/preset, mod library | Needs end-to-end UX validation, clearer settings/accessibility, stronger save failure handling and mobile testing |
 | Mods | Validated data-only content packs and enabled load order | Small supported content surface; existing-world placement/update and richer content types remain limited |
-| NPCs | NPC world records and authored placements in the Graft region | No meaningful schedules, needs, pathfinding, dialogue, jobs, customer decisions, relationships or settlement simulation |
+| NPCs | Named NPCs on both presets now have proximity-based conversations, authored dialogue, contextual prompts and a touch/keyboard dialogue panel | No schedules, movement/pathfinding, needs, service transactions, job state, customer decisions, relationships or settlement simulation |
 | Economy/business | Some salvage/inventory/fuel/material costs and vehicle part ownership | No complete trade, customer job, pricing, wages, upkeep, reputation, stock, phone ordering or rival garage loop |
 | Missions/progression | Technical capability progression is emerging through tools and devices | No robust objective/quest framework, character creation/backgrounds, skill progression or onboarding campaign |
 | Survival/risk | Environmental world setting and engineering failure concepts | Health, hunger, thirst, fatigue, temperature, weather exposure, combat and hostile-group loops are not established as a coherent playable system |
@@ -64,7 +64,7 @@ Catch-up work:
 
 ### C. NPCs, jobs and the business core
 
-The design describes a garage business where customers bring faults, negotiate, source parts, receive repairs and affect reputation. The current NPC type is a lightweight placed character record, not a functioning town population.
+The design describes a garage business where customers bring faults, negotiate, source parts, receive repairs and affect reputation. The first conversation layer is now implemented on both maps, but NPCs remain stationary and do not yet transact, offer jobs or simulate schedules.
 
 Catch-up work:
 - Build an NPC schedule/state model before adding large numbers of characters.
@@ -134,7 +134,7 @@ Catch-up work:
 - [ ] Check deterministic generation, world bounds, object placement, collision and save migration in both presets.
 
 ### C1 — Bring the old world up to the current systems
-- [ ] Bring Moorland to parity with the current Graft device, recorder, switch and network systems where it makes sense.
+- [x] Add a recoverable network recorder and powered eight-port switch to Moorland, alongside its existing camera and patch-lead salvage.\n- [ ] Bring remaining salvage, service and exploration opportunities into closer parity between maps.
 - [ ] Add a more substantial explorable district to both presets.
 - [ ] Add meaningful interior/exploration spaces and landmark navigation.
 - [ ] Ensure salvage and component ecosystems support the full set of current devices.
@@ -148,7 +148,7 @@ Catch-up work:
 - [ ] Add a first configurable automation/device workflow.
 
 ### C3 — Give the world people and purpose
-- [ ] Implement a small number of persistent NPCs with schedules and interaction.
+- [x] Add a small authored conversation layer to named NPCs on both starter maps.\n- [ ] Implement persistent NPC schedules, movement and service interactions.
 - [ ] Implement the first customer job lifecycle and a basic economy.
 - [ ] Add a parts supplier/market interaction and a working rival/other workshop presence.
 - [ ] Add a small objective/tutorial sequence that teaches the game's core loops.
