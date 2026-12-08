@@ -42,6 +42,10 @@ try {
   const { Sim } = await server.ssrLoadModule('/src/sim/sim.ts');
   const { createSave, parseSave } = await server.ssrLoadModule('/src/sim/save.ts');
   const sim = await Sim.create(77);
+  assert.equal(sim.state.world.objects.length, 4, 'starter yard should contain several salvageable object families');
+  assert.deepEqual(sim.state.world.objects.map((item) => item.archetypeId), ['portableRadio', 'cordlessDrill', 'desktopComputer', 'securityCamera']);
+  const otherSeed = await Sim.create(78);
+  assert.notDeepEqual(sim.state.world.objects, otherSeed.state.world.objects, 'different world seeds should produce different object condition and component variants');
   const radio = sim.state.world.objects.find((item) => item.id === 'yard-radio-001');
   assert.ok(radio, 'the starter world should contain the placed radio');
   sim.state.player.x = radio.x;
