@@ -3,6 +3,7 @@
 import type { ModId, ModSlot, ModuleId, PartId, PartSlot } from './data/modules';
 import type { ObjectComponentInstance, WorldObjectInstance } from './data/worldObjects';
 import type { SurveyRecord } from './survey';
+import type { DeviceAssembly } from './deviceAssembly';
 // Units: metres. The ground is the X/Z plane; Y is up.
 // Heading (yaw) is in radians: 0 faces +Z, positive turns towards +X.
 
@@ -273,6 +274,8 @@ export interface GameState {
   clock: number;
   /** Recent local survey records, newest last. */
   surveys: SurveyRecord[];
+  /** Player-built device drafts and their recovered component identities. */
+  deviceAssemblies: DeviceAssembly[];
   /** The tow rope, when one vehicle is towing another. */
   tow?: TowLink;
 }
