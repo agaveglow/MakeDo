@@ -30,6 +30,10 @@ try {
 
   assert.equal(renameSaveSlot(storage, 'slot-a', 'Workshop world').name, 'Workshop world');
   assert.equal(listSaveSlots(storage)[0].name, 'Workshop world');
+  const duplicate = writeSaveSlot(storage, 'slot-copy', 'Workshop world copy', loaded);
+  assert.equal(duplicate.seed, 90210);
+  assert.equal(listSaveSlots(storage).length, 2, 'a copied slot should be independent');
+  assert.equal(deleteSaveSlot(storage, 'slot-copy'), true);
   assert.equal(deleteSaveSlot(storage, 'slot-a'), true);
   assert.equal(readSaveSlot(storage, 'slot-a'), undefined);
   assert.equal(deleteSaveSlot(storage, 'slot-a'), false);
