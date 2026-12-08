@@ -108,3 +108,11 @@ Geometric contact is no longer sufficient to connect two built pieces. Each asse
 If a required member is removed or falls below 20% condition, the affected piece stops transferring support through its joints. A suspended neighbour can become unsupported and enter the existing three-second collapse timer. Replacing or repairing the missing/failed member rebuilds the connection graph and can restore the load path before collapse.
 
 This remains a deterministic connectivity model. It does not yet calculate bolt shear, weld strength, member bending, distributed loads, or connection capacities.
+
+## Member-level structural joints
+
+The attachment graph now records the actual component pairings at each geometric interface, rather than only recording that two whole blocks are adjacent. The derived `memberConnections` map identifies peer members (for example, `frame` to `frame`, and `fixings` to `fixings`; a wall-to-panel joint pairs frame/sheet and fixings/mounts).
+
+A structural connection is admitted only when both a structural member pair and its fastener pair are installed and serviceable. Support propagation leaves an assembly through its structural core member, so the support path can be inspected at member level and failed or removed members no longer appear as connected.
+
+The member graph is derived from the current geometry and component state and rebuilt when construction connections refresh; it is not an independently simulated beam/bolt solver. Current support propagation remains a connectivity approximation, not a calculation of load magnitude, bending, buckling, or joint strength.
