@@ -49,6 +49,12 @@ try {
   assert.equal(SAVE_VERSION, 7);
   assert.equal(restored.state.surveys.length, 1, 'survey history should survive save parsing');
   assert.equal(restored.state.surveys[0].instrumentId, HAND_SCANNER.id);
+  const legacyV6 = JSON.parse(JSON.stringify(saved));
+  legacyV6.version = 6;
+  delete legacyV6.state.surveys;
+  const migratedV6 = parseSave(JSON.stringify(legacyV6));
+  assert.ok(migratedV6, 'version 6 saves should remain loadable');
+  assert.deepEqual(migratedV6.state.surveys, [], 'version 6 saves should migrate with an empty survey history');
   console.log('Survey checks passed: world indexing, range, detection, confidence, sorting, diagnostics, simulation action and save persistence.');
 } finally {
   await server.close();
