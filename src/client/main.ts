@@ -11,6 +11,7 @@ import { Input } from './input';
 import { lightingAt } from './palette';
 import { RopeView } from './rope';
 import { buildRig } from './rigView';
+import { buildCircuitView } from './circuitView';
 import { buildWorldView, personObject } from './worldView';
 
 const SEED = 1;
@@ -77,6 +78,9 @@ async function start() {
 
   const view = buildWorldView(sim.state.world);
   scene.add(view.root);
+  let circuitView = buildCircuitView(sim.state.circuit);
+  scene.add(circuitView);
+  let circuitSignature = JSON.stringify(sim.state.circuit);
 
   // Sign boards are plain textured planes; collect their materials to tint at night.
   const signMats: THREE.MeshBasicMaterial[] = [];
@@ -207,6 +211,13 @@ async function start() {
     while (acc >= RULES.dt) {
       sim.step();
       acc -= RULES.dt;
+    }
+    const nextCircuitSignature = JSON.stringify(sim.state.circuit);
+    if (nextCircuitSignature !== circuitSignature) {
+      scene.remove(circuitView);
+      circuitView = buildCircuitView(sim.state.circuit);
+      scene.add(circuitView);
+      circuitSignature = nextCircuitSignature;
     }
 
     // Save the complete simulation snapshot periodically. A page-hide save
