@@ -54,6 +54,8 @@ The MENU button in the top-right also opens world management.
 - Starting a new world clears the automatic recovery save but preserves named slots.
 - Existing save versions 3–6 migrate to version 7.
 - The hand scanner indexes local terrain, solid structures, stations, objects, vehicles and available salvage.
+- Scan findings include object condition, damage notes, component counts, material families and confidence levels.
+- Opening a componentised object exposes its component material, condition, faults and functional interfaces before recovery.
 - Up to 20 survey records are stored in the world save.
 - The starter yard contains a radio, cordless drill, desktop computer and security camera, each with individual component instances.
 - World dressing and object variants are deterministic for a given seed and differ between seeds.
