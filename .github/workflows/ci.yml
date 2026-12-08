@@ -44,6 +44,8 @@ jobs:
         run: npm run test:device-operation
       - name: Test device battery power model
         run: npm run test:device-power
+      - name: Test seeded radio environment
+        run: npm run test:radio-environment
       - name: Test assembly bench checks
         run: npm run test:assembly-bench
       - name: Test component diagnostics
