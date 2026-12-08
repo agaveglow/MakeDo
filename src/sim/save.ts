@@ -91,7 +91,10 @@ function isSurveyRecord(value: unknown): value is SurveyRecord {
     ['terrain', 'structure', 'utility', 'object', 'resource'].includes(finding.kind) &&
     Number.isFinite(finding.distance) && finding.distance >= 0 && Number.isFinite(finding.confidence) &&
     finding.confidence >= 0 && finding.confidence <= 1 &&
-    ['trace', 'outline', 'identified', 'detailed'].includes(finding.detailLevel));
+    ['trace', 'outline', 'identified', 'detailed'].includes(finding.detailLevel) &&
+    (finding.label === undefined || typeof finding.label === 'string') &&
+    (finding.details === undefined || (Array.isArray(finding.details) && finding.details.every((item) => typeof item === 'string'))) &&
+    (finding.materials === undefined || (Array.isArray(finding.materials) && finding.materials.every((item) => typeof item === 'string'))));
 }
 function isGeneratorState(value: unknown): value is GameState['generator'] {
   if (!value || typeof value !== 'object') return false;
