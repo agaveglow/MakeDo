@@ -408,7 +408,11 @@ async function start() {
         return acc;
       }, {});
       const summary = Object.entries(counts).map(([kind, count]) => `${count} ${kind}`).join(' · ');
-      elSurvey.textContent = `SURVEY COMPLETE · ${latestSurvey.findings.length} RETURNS\\n${summary || 'No detectable signatures in range'}`;
+      const details = latestSurvey.findings.slice(0, 3).map((finding) => {
+        const materials = finding.materials.length ? ` · ${finding.materials.slice(0, 2).join(', ')}` : '';
+        return `${finding.label} · ${Math.round(finding.confidence * 100)}%${materials}`;
+      }).join('\\n');
+      elSurvey.textContent = `SURVEY COMPLETE · ${latestSurvey.findings.length} RETURNS\\n${summary || 'No detectable signatures in range'}${details ? `\\n${details}` : ''}`;
       elSurvey.classList.remove('hidden');
     }
     // Salvageable props disappear only after every component has been recovered.
