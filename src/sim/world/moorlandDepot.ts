@@ -3,7 +3,7 @@
 
 import { createRng } from '../rng';
 import { instantiateWorldObject, WORLD_OBJECTS, type WorldObjectArchetype } from '../data/worldObjects';
-import type { Block, Ground, Place, Plot, Station, World } from '../types';
+import type { Block, Ground, PaletteKey, Place, Plot, Station, World } from '../types';
 import { deadBoxVan, wrecks } from './rigs';
 
 export function buildMoorlandDepot(seed: number, modArchetypes: WorldObjectArchetype[] = []): World {
@@ -37,7 +37,7 @@ export function buildMoorlandDepot(seed: number, modArchetypes: WorldObjectArche
   // Low, damaged perimeter fencing leaves vehicle and foot access open.
   for (let x = -20; x <= 20; x += 4) {
     if (Math.abs(x) < 5) continue;
-    add({ x, z: 22, w: 3.6, h: 1.6, d: 0.12, color: rng.pick(['rust', 'slate', 'sage'] as const) });
+    add({ x, z: 22, w: 3.6, h: 1.6, d: 0.12, color: rng.pick(['rust', 'slate', 'sage'] as PaletteKey[]) });
   }
   for (let z = -20; z <= 18; z += 4) {
     add({ x: -22, z, w: 0.12, h: 1.6, d: 3.6, color: 'slate' });
