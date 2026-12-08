@@ -53,7 +53,7 @@ function isRecoveredModule(value: unknown): value is RecoveredModule {
 function isGeneratorState(value: unknown): value is GameState['generator'] {
   if (!value || typeof value !== 'object') return false;
   const generator = value as Partial<GameState['generator']>;
-  return typeof generator.running === 'boolean' && Number.isFinite(generator.fuelHours) && generator.fuelHours! >= 0 && generator.fuelHours! <= 100;
+  return typeof generator.running === 'boolean' && Number.isFinite(generator.fuelHours) && generator.fuelHours! >= 0 && generator.fuelHours! <= 100 && (!generator.running || generator.fuelHours! > 0);
 }
 
 function isCircuitBoard(value: unknown): value is CircuitBoard {
