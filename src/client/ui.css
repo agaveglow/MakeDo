@@ -109,6 +109,7 @@ h2,
 }
 
 .click-to-play {
+  pointer-events: auto;
   position: absolute;
   top: 50%;
   left: 50%;
