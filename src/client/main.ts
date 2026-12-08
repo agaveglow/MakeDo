@@ -10,6 +10,7 @@ import { getEnabledModLoadOrder, installModPack, readModLibrary, removeModPack, 
 import { resolveModLoadOrder } from '../sim/mods';
 import type { GameState, WorldMapId } from '../sim/types';
 import { getStartingLocations } from '../sim/world/startLocations';
+import { deleteWorldSeedConfig, parseWorldSeedConfig, readWorldSeedLibrary, saveWorldSeedConfig, type WorldSeedConfig } from '../sim/worldSeeds';
 import { compatibleInterfacePairs, connectAssemblyComponents, createDeviceAssembly, installRecoveredComponent, returnAssemblyComponent, toBuildInstance, validateDeviceAssembly, type DeviceAssembly } from '../sim/deviceAssembly';
 import { diagnoseAssembly } from '../sim/componentDiagnostics';
 import { repairComponent } from '../sim/componentRepair';
@@ -266,6 +267,20 @@ async function start() {
             <select class="new-world-start"><option value="generator">Let generator choose (balanced)</option></select>
           </label>
           <div class="new-world-start-preview" aria-live="polite">The generator will select a balanced starting site using this world's seed.</div>
+          <section class="seed-library">
+            <h4>Seed library</h4>
+            <p class="menu-subtitle">Save and reuse world seeds, map presets and starting-site choices. This is separate from importing a complete world save.</p>
+            <label>Saved configurations<select class="world-seed-library"></select></label>
+            <div class="seed-library-actions">
+              <button class="seed-save" type="button">Save current setup</button>
+              <button class="seed-load" type="button">Load setup</button>
+              <button class="seed-export" type="button">Export JSON</button>
+              <button class="seed-delete" type="button">Delete</button>
+              <button class="seed-import" type="button">Import JSON</button>
+              <input class="seed-import-file" type="file" accept=".json,application/json" hidden>
+            </div>
+            <div class="seed-library-status" aria-live="polite"></div>
+          </section>
           <label>World seed
             <input class="new-world-seed" type="number" min="1" max="2147483647" step="1" placeholder="Random seed">
           </label>
@@ -830,6 +845,73 @@ async function start() {
   newWorldMap.addEventListener('change', refreshStartOptions);
   newWorldStart.addEventListener('change', refreshStartOptions);
   refreshStartOptions();
+  const seedLibrarySelect = q('.world-seed-library') as HTMLSelectElement;
+  const seedLibraryStatus = q('.seed-library-status');
+  const seedImportFile = q('.seed-import-file') as HTMLInputElement;
+  const makeSeedId = () => 'seed-' + (crypto.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2));
+  function refreshSeedLibrary(message = '') {
+    const configs = readWorldSeedLibrary(localStorage);
+    seedLibrarySelect.replaceChildren(new Option('Select a saved configuration', ''));
+    for (const config of configs) seedLibrarySelect.add(new Option(config.name + ' · ' + config.mapId + ' · ' + config.seed, config.id));
+    seedLibraryStatus.textContent = message || (configs.length ? configs.length + ' saved seed configuration(s).' : 'No saved seed configurations in this browser yet.');
+  }
+  function selectedSeedConfig(): WorldSeedConfig | undefined {
+    return readWorldSeedLibrary(localStorage).find(config => config.id === seedLibrarySelect.value);
+  }
+  q('.seed-save').addEventListener('click', () => {
+    const seed = newWorldSeed.value.trim() ? Number(newWorldSeed.value) : NaN;
+    const mapId = newWorldMap.value === 'moorland-depot' ? 'moorland-depot' : newWorldMap.value === 'graft' ? 'graft' : undefined;
+    if (!mapId || !Number.isInteger(seed) || seed < 1 || seed > 2_147_483_647) {
+      seedLibraryStatus.textContent = 'Enter a valid whole-number seed before saving this setup.';
+      return;
+    }
+    const name = window.prompt('Name this seed configuration', mapId === 'graft' ? 'Graft seed' : 'Moorland seed');
+    if (name === null) return;
+    const config: WorldSeedConfig = { version: 1, id: makeSeedId(), name: name.trim().slice(0, 48), seed, mapId, startLocationId: newWorldStart.value || 'generator', createdAt: new Date().toISOString() };
+    const result = saveWorldSeedConfig(localStorage, config);
+    refreshSeedLibrary(result.ok ? 'Seed configuration saved.' : result.error);
+    if (result.ok) seedLibrarySelect.value = config.id;
+  });
+  q('.seed-load').addEventListener('click', () => {
+    const config = selectedSeedConfig();
+    if (!config) { seedLibraryStatus.textContent = 'Select a saved configuration first.'; return; }
+    newWorldMap.value = config.mapId;
+    refreshStartOptions();
+    newWorldStart.value = config.startLocationId;
+    refreshStartOptions();
+    newWorldSeed.value = String(config.seed);
+    seedLibraryStatus.textContent = 'Loaded ' + config.name + '. Generate the world when ready.';
+  });
+  q('.seed-delete').addEventListener('click', () => {
+    const config = selectedSeedConfig();
+    if (!config) { seedLibraryStatus.textContent = 'Select a saved configuration first.'; return; }
+    if (!window.confirm('Delete seed configuration "' + config.name + '"? This does not delete any saved worlds.')) return;
+    const result = deleteWorldSeedConfig(localStorage, config.id);
+    refreshSeedLibrary(result.ok ? 'Seed configuration deleted.' : result.error);
+  });
+  q('.seed-export').addEventListener('click', () => {
+    const config = selectedSeedConfig();
+    if (!config) { seedLibraryStatus.textContent = 'Select a saved configuration first.'; return; }
+    const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url; anchor.download = config.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.makedo-seed.json';
+    anchor.click(); URL.revokeObjectURL(url);
+    seedLibraryStatus.textContent = 'Exported ' + config.name + '.';
+  });
+  q('.seed-import').addEventListener('click', () => seedImportFile.click());
+  seedImportFile.addEventListener('change', async () => {
+    const file = seedImportFile.files?.[0]; seedImportFile.value = '';
+    if (!file) return;
+    if (file.size > 64 * 1024) { seedLibraryStatus.textContent = 'Seed files must be smaller than 64 KB.'; return; }
+    const imported = parseWorldSeedConfig(await file.text());
+    if (!imported) { seedLibraryStatus.textContent = 'This is not a valid MakeDo seed configuration.'; return; }
+    const config = { ...imported, id: makeSeedId(), createdAt: new Date().toISOString() };
+    const result = saveWorldSeedConfig(localStorage, config);
+    refreshSeedLibrary(result.ok ? 'Imported ' + imported.name + ' as a new library entry.' : result.error);
+    if (result.ok) seedLibrarySelect.value = config.id;
+  });
+  refreshSeedLibrary();
   const newWorldStatus = q('.new-world-status');
   q('.menu-new').addEventListener('click', () => {
     if (!menuOpen) openWorldMenu();

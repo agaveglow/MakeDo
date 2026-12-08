@@ -74,6 +74,8 @@ jobs:
         run: npm run test:regional-machine
       - name: Test deterministic world map presets
         run: npm run test:world-maps
+      - name: Test world seed configuration library
+        run: npm run test:world-seeds
       - name: Test survey instrument
         run: npm run test:survey
       - name: Test NPC conversations

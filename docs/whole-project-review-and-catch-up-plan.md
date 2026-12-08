@@ -157,7 +157,7 @@ This is a planned architecture, not a claim that the current two authored preset
 - [x] Add player-selected or deterministic generator-selected starting locations with saved site metadata and suitability factors.
 - [ ] Add an in-menu starting-site preview with custom weighted preferences and a fuller factor comparison.
 - [ ] Add custom start preferences and balanced/challenge presets.
-- [ ] Add seed entry, random seed generation, saved seed library, and validated seed import/export, distinct from full save import/export.
+- [x] Add seed entry, random seed generation, saved seed library, and validated seed import/export, distinct from full save import/export.
 - [ ] Add a more substantial explorable district to both presets.
 - [ ] Add meaningful interior/exploration spaces and landmark navigation.
 - [ ] Ensure salvage and component ecosystems support the full set of current devices.
