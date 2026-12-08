@@ -536,7 +536,7 @@ async function start() {
     for (const component of deviceAssembly.components) {
       sim.state.player.inventory.recoveredComponents.push(structuredClone(component));
     }
-    deviceAssembly = createDeviceAssembly('workbench-draft', elAssemblyName.value.trim() || 'Workshop prototype');
+    deviceAssembly = createDeviceAssembly(deviceAssembly.id, elAssemblyName.value.trim() || 'Workshop prototype');
     persistDeviceAssembly();
     q('.assembly-diagnostics').replaceChildren();
     refreshAssemblyControls();
