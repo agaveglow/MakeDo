@@ -34,6 +34,7 @@ const COMPATIBLE_INTERFACE_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['audio.output', 'audio.input'],
   ['data.network', 'data.ethernet'],
   ['power.dc', 'power.poe'],
+  ['video.output', 'video.input'],
   ['mounting.surface', 'mounting.bracket'],
 ];
 
