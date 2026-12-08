@@ -567,6 +567,7 @@ h2,
 }
 .touch-actions button:active { background: #33414b; }
 @media (pointer: coarse) {
+  .touch-actions { max-height: 44vh; }
   .click-to-play { width: min(90vw, 420px); }
   .menu-button { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
   .world-menu { width: calc(100vw - 20px); max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 16px; }
@@ -635,4 +636,11 @@ h2,
 @media (prefers-reduced-motion: reduce) {
   .boot-track span { animation: none; width: 100%; }
   #boot-screen { transition: none; }
+}
+
+@media (pointer: coarse) and (orientation: landscape) {
+  .touch-controls { height: 48vh; }
+  .touch-actions { grid-template-columns: repeat(3, minmax(58px, 76px)); max-height: 46vh; gap: 5px; }
+  .touch-actions button { min-height: 36px; font-size: .66em; }
+  .touch-stick { width: 104px; height: 104px; }
 }
