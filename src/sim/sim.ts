@@ -750,6 +750,16 @@ export class Sim {
     return best;
   }
 
+  private nearbyChargeableRadio() {
+    const station = this.nearestGenerator();
+    if (!station) return undefined;
+    return this.state.world.objects
+      .filter((object) => !!object.deployedRadio && !object.deployedRadio.powered && object.deployedRadio.battery.charge < 0.999)
+      .map((object) => ({ object, distance: Math.hypot(object.x - station.x, object.z - station.z) }))
+      .filter((item) => item.distance <= 3)
+      .sort((a, b) => a.distance - b.distance)[0]?.object;
+  }
+
   private useGenerator(): boolean {
     if (!this.nearestGenerator()) return false;
     const generator = this.state.generator;
@@ -758,7 +768,8 @@ export class Sim {
       return true;
     }
     const battery = this.state.circuit.components.find((part) => part.kind === 'battery');
-    if (!battery || (battery.charge ?? 1) >= 1) return true;
+    const radio = this.nearbyChargeableRadio();
+    if ((!battery || (battery.charge ?? 1) >= 1) && !radio) return true;
     if (generator.fuelHours <= 0) {
       if (this.state.player.inventory.fuel < 1) return true;
       this.state.player.inventory.fuel--;
@@ -770,8 +781,16 @@ export class Sim {
 
   private updateGenerator(dt: number) {
     const gameHours = dt * RULES.gameHoursPerSecond;
+    const wasRunning = this.state.generator.running;
     const battery = this.state.circuit.components.find((part) => part.kind === 'battery');
     advanceGenerator(this.state.generator, battery, gameHours, this.state.circuit.lastTest?.status === 'powered');
+    if (wasRunning) {
+      const radio = this.nearbyChargeableRadio();
+      if (radio?.deployedRadio) {
+        // The generator's spare output charges one nearby, switched-off radio.
+        radio.deployedRadio.battery.charge = Math.min(1, radio.deployedRadio.battery.charge + gameHours * 0.5);
+      }
+    }
     if (battery && (battery.charge ?? 1) < 0.05 && this.state.circuit.lastTest?.status === 'powered') {
       this.state.circuit.lastTest = testCircuit(this.state.circuit, this.state.clock);
     }
@@ -781,11 +800,14 @@ export class Sim {
     if (!this.nearestGenerator()) return undefined;
     const generator = this.state.generator;
     const battery = this.state.circuit.components.find((part) => part.kind === 'battery');
+    const radio = this.nearbyChargeableRadio();
     if (generator.running) return `Stop generator (${generator.fuelHours.toFixed(1)} in-game hours fuel remaining)`;
-    if (!battery) return 'Fit a battery at the electronics bench before charging';
-    if ((battery.charge ?? 1) >= 0.999) return 'Generator idle: circuit battery is fully charged';
+    if (!battery && !radio) return 'Fit a battery at the electronics bench before charging';
+    if (battery && (battery.charge ?? 1) >= 0.999 && !radio) return 'Generator idle: circuit battery is fully charged';
     if (generator.fuelHours <= 0 && this.state.player.inventory.fuel < 1) return 'Generator: collect a fuel can';
-    return `Start generator (${generator.fuelHours.toFixed(1)} hours stored)`;
+    return radio
+      ? `Start generator to charge nearby radio (${Math.round(radio.deployedRadio!.battery.charge * 100)}% battery)`
+      : `Start generator (${generator.fuelHours.toFixed(1)} hours stored)`;
   }
 
   private nearestElectronicsBench(): Station | undefined {

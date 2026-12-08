@@ -61,9 +61,22 @@ try {
   sim.send({ type: 'interact' });
   sim.step();
   assert.equal(radio.deployedRadio.powered, false, 'Interact should switch a deployed radio off');
+  // A switched-off radio can be recharged beside the yard generator.
+  const generatorStation = sim.state.world.stations.find((station) => station.kind === 'generator');
+  assert.ok(generatorStation, 'yard should contain a physical generator');
+  radio.x = generatorStation.x;
+  radio.z = generatorStation.z;
+  sim.state.player.x = generatorStation.x;
+  sim.state.player.z = generatorStation.z;
+  radio.deployedRadio.battery.charge = 0.5;
+  sim.state.generator.running = true;
+  sim.state.generator.fuelHours = 2;
+  for (let i = 0; i < 60; i++) sim.step();
+  assert.ok(radio.deployedRadio.battery.charge > 0.5, 'running generator should charge a nearby switched-off radio');
+  sim.state.generator.running = false;
   const pausedCharge = radio.deployedRadio.battery.charge;
   for (let i = 0; i < 120; i++) sim.step();
-  assert.equal(radio.deployedRadio.battery.charge, pausedCharge, 'powered-off radio should not drain');
+  assert.equal(radio.deployedRadio.battery.charge, pausedCharge, 'powered-off radio should not drain when the generator is stopped');
 
   const parsed = parseSave(JSON.stringify(createSave(sim.state)));
   assert.ok(parsed, 'deployed radio should survive strict save parsing');
