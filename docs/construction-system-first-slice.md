@@ -72,3 +72,9 @@ The simulation exposes component-targeted damage and repair operations. Repairin
 Player-built catalogue pieces are now assembled from separate Three.js meshes rather than one placeholder cuboid. Timber walls render frame uprights/plates, individual cladding boards and visible fixings; floors render joists, boards and fixings; posts render the post and base plate; scrap panels render the sheet, ribs and mounts. Each mesh carries the logical subcomponent ID and condition in its user data, creating a bridge between inspection/repair rules and the visible construction model. A subcomponent below 40% condition uses a worn material tint. The selected component outline is generated from its mesh edges and removed when selection changes.
 
 These meshes are a first visual representation: they are not yet independently removable physics bodies, and there is no structural stress, load calculation, or collapse response. Collision remains at the parent construction-piece level.
+
+## Removable and replaceable subcomponents
+
+Selected subcomponents can now be removed and replaced in build mode. Press K to remove the selected part and recover one unit of its material; press J to replace a removed part, consuming one unit of that material and restoring the replacement to 100% condition. Removed parts are omitted from the 3D assembly and remain listed as REMOVED during inspection. The selected outline refreshes with the assembly.
+
+The first structural-core rules are explicit: timber-wall frame, timber-floor joists, timber-post post, and scrap-panel sheet are required for the piece to count as structurally sound. Removing one marks the piece unsupported and stops it transmitting support through the construction graph. This is still a simplified structural abstraction; it does not yet recalculate physical forces or remove parent collision geometry. Non-core parts can be removed without changing the support graph.
