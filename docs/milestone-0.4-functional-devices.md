@@ -91,7 +91,7 @@ The camera faces the direction the player is looking at placement, and its trans
 | Network data | Processor `data.network` ↔ Ethernet interface `data.ethernet` |
 | PoE power | Processor `power.dc` ↔ Ethernet interface `power.poe` |
 
-This is a local coverage/detection slice, not a complete CCTV network: remote monitoring, recorded footage, network switching/routing, a remote NVR/monitoring console, recorded footage and multi-camera management remain outstanding.
+The network recorder provides a local yard LAN: online cameras within 30 metres can be viewed remotely from the recorder. It is not a full network simulation yet; physical cable routing, Ethernet switches, routers, network faults and multi-site access remain outstanding. Event history is metadata, not replayable video footage.
 
 
 ## 0.4 playtest checklist
@@ -103,11 +103,29 @@ This is a local coverage/detection slice, not a complete CCTV network: remote mo
 5. Open the live feed beside the camera with O / CCTV. Pan, tilt and zoom; check the detection labels and coverage sector follow the saved camera settings.
 6. Switch the camera off, recharge it beside the generator, pick it up and verify that all six component identities and battery charge return to inventory.
 7. Save and reload with deployed devices present. Also load a camera save made before pan/tilt support to confirm the default tilt migration.
-8. Repeat camera feed access and touch controls on a mobile-sized viewport.
+8. Recover the six network-recorder components, connect storage, Ethernet/PoE, display and controls, then deploy it with a battery.
+9. Stand beside the recorder and open its remote CCTV console. Check the yard camera appears in the feed list; use Page Down / NEXT CAM when multiple cameras are connected.
+10. Switch the recorder off, charge it beside the generator, recover it and confirm the six components and remaining battery charge are returned.
+11. Repeat camera feed access and touch controls on a mobile-sized viewport.
 
-Known limits for this playtest: camera feed access is local to the camera; there is no remote NVR, recorded footage, network switch/routing or multi-camera console yet. Radio output is still represented by reception/output levels rather than audible station playback.
+Known limits for this playtest: the recorder uses a simple 30 m logical yard-network radius rather than physical cable runs or switch topology. Event history is metadata rather than video footage. Radio output is still represented by reception/output levels rather than audible station playback.
 
 
 ### Camera event history
 
 The camera stores up to 32 motion/detection events. Each entry contains the in-game time and newly detected target labels. The latest six entries can be reviewed while monitoring the camera (Y on keyboard, HISTORY on touch). This is a lightweight event log, not captured or replayable video.
+
+
+### Network video recorder
+
+The starter yard now contains a salvageable network video recorder. Its six recovered components must be assembled and connected:
+
+| Function | Assembly connection |
+|---|---|
+| Storage | Processor `data.storage` ↔ drive `data.storage` |
+| Ethernet | Processor `data.network` ↔ network interface `data.ethernet` |
+| Interface power | Processor `power.dc` ↔ network interface `power.poe` |
+| Display | Processor `video.output` ↔ display `video.input` |
+| Controls | Processor `input.control` ↔ controls `input.control` |
+
+Deploy it with a recovered battery. The recorder consumes power while online and can be switched off, recharged beside the generator and recovered. Approach it and use O / CCTV to open remote monitoring of online cameras within 30 metres. Page Down / NEXT CAM cycles cameras. Camera event history remains stored on each camera and can be reviewed from its feed.

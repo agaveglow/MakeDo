@@ -1269,8 +1269,8 @@ export class Sim {
     if (!p.inVehicle) {
       const object = this.nearestWorldObject();
       if(object?.deployedRecorder){
-        const d=object.deployedRecorder,b=Math.round(d.battery.charge*100),cameras=this.recorderCameras(object.id);
-        out.push({control:'interact',text:(d.powered?'Switch recorder off':'Switch recorder on')+' · '+d.state.toUpperCase()+' · battery '+b+'% · '+cameras.length+' camera(s) on network'});
+        const d=object.deployedRecorder,b=Math.round(d.battery.charge*100),cameras=this.recorderCameras(object.id),station=this.nearestGenerator(),charging=!d.powered&&this.state.generator.running&&!!station&&Math.hypot(object.x-station.x,object.z-station.z)<=3;
+        out.push({control:'interact',text:(d.powered?'Switch recorder off':'Switch recorder on')+' · '+d.state.toUpperCase()+' · battery '+b+'% · '+cameras.length+' camera(s) on network'+(charging?' · CHARGING':'')});
         out.push({control:'inspect',text:'Pick up recorder and recover its components and battery'});
         if(d.powered&&d.state==='online'&&cameras.length)out.push({control:'cameraView',text:'Open remote CCTV console'});
         return out;
