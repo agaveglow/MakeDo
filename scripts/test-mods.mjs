@@ -45,6 +45,23 @@ try {
   const repeatedModWorld = buildGarageStreet(77123, parsed.pack.content.worldObjects);
   const repeatedModObject = repeatedModWorld.objects.find((item) => item.archetypeId === 'radio-pack:field-radio');
   assert.equal(repeatedModObject.condition, modObject.condition, 'mod object condition must be deterministic for a world seed');
+  const manyArchetypes = Array.from({ length: 13 }, (_, index) => ({
+    ...archetype(`radio-pack:field-radio-${index}`),
+    components: [{
+      slot: 'receiver',
+      required: true,
+      options: [{
+        def: `radio-pack:receiver-board-${index}`,
+        name: 'Receiver board',
+        material: 'circuit-board',
+        interfaces: ['power.dc', 'signal.receive'],
+        condition: [0.2, 1],
+      }],
+    }],
+  }));
+  const boundedWorld = buildGarageStreet(77123, manyArchetypes);
+  assert.equal(boundedWorld.objects.filter((item) => item.archetypeId.startsWith('radio-pack:field-radio-')).length, 12,
+    'world generation caps mod object spawns to protect scene size');
 
   assert.equal(parseContentMod('{not-json').ok, false, 'malformed JSON should be rejected');
   assert.equal(parseContentMod(JSON.stringify({ ...pack('radio-pack'), script: 'alert(1)' })).ok, false, 'unknown executable fields must be rejected');
