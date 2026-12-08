@@ -204,7 +204,7 @@ export function damageConstruction(block: Block, amount: number, componentId?: s
   const parts = state.components ?? SUBCOMPONENTS[kind].map((part) => ({ ...part, condition: state.condition }));
   const damage = Math.max(0, amount);
   for (const part of parts) {
-    if (!componentId || part.id === componentId) part.condition = Math.max(0, Math.min(100, part.condition - damage));
+    if (part.installed !== false && (!componentId || part.id === componentId)) part.condition = Math.max(0, Math.min(100, part.condition - damage));
   }
   const condition = parts.reduce((sum, part) => sum + part.condition, 0) / parts.length;
   block.construction = { ...state, kind, condition, components: parts };
@@ -262,8 +262,9 @@ export function repairConstruction(block: Block): { ok: boolean; material?: 'tim
   if (!kind) return { ok: false, condition: 0, reason: 'That is not a player-built component.' };
   const state = block.construction ?? { kind, condition: 100, connections: [], supported: true };
   const parts = state.components ?? SUBCOMPONENTS[kind].map((part) => ({ ...part, condition: state.condition }));
-  if (parts.every((part) => part.condition >= 100)) return { ok: false, condition: 100, reason: 'This component is already in good condition.' };
-  for (const part of parts) part.condition = Math.min(100, part.condition + 25);
+  const installedParts = parts.filter((part) => part.installed !== false);
+  if (installedParts.every((part) => part.condition >= 100)) return { ok: false, condition: 100, reason: 'This component is already in good condition.' };
+  for (const part of installedParts) part.condition = Math.min(100, part.condition + 25);
   const condition = parts.reduce((sum, part) => sum + part.condition, 0) / parts.length;
   block.construction = { ...state, kind, condition, components: parts };
   return { ok: true, material: CONSTRUCTION_PIECES[kind].material, condition };
