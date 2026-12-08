@@ -242,6 +242,8 @@ export class Sim {
     if (!block) return { ok: false as const, message: 'Player-built component not found.' };
     const condition = damageConstruction(block, amount, componentId);
     refreshConstructionConnections(this.state.world.blocks);
+    this.physics.addConstructionBlock(block);
+    this.statics = buildStaticColliders(this.state.world);
     return { ok: true as const, condition, message: 'Component condition: ' + condition + '%. ' + (condition < 20 ? 'Structural support compromised.' : ' ') };
   }
 
