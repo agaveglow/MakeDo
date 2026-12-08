@@ -68,9 +68,12 @@ const world = {
   refreshConstructionConnections(jointTest);
   assert.equal(jointUpper.construction?.supported, true, 'an intact fastened wall joint should transfer support');
   assert.ok(jointBase.construction?.connections.includes(jointUpper.id));
+  assert.ok(jointBase.construction?.memberConnections?.frame?.includes(`${jointUpper.id}:frame`), 'the frame should record its specific frame-to-frame joint');
+  assert.ok(jointBase.construction?.memberConnections?.fixings?.includes(`${jointUpper.id}:fixings`), 'the fasteners should record their own joint');
   removeConstructionComponent(jointBase, 'fixings');
   refreshConstructionConnections(jointTest);
   assert.ok(!jointBase.construction?.connections.includes(jointUpper.id), 'missing fixings should break the structural joint');
+  assert.deepEqual(jointBase.construction?.memberConnections?.fixings ?? [], [], 'removed fasteners must have no member-level connections');
   assert.equal(jointUpper.construction?.supported, false, 'an elevated piece must lose support when its only joint is unfastened');
   replaceConstructionComponent(jointBase, 'fixings');
   refreshConstructionConnections(jointTest);
