@@ -45,6 +45,7 @@ export interface ConstructionJoint {
   type: 'nailed' | 'bolted' | 'bracketed' | 'resting';
   condition: number;
   strength: number;
+  loadBearing: boolean;
   contact: 'side' | 'stacked';
   members: Array<{ local: string; remote: string }>;
 }
