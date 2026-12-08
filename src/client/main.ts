@@ -158,6 +158,14 @@ async function start() {
         <button type="button" data-touch-control="buildMode">BUILD</button>
         <button type="button" data-touch-control="buildPlace">PLACE</button>
         <button type="button" data-touch-control="buildDismantle">REMOVE</button>
+        <button type="button" data-touch-control="run">RUN</button>
+        <button type="button" data-touch-control="tow">TOW</button>
+        <button type="button" data-touch-control="buildPieceNext">PIECE</button>
+        <button type="button" data-touch-control="buildRotateRight">ROTATE</button>
+        <button type="button" data-touch-control="buildPartNext">PART</button>
+        <button type="button" data-touch-control="buildRepair">REPAIR</button>
+        <button type="button" data-touch-control="buildRepairPart">FIX PART</button>
+        <button type="button" data-touch-control="buildReplacePart">REPLACE</button>
       </div>
     </div>
     <div class="construction-panel panel hidden"><strong>BUILD MODE</strong><div class="construction-piece">1 Timber wall · 2 Timber floor · 3 Support post · 4 Scrap panel</div><div>Z / C rotate · P place · F inspect parts · N/M select · L repair · K remove · J replace · U repair piece · X dismantle · B exit</div><div class="construction-status">Select a piece and place it in front of you.</div><div class="construction-feedback" aria-live="polite"></div></div>
@@ -260,7 +268,7 @@ async function start() {
   const elTouchControls = q('.touch-controls');
   const elTouchStick = q('.touch-stick');
   const elTouchKnob = q('.touch-stick-knob');
-  const touchControlNames = ['interact', 'inspect', 'survey', 'handbrake', 'buildMode', 'buildPlace', 'buildDismantle'] as const;
+  const touchControlNames = ['interact', 'inspect', 'survey', 'handbrake', 'run', 'tow', 'buildMode', 'buildPlace', 'buildDismantle', 'buildPieceNext', 'buildRotateRight', 'buildPartNext', 'buildRepair', 'buildRepairPart', 'buildReplacePart'] as const;
   for (const control of touchControlNames) {
     const button = hud.querySelector(`[data-touch-control="${control}"]`);
     if (!button) continue;
@@ -1002,6 +1010,7 @@ async function start() {
       if (input.pressed('buildPiece2')) constructionSelection = 1;
       if (input.pressed('buildPiece3')) constructionSelection = 2;
       if (input.pressed('buildPiece4')) constructionSelection = 3;
+      if (input.pressed('buildPieceNext')) constructionSelection = (constructionSelection + 1) % 4;
       if (input.pressed('buildRotateLeft')) constructionRotation -= Math.PI / 4;
       if (input.pressed('buildRotateRight')) constructionRotation += Math.PI / 4;
       if (input.pressed('buildPlace')) placeSelectedConstruction();
