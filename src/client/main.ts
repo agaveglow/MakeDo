@@ -75,8 +75,13 @@ async function start() {
   } catch {
     // Storage can be disabled or full; the game remains playable without it.
   }
-  const pendingSeed = Number(localStorage.getItem('makedo.pending-world-seed'));
-  localStorage.removeItem('makedo.pending-world-seed');
+  let pendingSeed = 0;
+  try {
+    pendingSeed = Number(localStorage.getItem('makedo.pending-world-seed'));
+    localStorage.removeItem('makedo.pending-world-seed');
+  } catch {
+    // Storage can be disabled; fall back to the default seed.
+  }
   const sim = await Sim.create(savedState?.world.seed ?? (Number.isInteger(pendingSeed) && pendingSeed > 0 ? pendingSeed : SEED), savedState);
   const app = document.getElementById('app')!;
 
@@ -196,7 +201,15 @@ async function start() {
 
   function refreshSaveSlots() {
     elSaveSlots.replaceChildren();
-    const slots = listSaveSlots(localStorage);
+    let slots;
+    try { slots = listSaveSlots(localStorage); }
+    catch {
+      const unavailable = document.createElement('p');
+      unavailable.className = 'empty-slots';
+      unavailable.textContent = 'Browser storage is unavailable; named saves cannot be managed in this session.';
+      elSaveSlots.appendChild(unavailable);
+      return;
+    }
     if (!slots.length) {
       const empty = document.createElement('p');
       empty.className = 'empty-slots';
