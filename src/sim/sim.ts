@@ -94,12 +94,14 @@ export class Sim {
       circuit: newCircuitBoard(),
       generator: { running: false, fuelHours: 0 },
       surveys: [],
+      deviceAssemblies: [],
     };
     this.state.world.objects ??= [];
     this.state.player.inventory.recoveredComponents ??= [];
     this.state.circuit ??= newCircuitBoard();
     this.state.generator ??= { running: false, fuelHours: 0 };
     this.state.surveys ??= [];
+    this.state.deviceAssemblies ??= [];
     this.statics = buildStaticColliders(world);
     this.physics = new Physics(world, this.statics, RULES.dt);
     // Recreate the physics joint as well as the saved tow-link data.
