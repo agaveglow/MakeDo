@@ -95,3 +95,16 @@ Player-built structures no longer use one solid rectangular collision body for e
 - Floors remain non-blocking for ground-plane movement.
 
 Replacing a component rebuilds both collision representations immediately. These are still simplified member volumes, not deformable or falling rigid bodies; a structure collapses through the existing support-loss timer rather than simulating individual beams falling.
+
+## Structural joints and load paths
+
+Geometric contact is no longer sufficient to connect two built pieces. Each assembly must retain its required load-transfer members and fixings before it can form a structural joint:
+
+- Timber walls require the frame and fixings.
+- Timber floors require the joists and fixings.
+- Timber posts require the post and base fixing.
+- Scrap panels require the sheet and mounting brackets.
+
+If a required member is removed or falls below 20% condition, the affected piece stops transferring support through its joints. A suspended neighbour can become unsupported and enter the existing three-second collapse timer. Replacing or repairing the missing/failed member rebuilds the connection graph and can restore the load path before collapse.
+
+This remains a deterministic connectivity model. It does not yet calculate bolt shear, weld strength, member bending, distributed loads, or connection capacities.
