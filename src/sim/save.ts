@@ -180,8 +180,12 @@ export function parseSave(raw: string): SaveFile | undefined {
     if (!Array.isArray(candidate.world.ground) || !Array.isArray(candidate.world.plots)) return undefined;
     if (!Array.isArray(candidate.world.stations) || !Array.isArray(candidate.world.npcs)) return undefined;
     if (!Array.isArray(candidate.world.salvage)) return undefined;
-    // Older saves predate componentised world objects and recovered loose components.
+    // Older saves predate componentised world objects, recovered components and mod metadata.
     candidate.world.objects ??= [];
+    candidate.world.modIds ??= [];
+    if (!Array.isArray(candidate.world.modIds) || candidate.world.modIds.length > 64 ||
+        !candidate.world.modIds.every((id) => typeof id === 'string' && /^[a-z0-9][a-z0-9.-]{1,63}$/.test(id)) ||
+        new Set(candidate.world.modIds).size !== candidate.world.modIds.length) return undefined;
     if (!Array.isArray(candidate.world.objects) || !candidate.world.objects.every(isWorldObject)) return undefined;
     if (!candidate.world.bounds || !candidate.world.spawn) return undefined;
     if (!candidate.player || !Number.isFinite(candidate.player.x) || !Number.isFinite(candidate.player.z)) return undefined;
