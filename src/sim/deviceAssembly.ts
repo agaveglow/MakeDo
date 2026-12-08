@@ -205,10 +205,21 @@ export function validateDeviceAssembly(assembly: DeviceAssembly): string[] {
 /** Adapt the real assembly to the existing functional specification validator. */
 export function toBuildInstance(assembly: DeviceAssembly): BuildInstance {
   const structuralIssues = validateDeviceAssembly(assembly);
+  const capabilities = capabilitiesFromRecoveredComponents(assembly.components).map((evidence) => {
+    const component = assembly.components.find((item) => evidence.providedBy === `${item.name} (${item.id})`);
+    const connected = !!component && assembly.connections.some((connection) =>
+      (connection.a.componentId === component.id && connection.a.interfaceId === evidence.capability)
+      || (connection.b.componentId === component.id && connection.b.interfaceId === evidence.capability));
+    return {
+      ...evidence,
+      available: evidence.available && connected,
+      ...(evidence.available && !connected ? { faults: [...(evidence.faults ?? []), 'interface not connected in this assembly'] } : {}),
+    };
+  });
   return {
     id: assembly.id,
     specificationId: assembly.id,
-    capabilities: capabilitiesFromRecoveredComponents(assembly.components),
+    capabilities,
     tests: [...assembly.tests],
     structuralIssues,
   };
