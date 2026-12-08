@@ -137,7 +137,7 @@ export class Sim {
     inventory[spec.material] -= spec.cost;
     this.state.world.blocks.push(block);
     this.statics = buildStaticColliders(this.state.world);
-    if (block.solid !== false) this.physics.addConstructionBlock(id, { x, z, hw: block.w / 2, hd: block.d / 2, rot });
+    if (block.solid !== false) this.physics.addConstructionBlock(id, { x, z, hw: block.w / 2, hd: block.d / 2, rot }, block.h);
     return { ok: true, message: spec.label + ' placed · ' + spec.cost + ' ' + spec.material + ' used.', block };
   }
 
