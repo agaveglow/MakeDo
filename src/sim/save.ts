@@ -65,6 +65,7 @@ function isCircuitBoard(value: unknown): value is CircuitBoard {
     if (!Number.isFinite(part.condition) || part.condition < 0 || part.condition > 1) return false;
     if (part.closed !== undefined && typeof part.closed !== 'boolean') return false;
     if (part.charge !== undefined && (!Number.isFinite(part.charge) || part.charge < 0 || part.charge > 1)) return false;
+    if (part.resistanceOhms !== undefined && (!Number.isFinite(part.resistanceOhms) || part.resistanceOhms < 10 || part.resistanceOhms > 100000)) return false;
     ids.add(part.id);
   }
   const terminals = new Set<string>();
