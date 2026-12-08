@@ -60,6 +60,9 @@ try {
   sim.send({ type: 'interact' });
   sim.step();
   assert.equal(radio.opened, true, 'interact should open the nearby radio');
+  const inspectionHint = sim.hints().find((hint) => hint.control === 'inspect');
+  assert.ok(inspectionHint?.text.includes(radio.components[0].material), 'inspection prompt should reveal component material');
+  assert.ok(inspectionHint?.text.includes('interfaces:'), 'inspection prompt should reveal functional interfaces');
   sim.send({ type: 'inspect' });
   sim.step();
   assert.equal(sim.state.player.inventory.recoveredComponents.length, 1, 'inspect should recover exactly one component');
