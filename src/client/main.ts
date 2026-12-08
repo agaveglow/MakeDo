@@ -577,6 +577,8 @@ async function start() {
           window.setTimeout(() => URL.revokeObjectURL(url), 1000);
         }),
         makeButton('Load', () => {
+          const currentWorld = sim.state.world.name || 'the current world';
+          if (!window.confirm(`Load “${slot.name}” (${slot.worldName}, seed ${slot.seed})? The current recovery world “${currentWorld}” will be replaced. Named save slots will remain unchanged.`)) return;
           const save = readSaveSlot(localStorage, slot.id);
           if (!save) { window.alert('This save could not be read.'); refreshSaveSlots(); return; }
           const requiredMods = slot.modIds ?? [];
