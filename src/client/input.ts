@@ -15,7 +15,10 @@ export type Control =
   | 'notebook'
   | 'inventory'
   | 'tow'
-  | 'menu';
+  | 'menu'
+  | 'circuitSource'
+  | 'circuitTarget'
+  | 'circuitConnect';
 
 export const DEFAULT_KEYMAP: Record<Control, string[]> = {
   forward: ['KeyW', 'ArrowUp'],
@@ -32,6 +35,9 @@ export const DEFAULT_KEYMAP: Record<Control, string[]> = {
   inventory: ['KeyI'],
   tow: ['KeyR'],
   menu: ['Escape'],
+  circuitSource: ['KeyQ'],
+  circuitTarget: ['KeyG'],
+  circuitConnect: ['KeyH'],
 };
 
 const STORAGE_KEY = 'makedo.keymap.v1';
