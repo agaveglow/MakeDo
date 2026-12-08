@@ -377,10 +377,15 @@ export type Action =
   /** Select the target component at the electronics bench. */
   | { type: 'circuitTarget' }
   /** Connect free terminals on the selected components. */
-  | { type: 'circuitConnect' };
+  | { type: 'circuitConnect' }
+  /** Adjust the nearest deployed radio by one 0.1 MHz tuning step. */
+  | { type: 'radioTune'; direction: -1 | 1 }
+  /** Adjust the nearest deployed radio volume by five percentage points. */
+  | { type: 'radioVolume'; direction: -1 | 1 };
 
 /** What a key would do right now, for the HUD prompts. */
 export interface Hint {
-  control: 'interact' | 'inspect' | 'tow' | 'circuitSource' | 'circuitTarget' | 'circuitConnect';
+  control: 'interact' | 'inspect' | 'tow' | 'circuitSource' | 'circuitTarget' | 'circuitConnect'
+    | 'radioTuneDown' | 'radioTuneUp' | 'radioVolumeDown' | 'radioVolumeUp';
   text: string;
 }

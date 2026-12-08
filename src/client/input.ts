@@ -20,6 +20,10 @@ export type Control =
   | 'circuitSource'
   | 'circuitTarget'
   | 'circuitConnect'
+  | 'radioTuneDown'
+  | 'radioTuneUp'
+  | 'radioVolumeDown'
+  | 'radioVolumeUp'
   | 'buildMode'
   | 'buildPlace'
   | 'buildDismantle'
@@ -56,6 +60,10 @@ export const DEFAULT_KEYMAP: Record<Control, string[]> = {
   circuitSource: ['KeyQ'],
   circuitTarget: ['KeyG'],
   circuitConnect: ['KeyH'],
+  radioTuneDown: ['Minus'],
+  radioTuneUp: ['Equal'],
+  radioVolumeDown: ['Comma'],
+  radioVolumeUp: ['Period'],
   buildMode: ['KeyB'],
   buildPlace: ['KeyP'],
   buildDismantle: ['KeyX'],

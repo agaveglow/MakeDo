@@ -189,6 +189,10 @@ async function start() {
         <button type="button" data-touch-control="interact" data-touch-group="always">USE</button>
         <button type="button" data-touch-control="inspect" data-touch-group="always">INSPECT</button>
         <button type="button" data-touch-control="survey" data-touch-group="always">SCAN</button>
+        <button type="button" data-touch-control="radioTuneDown" data-touch-group="walking">TUNE −</button>
+        <button type="button" data-touch-control="radioTuneUp" data-touch-group="walking">TUNE +</button>
+        <button type="button" data-touch-control="radioVolumeDown" data-touch-group="walking">VOL −</button>
+        <button type="button" data-touch-control="radioVolumeUp" data-touch-group="walking">VOL +</button>
         <button type="button" data-touch-control="handbrake" data-touch-group="driving">BRAKE</button>
         <button type="button" data-touch-control="buildMode" data-touch-group="always">BUILD</button>
         <button type="button" data-touch-control="buildPlace" data-touch-group="build">PLACE</button>
@@ -1306,6 +1310,10 @@ async function start() {
     if (input.pressed('circuitSource')) sim.send({ type: 'circuitSource' });
     if (input.pressed('circuitTarget')) sim.send({ type: 'circuitTarget' });
     if (input.pressed('circuitConnect')) sim.send({ type: 'circuitConnect' });
+    if (input.pressed('radioTuneDown')) sim.send({ type: 'radioTune', direction: -1 });
+    if (input.pressed('radioTuneUp')) sim.send({ type: 'radioTune', direction: 1 });
+    if (input.pressed('radioVolumeDown')) sim.send({ type: 'radioVolume', direction: -1 });
+    if (input.pressed('radioVolumeUp')) sim.send({ type: 'radioVolume', direction: 1 });
     if (input.pressed('buildMode') && !driving) {
       constructionMode = !constructionMode;
       if (!constructionMode) constructionGhost.visible = false;
