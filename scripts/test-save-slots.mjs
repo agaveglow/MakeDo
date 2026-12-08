@@ -25,6 +25,7 @@ try {
     }],
     connections: [], tests: [],
   });
+  sim.state.world.modIds = ['base-pack', 'radio-pack'];
   const save = createSave(sim.state, '2026-12-08T12:00:00.000Z');
 
   const first = writeSaveSlot(storage, 'slot-a', 'First world', save);
@@ -34,6 +35,7 @@ try {
   const loaded = readSaveSlot(storage, 'slot-a');
   assert.ok(loaded);
   assert.equal(loaded.state.world.seed, 90210);
+  assert.deepEqual(loaded.state.world.modIds, ['base-pack', 'radio-pack'], 'world mod dependencies survive save/load');
   assert.equal(loaded.state.world.objects[0].id, 'yard-radio-001');
   assert.equal(loaded.state.deviceAssemblies[0].components[0].id, 'component-in-build', 'named saves preserve assembled component identities');
 
@@ -45,6 +47,13 @@ try {
   writeSaveSlot(storage, 'slot-imported', 'Imported world', imported);
   assert.equal(readSaveSlot(storage, 'slot-imported').state.world.seed, 90210, 'an imported save should become an independent named slot');
   assert.equal(parseSave('{not-json'), undefined, 'invalid import text must be rejected');
+  const invalidModSave = structuredClone(loaded);
+  invalidModSave.state.world.modIds = ['Bad ID'];
+  assert.equal(parseSave(JSON.stringify(invalidModSave)), undefined, 'invalid world mod IDs must be rejected');
+  const legacyModSave = structuredClone(loaded);
+  delete legacyModSave.state.world.modIds;
+  const migratedModSave = parseSave(JSON.stringify(legacyModSave));
+  assert.deepEqual(migratedModSave.state.world.modIds, [], 'older saves migrate to an empty mod dependency list');
 
   assert.equal(renameSaveSlot(storage, 'slot-a', 'Workshop world').name, 'Workshop world');
   assert.equal(listSaveSlots(storage)[0].name, 'Workshop world');
@@ -61,7 +70,7 @@ try {
 
   storage.setItem('makedo.slot.v1.broken', '{not-json');
   assert.equal(listSaveSlots(storage).length, 0, 'malformed slot data must not appear as a valid save');
-  console.log('Save slot checks passed: create, list, load, metadata, rename, delete, ID/name validation and malformed-data rejection.');
+  console.log('Save slot checks passed: create, list, load, metadata, per-world mod dependencies, legacy migration, rename, delete, ID/name validation and malformed-data rejection.');
 } finally {
   await server.close();
 }
