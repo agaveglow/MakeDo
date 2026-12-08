@@ -40,6 +40,8 @@ jobs:
         run: npm run test:item-creator
       - name: Test recovered-component assembly
         run: npm run test:device-assembly
+      - name: Test operational radio simulation
+        run: npm run test:device-operation
       - name: Test assembly bench checks
         run: npm run test:assembly-bench
       - name: Test component diagnostics
