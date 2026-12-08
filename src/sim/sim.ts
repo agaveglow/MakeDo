@@ -6,6 +6,7 @@ import { buildStaticColliders, distanceToBox, resolveCircle, vehicleBox, type Bo
 import { canDrive, canRoll, canStart, frameDef, rigProblems, rigStats, wheelDef } from './rig';
 import { MODULES, PARTS } from './data/modules';
 import { CIRCUIT_BUILD_ORDER, CIRCUIT_COMPONENTS, connectCircuitComponents, newCircuitBoard, testCircuit } from './data/electronics';
+import { advanceGenerator } from './data/generator';
 import { Physics, bodyYaw, initPhysics } from './physics';
 import type { Action, GameState, Hint, Place, SalvagePile, Station, Vehicle } from './types';
 import { generateWorld } from './world/generate';
@@ -404,13 +405,7 @@ export class Sim {
   private updateGenerator(dt: number) {
     const gameHours = dt * RULES.gameHoursPerSecond;
     const battery = this.state.circuit.components.find((part) => part.kind === 'battery');
-    if (battery && this.state.circuit.lastTest?.status === 'powered') {
-      battery.charge = Math.max(0, (battery.charge ?? 1) - gameHours * 0.15);
-    }
-    if (!this.state.generator.running) return;
-    this.state.generator.fuelHours = Math.max(0, this.state.generator.fuelHours - gameHours);
-    if (battery) battery.charge = Math.min(1, (battery.charge ?? 1) + gameHours * 0.5);
-    if (this.state.generator.fuelHours <= 0 || (battery && (battery.charge ?? 1) >= 1)) this.state.generator.running = false;
+    advanceGenerator(this.state.generator, battery, gameHours, this.state.circuit.lastTest?.status === 'powered');
     if (battery && (battery.charge ?? 1) < 0.05 && this.state.circuit.lastTest?.status === 'powered') {
       this.state.circuit.lastTest = testCircuit(this.state.circuit, this.state.clock);
     }
