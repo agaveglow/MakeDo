@@ -9,7 +9,7 @@ import type { WorldObjectArchetype, WorldObjectInstance } from './data/worldObje
 import { CIRCUIT_BUILD_ORDER, CIRCUIT_COMPONENTS, connectCircuitComponents, newCircuitBoard, testCircuit } from './data/electronics';
 import { advanceGenerator } from './data/generator';
 import { Physics, bodyYaw, initPhysics } from './physics';
-import type { Action, GameState, Hint, Place, SalvagePile, Station, Vehicle } from './types';
+import type { Action, GameState, Hint, Place, SalvagePile, Station, Vehicle, WorldMapId } from './types';
 import { generateWorld } from './world/generate';
 import { createSurveyTargets, HAND_SCANNER, performSurvey } from './survey';
 import { checkConstructionPlacement, CONSTRUCTION_PIECES, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent as repairConstructionSubcomponent, removeConstructionComponent, replaceConstructionComponent, advanceConstructionStability, type ConstructionPieceKind } from './construction';
@@ -84,13 +84,13 @@ export class Sim {
   private constructionCollapseEvents: string[] = [];
 
   /** Make a new game from a seed. Async because the physics engine has to load. */
-  static async create(seed: number, savedState?: GameState, modArchetypes: WorldObjectArchetype[] = []): Promise<Sim> {
+  static async create(seed: number, savedState?: GameState, modArchetypes: WorldObjectArchetype[] = [], mapId: WorldMapId = 'graft'): Promise<Sim> {
     await initPhysics();
-    return new Sim(seed, savedState, modArchetypes);
+    return new Sim(seed, savedState, modArchetypes, mapId);
   }
 
-  private constructor(seed: number, savedState?: GameState, modArchetypes: WorldObjectArchetype[] = []) {
-    const world = savedState?.world ?? generateWorld(seed, modArchetypes);
+  private constructor(seed: number, savedState?: GameState, modArchetypes: WorldObjectArchetype[] = [], mapId: WorldMapId = 'graft') {
+    const world = savedState?.world ?? generateWorld(seed, modArchetypes, mapId);
     this.state = savedState ?? {
       world,
       player: { x: world.spawn.x, z: world.spawn.z, rot: world.spawn.rot, speed: 0, inventory: { scrap: 0, timber: 0, components: 0, fuel: 0, parts: [], modules: [], recoveredComponents: [] } },
