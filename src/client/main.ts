@@ -252,9 +252,9 @@ async function start() {
       </section>
       <section class="mod-library">
         <h3>Local mod library</h3>
-        <p class="menu-subtitle">Import validated JSON content packs. The enabled library is local to this browser. New worlds record the enabled pack IDs; content injection is the next development step.</p>
+        <p class="menu-subtitle">Import validated JSON content packs. The enabled library is local to this browser. New worlds spawn up to 12 mod-defined salvage objects and record their pack IDs. Existing worlds can record dependencies, but do not gain new objects yet.</p>
         <div class="mod-import-tools"><button class="mod-import" type="button">Import mod pack</button><input class="mod-import-file" type="file" accept=".json,application/json" hidden><span class="mod-library-status" aria-live="polite"></span></div>
-        <div class="mod-world-tools"><button class="mod-apply-world" type="button">Apply enabled list to this world</button><span class="mod-world-status" aria-live="polite"></span></div>
+        <div class="mod-world-tools"><button class="mod-apply-world" type="button">Set this world's mod list</button><span class="mod-world-status" aria-live="polite"></span></div>
         <div class="mod-library-list"></div>
       </section>
       <div class="save-slots"></div>
@@ -563,7 +563,7 @@ async function start() {
       toggle.addEventListener('change', () => { const result = setModEnabled(localStorage, id, toggle.checked); if (!result.ok) window.alert(result.error ?? 'Could not change mod state.'); refreshModLibrary(); });
       const toggleLabel = document.createElement('label'); toggleLabel.append(toggle, document.createTextNode(' Enabled'));
       const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Uninstall';
-      remove.addEventListener('click', () => { if (!window.confirm('Uninstall ' + pack.manifest.name + '?')) return; const result = removeModPack(localStorage, id); if (!result.ok) window.alert(result.error ?? 'Could not uninstall mod.'); refreshModLibrary(); });
+      remove.addEventListener('click', () => { if ((sim.state.world.modIds ?? []).includes(id)) { window.alert('This world records ' + id + ' as a dependency. Update this world\'s mod list before uninstalling the pack.'); return; } if (!window.confirm('Uninstall ' + pack.manifest.name + '?')) return; const result = removeModPack(localStorage, id); if (!result.ok) window.alert(result.error ?? 'Could not uninstall mod.'); refreshModLibrary(); });
       actions.append(toggleLabel, remove); row.append(details, actions); modLibraryList.appendChild(row);
     }
   }
