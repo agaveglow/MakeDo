@@ -32,6 +32,9 @@ const COMPATIBLE_INTERFACE_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['power.dc', 'power.input'],
   ['signal.receive', 'rf.receive'],
   ['audio.output', 'audio.input'],
+  ['data.network', 'data.ethernet'],
+  ['power.dc', 'power.poe'],
+  ['mounting.surface', 'mounting.bracket'],
 ];
 
 export function interfacesCompatible(a: string, b: string): boolean {

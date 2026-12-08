@@ -100,7 +100,22 @@ function isWorldObject(value: unknown): value is WorldObjectInstance {
     Array.isArray(object.damage) && object.damage.every((item) => typeof item === 'string') &&
     Array.isArray(object.components) && object.components.every(isObjectComponent) &&
     typeof object.opened === 'boolean' && typeof object.dismantled === 'boolean' &&
-    (object.deployedRadio === undefined || (() => {
+    ((object.deployedCamera === undefined || (() => {
+      const c = object.deployedCamera;
+      return !!c && Number.isFinite(c.yaw) && Math.abs(c.yaw) <= Math.PI * 100 &&
+        typeof c.powered === 'boolean' && !!c.battery && typeof c.battery.def === 'string' &&
+        Object.prototype.hasOwnProperty.call(PARTS, c.battery.def) &&
+        PARTS[c.battery.def as keyof typeof PARTS].slot === 'battery' &&
+        Number.isFinite(c.battery.condition) && c.battery.condition >= 0 && c.battery.condition <= 1 &&
+        Number.isFinite(c.battery.charge) && c.battery.charge >= 0 && c.battery.charge <= 1 &&
+        Array.isArray(c.connections) && c.connections.every(isAssemblyConnection) &&
+        ['offline', 'fault', 'online'].includes(c.state) &&
+        Array.isArray(c.detectedTargets) && c.detectedTargets.length <= 100 &&
+        c.detectedTargets.every((v) => typeof v === 'string' && v.length <= 80) &&
+        Number.isInteger(c.detectionCount) && c.detectionCount === c.detectedTargets.length &&
+        Number.isFinite(c.rangeMetres) && c.rangeMetres >= 1 && c.rangeMetres <= 40 &&
+        Number.isFinite(c.fieldOfViewDegrees) && c.fieldOfViewDegrees >= 20 && c.fieldOfViewDegrees <= 160;
+    })()) && (object.deployedRadio === undefined || (() => {
       const radio = object.deployedRadio;
       return !!radio && typeof radio === 'object' &&
         Number.isFinite(radio.frequencyMHz) && radio.frequencyMHz >= 87.5 && radio.frequencyMHz <= 108 &&

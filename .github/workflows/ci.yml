@@ -44,6 +44,8 @@ jobs:
         run: npm run test:device-operation
       - name: Test radio deployment lifecycle
         run: npm run test:device-deployment
+      - name: Test security camera lifecycle
+        run: npm run test:security-camera
       - name: Test device battery power model
         run: npm run test:device-power
       - name: Test seeded radio environment

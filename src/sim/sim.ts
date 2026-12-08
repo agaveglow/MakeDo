@@ -7,6 +7,7 @@ import { canDrive, canRoll, canStart, frameDef, rigProblems, rigStats, wheelDef 
 import { MODULES, PARTS } from './data/modules';
 import type { WorldObjectArchetype, WorldObjectInstance } from './data/worldObjects';
 import { simulateRadio } from './deviceOperation';
+import { simulateSecurityCamera } from './cameraOperation';
 import { radioSignalAt } from './radioEnvironment';
 import { applyBatteryLoad } from './devicePower';
 import type { DeviceAssembly } from './deviceAssembly';
@@ -175,6 +176,25 @@ export class Sim {
     this.state.player.inventory.parts.splice(batteryIndex, 1);
     this.state.deviceAssemblies = this.state.deviceAssemblies.filter((item) => item.id !== assemblyId);
     return { ok: true as const, object, message: 'Radio deployed with ' + PARTS[battery.def].name + '. Its battery will drain in game time while switched on.' };
+  }
+
+  deploySecurityCamera(assemblyId:string){
+    const a=this.state.deviceAssemblies.find(v=>v.id===assemblyId);if(!a)return{ok:false as const,message:'That assembly draft no longer exists.'};
+    const bi=this.state.player.inventory.parts.findIndex(p=>PARTS[p.def].slot==='battery');if(bi<0)return{ok:false as const,message:'A recovered car or truck battery is required to power the camera PoE circuit.'};
+    const check=simulateSecurityCamera(a,{x:this.state.player.x,z:this.state.player.z,yaw:this.state.player.rot,targets:[]});if(check.state!=='online'||check.faults.length)return{ok:false as const,message:'Camera deployment blocked: '+(check.faults.join(' ')||'the camera assembly is not operational.')};
+    if(this.state.world.objects.length>=500)return{ok:false as const,message:'The world has reached its deployed-object limit.'};
+    const battery=this.state.player.inventory.parts[bi];let n=1,id='';do{id='deployed-camera:'+this.state.world.seed+':'+n++;}while(this.state.world.objects.some(o=>o.id===id));
+    const p=this.state.player,x=p.x+Math.sin(p.rot)*0.9,z=p.z+Math.cos(p.rot)*0.9,components=a.components.map(c=>({...structuredClone(c),interfaces:[...c.interfaces],faults:[...c.faults]})),condition=components.reduce((s,c)=>s+c.condition,0)/components.length;
+    const object:WorldObjectInstance={id,x,z,y:1.8,archetypeId:'securityCamera',name:a.name||'Security camera',family:'security',dimensions:{width:0.13,height:0.12,depth:0.2},condition,damage:[],components,opened:false,dismantled:false,deployedCamera:{yaw:p.rot,powered:true,battery:{def:battery.def,condition:battery.condition,charge:battery.charge??1},connections:structuredClone(a.connections),state:'online',detectedTargets:[],detectionCount:0,rangeMetres:18,fieldOfViewDegrees:90}};
+    this.state.world.objects.push(object);this.state.player.inventory.parts.splice(bi,1);this.state.deviceAssemblies=this.state.deviceAssemblies.filter(v=>v.id!==assemblyId);return{ok:true as const,object,message:'Security camera deployed · PoE supplied by the recovered battery · 18 m range · 90° field of view.'};
+  }
+  private updateDeployedCameras(seconds:number){
+    const hours=seconds*RULES.gameHoursPerSecond;for(const object of this.state.world.objects){const c=object.deployedCamera;if(!c)continue;
+      if(!c.powered){c.state='offline';c.detectedTargets=[];c.detectionCount=0;continue;}
+      const a:DeviceAssembly={id:object.id,name:object.name,components:object.components,connections:c.connections,tests:[]},targets=[{id:'player',label:'Player',x:this.state.player.x,z:this.state.player.z},...this.state.world.npcs.map(n=>({id:n.id,label:n.name,x:n.x,z:n.z}))],supplied=c.battery.charge>0.001&&c.battery.condition>=0.2;
+      const result=simulateSecurityCamera(a,{x:object.x,z:object.z,yaw:c.yaw,targets,rangeMetres:c.rangeMetres,fieldOfViewDegrees:c.fieldOfViewDegrees}),load=applyBatteryLoad({id:object.id+':battery',kind:'battery',condition:c.battery.condition,charge:c.battery.charge},supplied&&result.state==='online'?0.8:0.1,hours);
+      c.battery.charge=load.remainingCharge;c.state=supplied?result.state:'offline';c.detectedTargets=supplied?result.detectedTargets:[];c.detectionCount=c.detectedTargets.length;
+    }
   }
 
   /** Tune or change volume on the nearest deployed radio within arm's reach. */
@@ -473,6 +493,7 @@ export class Sim {
       const elapsed = this.devicePowerTime;
       this.devicePowerTime = 0;
       this.updateDeployedRadios(elapsed);
+      this.updateDeployedCameras(elapsed);
     }
 
     if (this.wantInteract) {
@@ -691,6 +712,7 @@ export class Sim {
     if (!p.inVehicle) {
       const object = this.nearestWorldObject();
       if (object) {
+        if(object.deployedCamera){object.deployedCamera.powered=!object.deployedCamera.powered;if(!object.deployedCamera.powered){object.deployedCamera.state='offline';object.deployedCamera.detectedTargets=[];object.deployedCamera.detectionCount=0;}return;}
         if (object.deployedRadio) {
           object.deployedRadio.powered = !object.deployedRadio.powered;
           if (!object.deployedRadio.powered) {
@@ -1067,6 +1089,7 @@ export class Sim {
     const p = this.state.player;
     if (p.inVehicle) return;
     const object = this.nearestWorldObject();
+    if(object?.deployedCamera){const c=object.deployedCamera,recovered=object.components.map(v=>({...structuredClone(v),recovered:true,interfaces:[...v.interfaces],faults:[...v.faults]}));if(p.inventory.recoveredComponents.length+recovered.length>500||p.inventory.parts.length>=100)return;p.inventory.recoveredComponents.push(...recovered);p.inventory.parts.push({def:c.battery.def,condition:c.battery.condition,charge:c.battery.charge});this.state.world.objects=this.state.world.objects.filter(v=>v.id!==object.id);return;}
     if (object?.deployedRadio) {
       const radio = object.deployedRadio;
       const recovered = object.components.map((component) => ({
@@ -1188,6 +1211,7 @@ export class Sim {
     const p = this.state.player;
     if (!p.inVehicle) {
       const object = this.nearestWorldObject();
+      if(object?.deployedCamera){const c=object.deployedCamera,b=Math.round(c.battery.charge*100),targets=c.detectedTargets.length?c.detectedTargets.join(', '):'no targets in view';out.push({control:'interact',text:(c.powered?'Switch camera off':'Switch camera on')+' · '+c.state.toUpperCase()+' · battery '+b+'% · '+targets});out.push({control:'inspect',text:'Pick up camera and recover its components and battery'});return out;}
       if (object?.deployedRadio) {
         const radio = object.deployedRadio;
         const battery = Math.round(radio.battery.charge * 100);

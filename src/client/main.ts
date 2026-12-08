@@ -1038,6 +1038,7 @@ async function start() {
       elRadioResult.textContent = result.message + ' The radio exists in memory, but the recovery save could not be written. Save the world before leaving.';
     }
   });
+  const cameraDeployButton=document.createElement('button');cameraDeployButton.type='button';cameraDeployButton.className='camera-deploy';cameraDeployButton.textContent='Deploy security camera';cameraDeployButton.addEventListener('click',()=>{persistDeviceAssembly();const result=sim.deploySecurityCamera(deviceAssembly.id);if(!result.ok){elRadioResult.textContent=result.message;return;}try{localStorage.setItem(SAVE_KEY,JSON.stringify(createSave(sim.state)));window.alert(result.message+'\\nThe world will reload to place the camera in the scene.');window.location.reload();}catch{elRadioResult.textContent=result.message+' The camera exists in memory, but the recovery save could not be written.';}});q('.radio-deploy').parentElement?.appendChild(cameraDeployButton);
   elRadioFrequency.addEventListener('input', refreshRadioReadout);
   elRadioVolume.addEventListener('input', refreshRadioReadout);
   refreshRadioReadout();

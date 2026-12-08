@@ -75,3 +75,20 @@ A missing or faulty path must prevent the corresponding behaviour. A connected b
 ## Next major playtest
 
 The next major playtest should happen after the radio can be assembled, powered, deployed, tuned, heard/observed, picked up and saved in the world. The 0.3 candidate remains a separate baseline and should still be playtested before merging its PR.
+
+
+## Second vertical slice: security camera
+
+A recovered camera assembly can be deployed as a persistent world device. Deployment requires all six component slots, healthy parts, the housing/mount, optical, image-data, Ethernet and PoE connection paths, and a recovered battery. The battery acts as the local PoE source and is consumed from inventory.
+
+The camera faces the direction the player is looking at placement. Its coverage model uses an 18 m range and 90° field of view by default. On the fixed device tick it checks player and NPC positions, reports detected labels and consumes battery charge. Interact switches it on/off; Inspect retrieves the exact component identities and remaining battery charge. Facing, power, coverage settings and detection results survive save/load.
+
+| Function | Assembly connection |
+|---|---|
+| Mount | Housing `mounting.surface` ↔ mount `mounting.bracket` |
+| Optics | Lens `optical.input` ↔ sensor `optical.input` |
+| Image data | Sensor `data.image` ↔ processor `data.image` |
+| Network data | Processor `data.network` ↔ Ethernet interface `data.ethernet` |
+| PoE power | Processor `power.dc` ↔ Ethernet interface `power.poe` |
+
+This is a local coverage/detection slice, not a complete CCTV network: remote monitoring, recorded footage, network switching/routing, wall occlusion and multi-camera management remain outstanding.

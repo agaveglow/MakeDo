@@ -101,6 +101,7 @@ export interface WorldObjectInstance {
     signalQuality: number;
     audioLevel: number;
   };
+  deployedCamera?: { yaw:number; powered:boolean; battery:{def:PartId;condition:number;charge:number}; connections:Array<{id:string;a:{componentId:string;interfaceId:string};b:{componentId:string;interfaceId:string}}> ; state:'offline'|'fault'|'online'; detectedTargets:string[]; detectionCount:number; rangeMetres:number; fieldOfViewDegrees:number };
 }
 
 const component = (
@@ -177,7 +178,7 @@ export const WORLD_OBJECTS: Record<string, WorldObjectArchetype> = {
       { slot: 'housing', required: true, options: [component('camera-weather-housing', 'Weatherproof camera housing', 'plastic', ['mounting.surface'], [0.2, 1], ['cracked seal', 'broken mount'])] },
       { slot: 'lens', required: true, options: [component('camera-lens-wide', 'Wide-angle lens', 'glass', ['optical.input'], [0.1, 1], ['scratched', 'cracked'])] },
       { slot: 'sensor-board', required: true, options: [component('camera-cmos-board', 'CMOS sensor board', 'circuit-board', ['optical.input', 'data.image'], [0.1, 1], ['sensor fault', 'corroded connector'])] },
-      { slot: 'processor', required: true, options: [component('camera-processor', 'Image processor', 'circuit-board', ['data.image', 'data.network'], [0.15, 1], ['overheating', 'failed memory'])] },
+      { slot: 'processor', required: true, options: [component('camera-processor', 'Image processor', 'circuit-board', ['power.dc', 'data.image', 'data.network'], [0.15, 1], ['overheating', 'failed memory'])] },
       { slot: 'network-interface', required: true, options: [component('camera-ethernet-interface', 'Ethernet interface', 'copper', ['data.ethernet', 'power.poe'], [0.2, 1], ['damaged port', 'failed magnetics'])] },
       { slot: 'mount', required: true, options: [component('camera-adjustable-mount', 'Adjustable camera mount', 'aluminium', ['mounting.bracket'], [0.2, 1], ['bent bracket', 'stripped thread'])] },
     ],

@@ -26,7 +26,8 @@
     "test:construction": "node scripts/test-construction.mjs",
     "test:mods": "node scripts/test-mods.mjs",
     "test:mod-library": "node scripts/test-mod-library.mjs",
-    "test:world-maps": "node scripts/test-world-maps.mjs"
+    "test:world-maps": "node scripts/test-world-maps.mjs",
+    "test:security-camera": "node scripts/test-security-camera.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",
