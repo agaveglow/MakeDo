@@ -15,10 +15,12 @@ export interface NetworkPosition {
 export interface NetworkRelayNode extends NetworkPosition {
   online: boolean;
   relayRangeMetres: number;
+  links?: string[];
 }
 
 export interface NetworkSource extends NetworkPosition {
   rangeMetres: number;
+  links?: string[];
 }
 
 /** Return reachable relay IDs in stable order; cycles and duplicate IDs are safe. */
@@ -36,18 +38,19 @@ export function resolveNetworkReachability(
     .slice()
     .sort((a, b) => a.id.localeCompare(b.id));
   const reached = new Set<string>();
-  const frontier: Array<{ x: number; z: number; range: number }> = [
-    { x: source.x, z: source.z, range: source.rangeMetres },
+  const frontier: Array<{ id: string; x: number; z: number; range: number; links: string[] }> = [
+    { id: source.id, x: source.x, z: source.z, range: source.rangeMetres, links: source.links ?? [] },
   ];
 
   while (frontier.length) {
     const current = frontier.shift()!;
     for (const node of candidates) {
       if (reached.has(node.id)) continue;
-      if (Math.hypot(node.x - current.x, node.z - current.z) > current.range) continue;
+      const wired = current.links.includes(node.id) || (node.links ?? []).includes(current.id);
+      if (!wired && Math.hypot(node.x - current.x, node.z - current.z) > current.range) continue;
       reached.add(node.id);
       if (node.relayRangeMetres > 0) {
-        frontier.push({ x: node.x, z: node.z, range: node.relayRangeMetres });
+        frontier.push({ id: node.id, x: node.x, z: node.z, range: node.relayRangeMetres, links: node.links ?? [] });
       }
     }
   }
