@@ -58,6 +58,10 @@ A complete working circuit is a closed loop from battery positive, through the s
 
 See [the electronics and generator playtest checklist](docs/electronics-playtest-checklist.md) for the full build, wiring, fault and charging sequence.
 
+### Recovered-component workbench
+
+Open **MENU → Open workbench** to create multiple named device assembly drafts. Move recovered parts from inventory into a build, connect compatible interfaces, run component diagnostics, return parts to inventory, and validate structural readiness. Assembly drafts are included in v8 automatic and named saves. The current starter radio components support a complete connected structural radio assembly; reception and audio behaviour are not simulated yet.
+
 ### Wreck salvage
 
 Stand beside a wreck and press **F** to recover one component at a time. Available wheels, engines, gearboxes and body shells are recovered before small service parts. Wheel recovery retains the original corner position. Batteries, exhaust sections, brake pads and calipers keep their condition data. Stripped wrecks retain their missing-component state in the v8 local save. At the workbench, fit or swap recovered modules and service parts onto your player-owned rig.
