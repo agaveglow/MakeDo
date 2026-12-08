@@ -19,6 +19,15 @@
 - [ ] Load a named save, continue a current world, save manually, export and import a save.
 - [ ] Press Escape during play; confirm the same world menu pauses the simulation and can be resumed.
 
+## First customer recovery contract
+
+- [ ] Talk to Nell in Graft and accept Tomasz's recovery contract.
+- [ ] Confirm the active job tracker explains the correct target, destination and reward.
+- [ ] Hook the player's van to Tomasz's cab and tow it through the yard gate.
+- [ ] Confirm the job completes only when the correct cab is inside the player's plot and still attached to the van.
+- [ ] Confirm the reward is delivered once (4 scrap and 2 components) and cannot be claimed repeatedly.
+- [ ] Save with the job active, reload and complete it; also save after completion and confirm it remains completed.
+
 ## NPC conversations
 
 - [ ] Visit Ada, Ray, Nell and Wilf in Graft; confirm each has a contextual Talk prompt and authored dialogue.
