@@ -1,5 +1,8 @@
 # Make Do: Game Design Document v0.1
 
+> **Design target, not a statement of current implementation.** This document describes the intended full game. Many systems below—procedural regional generation, survival needs, NPC services and schedules, customer jobs, economy, settlement growth and multiplayer—remain future work or partial foundations. Compare it with [the current whole-project review](docs/whole-project-review-and-catch-up-plan.md) before treating a design section as implemented.
+
+
 Dec 6, 2026 · @raz
 
 ## Overview
