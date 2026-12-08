@@ -20,6 +20,7 @@ import { Physics, bodyYaw, initPhysics } from './physics';
 import type { Action, GameState, Hint, Npc, Place, SalvagePile, Station, Vehicle, WorldMapId } from './types';
 import { generateWorld } from './world/generate';
 import { MAX_RECRUITED_SURVIVORS, recruitSurvivor, updateRecruitedSurvivors } from './world/population';
+import { assignSurvivorToSettlement, buildSettlementShelter, foundSettlement } from './world/settlements';
 import { createSurveyTargets, HAND_SCANNER, performSurvey } from './survey';
 import { checkConstructionPlacement, CONSTRUCTION_PIECES, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent as repairConstructionSubcomponent, removeConstructionComponent, replaceConstructionComponent, advanceConstructionStability, type ConstructionPieceKind } from './construction';
 
@@ -114,6 +115,7 @@ export class Sim {
       deviceAssemblies: [],
     };
     this.state.world.objects ??= [];
+    this.state.world.settlements ??= [];
     this.state.world.networkLinks ??= [];
     this.state.player.inventory.cables ??= 0;
     this.state.player.inventory.recoveredComponents ??= [];
@@ -1323,7 +1325,7 @@ export class Sim {
     const npc = this.state.world.npcs.find((person) => person.id === npcId);
     if (!npc || npc.populationOrigin !== 'generated') return undefined;
     const recruitedCount = this.state.world.npcs.filter((person) => person.populationOrigin === 'generated' && person.recruitmentStatus === 'recruited').length;
-    return { eligible: npc.recruitmentStatus !== 'recruited' && recruitedCount < MAX_RECRUITED_SURVIVORS, recruited: npc.recruitmentStatus === 'recruited', recruitedCount, capacity: MAX_RECRUITED_SURVIVORS };
+    return { eligible: npc.recruitmentStatus === 'unrecruited' && recruitedCount < MAX_RECRUITED_SURVIVORS, recruited: npc.recruitmentStatus === 'recruited', recruitedCount, capacity: MAX_RECRUITED_SURVIVORS };
   }
 
   recruitNpc(npcId: string) {
@@ -1331,6 +1333,10 @@ export class Sim {
     if (result.ok) this.activeConversation = undefined;
     return result;
   }
+
+  foundSettlement(name: string) { return foundSettlement(this.state.world, this.state.player, this.state.clock, name); }
+  buildSettlementShelter(settlementId: string) { return buildSettlementShelter(this.state.world, this.state.player, settlementId); }
+  assignSurvivorToSettlement(settlementId: string, npcId: string) { return assignSurvivorToSettlement(this.state.world, this.state.player, settlementId, npcId); }
 
   getJobOfferForNpc(npcId:string){
     return getJobOffer(this.state.jobs??[],npcId);

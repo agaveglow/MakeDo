@@ -1,0 +1,51 @@
+import type { PlayerState, Settlement, World } from '../types';
+export const MAX_SETTLEMENTS = 8;
+export const CAMP_RADIUS = 12;
+export const CAMP_COST = { timber: 8, scrap: 3 } as const;
+export const SHELTER_COST = { timber: 5, scrap: 2 } as const;
+export const CAMP_SHELTER_CAPACITY = 2;
+export type SettlementResult = { ok: true; message: string; settlement: Settlement } | { ok: false; message: string };
+export function foundSettlement(world: World, player: PlayerState, clock: number, requestedName: string): SettlementResult {
+  const name = requestedName.trim().replace(/\s+/g, ' ');
+  if (name.length < 2 || name.length > 32) return { ok: false, message: 'Camp names must be between 2 and 32 characters.' };
+  world.settlements ??= [];
+  if (world.settlements.length >= MAX_SETTLEMENTS) return { ok: false, message: 'This world has reached its current limit of ' + MAX_SETTLEMENTS + ' player settlements.' };
+  if (player.inventory.timber < CAMP_COST.timber || player.inventory.scrap < CAMP_COST.scrap) return { ok: false, message: 'Founding a camp requires ' + CAMP_COST.timber + ' timber and ' + CAMP_COST.scrap + ' scrap.' };
+  const { x, z } = player;
+  if (x - CAMP_RADIUS < world.bounds.minX || x + CAMP_RADIUS > world.bounds.maxX || z - CAMP_RADIUS < world.bounds.minZ || z + CAMP_RADIUS > world.bounds.maxZ) return { ok: false, message: 'There is not enough room before the world boundary to claim this site.' };
+  if (world.settlements.some((site) => Math.hypot(site.x - x, site.z - z) < site.radius + CAMP_RADIUS + 4)) return { ok: false, message: 'This camp would overlap another settlement claim.' };
+  const occupiedPlot = world.plots.some((plot) => { const dx = Math.max(Math.abs(x - plot.x) - plot.w / 2, 0), dz = Math.max(Math.abs(z - plot.z) - plot.d / 2, 0); return Math.hypot(dx, dz) < CAMP_RADIUS + 2; });
+  if (occupiedPlot) return { ok: false, message: 'This site overlaps an existing property or community plot.' };
+  if (world.blocks.some((block) => block.solid !== false && block.shape !== 'hill' && Math.hypot(block.x - x, block.z - z) < CAMP_RADIUS * 0.35 + Math.hypot(block.w, block.d) * 0.5)) return { ok: false, message: 'Clear nearby structures before claiming this site.' };
+  if (world.vehicles.some((vehicle) => Math.hypot(vehicle.x - x, vehicle.z - z) < CAMP_RADIUS * 0.45 + 3)) return { ok: false, message: 'Move away from vehicles and wrecks before founding a camp.' };
+  let sequence = 1, id = '';
+  do { id = 'settlement:' + world.seed + ':' + sequence++; } while (world.settlements.some((site) => site.id === id));
+  player.inventory.timber -= CAMP_COST.timber; player.inventory.scrap -= CAMP_COST.scrap;
+  const settlement: Settlement = { id, name, x, z, radius: CAMP_RADIUS, tier: 'camp', foundedAtHours: clock, shelterBuilt: false, shelterCapacity: 0, residentIds: [] };
+  world.settlements.push(settlement); world.places.push({ id: 'place:' + id, name, x, z, w: CAMP_RADIUS * 2, d: CAMP_RADIUS * 2 });
+  return { ok: true, settlement, message: name + ' founded. Build a shelter before assigning residents.' };
+}
+export function buildSettlementShelter(world: World, player: PlayerState, settlementId: string) {
+  const settlement = world.settlements?.find((site) => site.id === settlementId);
+  if (!settlement) return { ok: false as const, message: 'Settlement not found.' };
+  if (Math.hypot(player.x - settlement.x, player.z - settlement.z) > settlement.radius + 4) return { ok: false as const, message: 'You need to be at the camp to build its shelter.' };
+  if (settlement.shelterBuilt) return { ok: false as const, message: 'This camp already has a shelter.' };
+  if (player.inventory.timber < SHELTER_COST.timber || player.inventory.scrap < SHELTER_COST.scrap) return { ok: false as const, message: 'A basic shelter requires ' + SHELTER_COST.timber + ' timber and ' + SHELTER_COST.scrap + ' scrap.' };
+  player.inventory.timber -= SHELTER_COST.timber; player.inventory.scrap -= SHELTER_COST.scrap; settlement.shelterBuilt = true; settlement.shelterCapacity = CAMP_SHELTER_CAPACITY;
+  return { ok: true as const, settlement, message: 'Basic shelter completed. The camp can now support ' + CAMP_SHELTER_CAPACITY + ' residents.' };
+}
+export function assignSurvivorToSettlement(world: World, player: PlayerState, settlementId: string, npcId: string) {
+  const settlement = world.settlements?.find((site) => site.id === settlementId);
+  if (!settlement) return { ok: false as const, message: 'Settlement not found.' };
+  if (Math.hypot(player.x - settlement.x, player.z - settlement.z) > settlement.radius + 5) return { ok: false as const, message: 'Return to the camp before assigning residents.' };
+  if (!settlement.shelterBuilt) return { ok: false as const, message: 'Build a shelter before assigning residents.' };
+  if (settlement.residentIds.length >= settlement.shelterCapacity) return { ok: false as const, message: 'This camp has no spare shelter capacity.' };
+  const npc = world.npcs.find((person) => person.id === npcId);
+  if (!npc || npc.populationOrigin !== 'generated' || npc.recruitmentStatus !== 'recruited') return { ok: false as const, message: 'Only a survivor travelling with you can be assigned to this camp.' };
+  if (Math.hypot(player.x - npc.x, player.z - npc.z) > 5.5) return { ok: false as const, message: 'Wait for ' + npc.name + ' to catch up before assigning them.' };
+  if (world.settlements?.some((site) => site.residentIds.includes(npcId))) return { ok: false as const, message: 'This survivor is already assigned to a settlement.' };
+  const slot = settlement.residentIds.length; settlement.residentIds.push(npcId); npc.recruitmentStatus = 'settled'; npc.settlementId = settlement.id; npc.recruitmentOrder = undefined;
+  const angle = slot * Math.PI * 2 / Math.max(1, settlement.shelterCapacity);
+  npc.x = settlement.x + Math.cos(angle) * 2.5; npc.z = settlement.z + Math.sin(angle) * 2.5; npc.rot = Math.atan2(settlement.x - npc.x, settlement.z - npc.z);
+  return { ok: true as const, settlement, npc, message: npc.name + ' is now a resident of ' + settlement.name + '. ' + settlement.residentIds.length + '/' + settlement.shelterCapacity + ' beds occupied.' };
+}

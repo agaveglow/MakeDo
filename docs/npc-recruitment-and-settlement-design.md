@@ -181,3 +181,16 @@ The first playable recruitment slice is now implemented:
 - Recruitment is exposed in the existing NPC conversation panel; ordinary authored NPCs are not recruitable.
 
 This is not yet the full settlement system. There is no settlement placement, NPC assignment, autonomous work, needs simulation, or camp transfer. The next slice should establish a player-founded settlement and a safe way to move recruited NPCs from the travelling group into its roster.
+
+
+## Implementation progress — player-founded camp foundation
+
+The first settlement slice now includes:
+- Found a named camp at the player's current position after checking world bounds, existing claims, plots, nearby structures and vehicles.
+- Camp founding costs 8 timber and 3 scrap; the world supports up to eight player camps.
+- A camp begins with zero resident capacity. A basic shelter costs 5 timber and 2 scrap and provides two resident places.
+- Recruited survivors can be assigned to a nearby camp when shelter capacity is available. Assignment removes them from the travelling follower group and stores their settlement relationship.
+- Camp claims, shelter state and resident IDs are stored in the world save. Save validation checks references in both directions to prevent duplicated or orphaned residents.
+- Camps and shelters have simple 3D world visuals and management controls in the world menu.
+
+This remains an initial outpost foundation: no resident work schedules, production, needs, food/water simulation, defensive systems, or larger settlement tiers are implemented yet.

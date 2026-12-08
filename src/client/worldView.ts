@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { buildRig, type RigObject } from './rigView';
-import type { Block, Npc, PaletteKey, Place, SalvagePile, Station, Vehicle, World } from '../sim/types';
+import type { Block, Npc, PaletteKey, Place, SalvagePile, Settlement, Station, Vehicle, World } from '../sim/types';
 import type { WorldObjectInstance } from '../sim/data/worldObjects';
 import { box, gableRoof, groundPatch, hill, outlined } from './clearLine';
 import { PALETTE } from './palette';
@@ -18,6 +18,7 @@ export interface WorldView {
   vehicles: ({ vehicle: Vehicle } & RigObject)[];
   salvage: { pile: SalvagePile; object: THREE.Group }[];
   worldObjects: { instance: WorldObjectInstance; object: THREE.Group }[];
+  settlements: { settlement: Settlement; object: THREE.Group }[];
 }
 
 export function buildWorldView(world: World): WorldView {
@@ -28,6 +29,7 @@ export function buildWorldView(world: World): WorldView {
   const vehicles: WorldView['vehicles'] = [];
   const salvage: WorldView['salvage'] = [];
   const worldObjects: WorldView['worldObjects'] = [];
+  const settlements: WorldView['settlements'] = [];
 
   // Ground patches.
   for (const g of world.ground) {
@@ -68,6 +70,7 @@ export function buildWorldView(world: World): WorldView {
     vehicles.push({ vehicle: v, ...vo });
   }
   for (const p of world.places) if (p.sign) root.add(signObject(p));
+  for (const settlement of world.settlements ?? []) { const object = settlementObject(settlement); root.add(object); settlements.push({ settlement, object }); }
   for (const n of world.npcs) {
     const obj = personObject(n.color);
     obj.position.set(n.x, 0, n.z);
@@ -76,7 +79,7 @@ export function buildWorldView(world: World): WorldView {
     npcs.push({ npc: n, object: obj });
   }
 
-  return { root, occluders, hideables, npcs, vehicles, salvage, worldObjects };
+  return { root, occluders, hideables, npcs, vehicles, salvage, worldObjects, settlements };
 }
 
 
@@ -486,4 +489,23 @@ function signTexture(text: string, aspect: number): THREE.CanvasTexture {
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,W/2,H/2-size*0.02);
   ctx.fillStyle='#B76550';ctx.fillRect(14,H-20,W-28,5);
   const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;return tex;
+}
+
+
+/** Simple world-space camp marker and shelter; simulation data remains authoritative. */
+export function settlementObject(settlement: Settlement): THREE.Group {
+  const group = new THREE.Group(); group.position.set(settlement.x, 0, settlement.z); group.userData.settlementId = settlement.id;
+  const earth = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.3, 0.08, 20), new THREE.MeshStandardMaterial({ color: 0x76654c, roughness: 1 }));
+  earth.position.y = 0.04; group.add(earth);
+  const stoneMaterial = new THREE.MeshStandardMaterial({ color: 0x77766d, roughness: 1 });
+  for (let i = 0; i < 8; i++) { const angle = i * Math.PI / 4, stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18, 0), stoneMaterial); stone.position.set(Math.cos(angle) * 0.62, 0.12, Math.sin(angle) * 0.62); stone.scale.set(1.2, 0.7, 1); group.add(stone); }
+  const logMaterial = new THREE.MeshStandardMaterial({ color: 0x765137, roughness: 1 });
+  for (const angle of [Math.PI / 4, -Math.PI / 4]) { const log = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.05, 6), logMaterial); log.rotation.z = Math.PI / 2; log.rotation.y = angle; log.position.y = 0.2; group.add(log); }
+  if (settlement.shelterBuilt) {
+    const tent = new THREE.Mesh(new THREE.ConeGeometry(2.15, 2.25, 4), new THREE.MeshStandardMaterial({ color: 0x8b7657, roughness: 1 }));
+    tent.position.set(3.1, 1.13, 0.1); tent.rotation.y = Math.PI / 4; group.add(tent);
+    const entrance = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.25, 0.08), new THREE.MeshStandardMaterial({ color: 0x302a22, roughness: 1 }));
+    entrance.position.set(3.1, 0.62, 1.12); group.add(entrance);
+  }
+  return group;
 }

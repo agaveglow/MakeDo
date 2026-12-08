@@ -70,7 +70,7 @@ export const MAX_RECRUITED_SURVIVORS = 4;
 export function recruitSurvivor(world: World, player: PlayerState, npcId: string) {
   const npc = world.npcs.find((person) => person.id === npcId);
   if (!npc || npc.populationOrigin !== 'generated') return { ok: false as const, message: 'This person cannot currently be recruited.' };
-  if (npc.recruitmentStatus === 'recruited') return { ok: false as const, message: npc.name + ' is already travelling with you.' };
+  if (npc.recruitmentStatus !== 'unrecruited') return { ok: false as const, message: npc.name + ' is not available for recruitment.' };
   if (Math.hypot(player.x - npc.x, player.z - npc.z) > 3.5) return { ok: false as const, message: 'Move closer before asking ' + npc.name + ' to join you.' };
   const recruited = world.npcs.filter((person) => person.populationOrigin === 'generated' && person.recruitmentStatus === 'recruited');
   if (recruited.length >= MAX_RECRUITED_SURVIVORS) return { ok: false as const, message: 'Your travelling group is full (' + MAX_RECRUITED_SURVIVORS + ' people). Establish a settlement before recruiting more survivors.' };

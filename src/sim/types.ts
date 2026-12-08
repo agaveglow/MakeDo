@@ -224,7 +224,9 @@ export interface Npc {
   groupId?: string;
   groupName?: string;
   groupRole?: 'leader' | 'member';
-  recruitmentStatus?: 'unrecruited' | 'recruited';
+  recruitmentStatus?: 'unrecruited' | 'recruited' | 'settled';
+  /** Settlement the survivor currently lives at, when assigned. */
+  settlementId?: string;
   /** Stable order in the player's travelling group. */
   recruitmentOrder?: number;
 }
@@ -264,6 +266,11 @@ export interface WorldStartFactors { resources: number; shelter: number; roads: 
 
 export interface WorldStartLocation { id: string; name: string; x: number; z: number; factors: WorldStartFactors; }
 
+export interface Settlement {
+  id: string; name: string; x: number; z: number; radius: number;
+  tier: 'camp'; foundedAtHours: number; shelterBuilt: boolean; shelterCapacity: number; residentIds: string[];
+}
+
 export interface World {
   /** Generator schema version used to create the baseline world. */
   generationVersion?: number;
@@ -282,6 +289,8 @@ export interface World {
   stations: Station[];
   vehicles: Vehicle[];
   npcs: Npc[];
+  /** Player-founded settlements; absent on legacy saves until migrated. */
+  settlements?: Settlement[];
   salvage: SalvagePile[];
   /** Individually simulated gadgets, tools and machinery placed in the world. */
   objects: WorldObjectInstance[];

@@ -236,8 +236,26 @@ export function parseSave(raw: string): SaveFile | undefined {
     for (const npc of candidate.world.npcs) {
       if (!npc || typeof npc.id !== 'string' || typeof npc.name !== 'string' || !Number.isFinite(npc.x) || !Number.isFinite(npc.z)) return undefined;
       if (npc.populationOrigin !== undefined && !['authored', 'generated'].includes(npc.populationOrigin)) return undefined;
-      if (npc.recruitmentStatus !== undefined && !['unrecruited', 'recruited'].includes(npc.recruitmentStatus)) return undefined;
+      if (npc.recruitmentStatus !== undefined && !['unrecruited', 'recruited', 'settled'].includes(npc.recruitmentStatus)) return undefined;
+      if (npc.settlementId !== undefined && (typeof npc.settlementId !== 'string' || !npc.settlementId)) return undefined;
       if (npc.recruitmentOrder !== undefined && (!Number.isInteger(npc.recruitmentOrder) || npc.recruitmentOrder < 1 || npc.recruitmentOrder > 4)) return undefined;
+    }
+    candidate.world.settlements ??= [];
+    if (!Array.isArray(candidate.world.settlements) || candidate.world.settlements.length > 8) return undefined;
+    const settlementIds = new Set<string>(), assignedResidents = new Set<string>();
+    for (const settlement of candidate.world.settlements) {
+      if (!settlement || typeof settlement.id !== 'string' || !settlement.id || settlementIds.has(settlement.id) || typeof settlement.name !== 'string' || settlement.name.trim().length < 2 || settlement.name.length > 32 || !Number.isFinite(settlement.x) || !Number.isFinite(settlement.z) || !Number.isFinite(settlement.radius) || settlement.radius < 5 || settlement.radius > 30 || settlement.tier !== 'camp' || !Number.isFinite(settlement.foundedAtHours) || settlement.foundedAtHours < 0 || typeof settlement.shelterBuilt !== 'boolean' || !Number.isInteger(settlement.shelterCapacity) || settlement.shelterCapacity !== (settlement.shelterBuilt ? 2 : 0) || !Array.isArray(settlement.residentIds) || settlement.residentIds.length > settlement.shelterCapacity) return undefined;
+      settlementIds.add(settlement.id);
+      for (const npcId of settlement.residentIds) {
+        if (typeof npcId !== 'string' || assignedResidents.has(npcId)) return undefined;
+        const npc = candidate.world.npcs.find((person) => person.id === npcId);
+        if (!npc || npc.populationOrigin !== 'generated' || npc.recruitmentStatus !== 'settled' || npc.settlementId !== settlement.id) return undefined;
+        assignedResidents.add(npcId);
+      }
+    }
+    for (const npc of candidate.world.npcs) {
+      if (npc.recruitmentStatus === 'settled' && (!npc.settlementId || !assignedResidents.has(npc.id))) return undefined;
+      if (npc.settlementId && (!settlementIds.has(npc.settlementId) || npc.recruitmentStatus !== 'settled')) return undefined;
     }
     // Older saves predate componentised world objects, recovered components and mod metadata.
     candidate.world.objects ??= [];

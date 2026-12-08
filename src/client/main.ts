@@ -27,7 +27,7 @@ import { lightingAt } from './palette';
 import { RopeView } from './rope';
 import { buildRig } from './rigView';
 import { buildCircuitView, disposeCircuitView } from './circuitView';
-import { buildBlockVisual, buildWorldView, highlightConstructionComponent, personObject } from './worldView';
+import { buildBlockVisual, buildWorldView, highlightConstructionComponent, personObject, settlementObject } from './worldView';
 
 const SEED = 1;
 const MPH = 2.237; // m/s to miles per hour
@@ -247,6 +247,12 @@ async function start() {
     <div class="world-menu panel hidden">
       <h2>WORLD MANAGEMENT</h2>
       <p class="menu-subtitle">Save slots are separate from the automatic recovery save.</p>
+      <section class="settlement-management">
+        <h3>Player settlements</h3>
+        <p class="menu-subtitle">Claim a camp, build shelter and assign travelling survivors. Camp: 8 timber + 3 scrap. Shelter: 5 timber + 2 scrap.</p>
+        <div class="settlement-found-row"><input class="settlement-name" maxlength="32" value="New Camp" aria-label="New camp name"><button class="settlement-found" type="button">Found camp here</button></div>
+        <div class="settlement-feedback" aria-live="polite"></div><div class="settlement-list"></div>
+      </section>
       <div class="menu-actions">
         <button class="menu-resume" type="button">Continue</button>
         <button class="menu-save" type="button">Save current world</button>
@@ -481,6 +487,10 @@ async function start() {
   const elConstructionFeedback = q('.construction-feedback');
   const elWorldMenu = q('.world-menu');
   const elSaveSlots = q('.save-slots');
+  const settlementNameInput = q('.settlement-name') as HTMLInputElement;
+  const settlementList = q('.settlement-list');
+  const settlementFeedback = q('.settlement-feedback');
+  const settlementVisuals = new Map(view.settlements.map(({ settlement, object }) => [settlement.id, object]));
   let menuOpen = false;
   let gameStarted = false;
   let suppressExitSave = false;
@@ -716,12 +726,54 @@ async function start() {
     const result=sim.connectNetworkCable(networkDeviceA.value,Number(networkPortA.value),networkDeviceB.value,Number(networkPortB.value));
     refreshNetworkCableVisuals();refreshNetworkManagement(result.message);
   });
+  function refreshSettlementPanel() {
+    settlementList.replaceChildren();
+    for (const settlement of sim.state.world.settlements ?? []) {
+      const row = document.createElement('section'); row.className = 'settlement-row';
+      const heading = document.createElement('strong'); heading.textContent = settlement.name + ' · CAMP';
+      const status = document.createElement('p'); status.textContent = (settlement.shelterBuilt ? 'Shelter built' : 'No shelter') + ' · Residents ' + settlement.residentIds.length + '/' + settlement.shelterCapacity;
+      row.append(heading, status);
+      if (!settlement.shelterBuilt) {
+        const shelter = document.createElement('button'); shelter.type = 'button'; shelter.textContent = 'Build basic shelter · 5 timber + 2 scrap';
+        shelter.addEventListener('click', () => {
+          const result = sim.buildSettlementShelter(settlement.id); settlementFeedback.textContent = result.message;
+          if (result.ok) { const previous = settlementVisuals.get(settlement.id); if (previous) view.root.remove(previous); const visual = settlementObject(settlement); view.root.add(visual); settlementVisuals.set(settlement.id, visual); }
+          refreshSettlementPanel();
+        });
+        row.append(shelter);
+      } else if (settlement.residentIds.length < settlement.shelterCapacity) {
+        const select = document.createElement('select'); select.setAttribute('aria-label', 'Choose travelling survivor for ' + settlement.name);
+        const recruits = sim.state.world.npcs.filter((npc) => npc.populationOrigin === 'generated' && npc.recruitmentStatus === 'recruited');
+        for (const npc of recruits) { const option = document.createElement('option'); option.value = npc.id; option.textContent = npc.name + ' · ' + npc.role; select.append(option); }
+        if (recruits.length) {
+          const assign = document.createElement('button'); assign.type = 'button'; assign.textContent = 'Assign survivor';
+          assign.addEventListener('click', () => { if (!select.value) return; const result = sim.assignSurvivorToSettlement(settlement.id, select.value); settlementFeedback.textContent = result.message; refreshSettlementPanel(); });
+          row.append(select, assign);
+        } else { const empty = document.createElement('small'); empty.textContent = 'No travelling survivors available to assign.'; row.append(empty); }
+      }
+      if (settlement.residentIds.length) {
+        const residents = document.createElement('small');
+        residents.textContent = 'Residents: ' + settlement.residentIds.map((id) => sim.state.world.npcs.find((npc) => npc.id === id)?.name ?? 'Unknown resident').join(', ');
+        row.append(residents);
+      }
+      settlementList.append(row);
+    }
+    if (!(sim.state.world.settlements ?? []).length) { const empty = document.createElement('p'); empty.textContent = 'No settlements founded yet.'; settlementList.append(empty); }
+  }
+
+  q('.settlement-found').addEventListener('click', () => {
+    const result = sim.foundSettlement(settlementNameInput.value); settlementFeedback.textContent = result.message;
+    if (result.ok) { const visual = settlementObject(result.settlement); view.root.add(visual); settlementVisuals.set(result.settlement.id, visual); settlementNameInput.value = 'New Camp'; }
+    refreshSettlementPanel();
+  });
+
   function openWorldMenu() {
     input.clearTouch();
     menuOpen = true;
     elWorldMenu.classList.remove('hidden');
     elMenuButton.textContent = 'CLOSE';
     refreshSaveSlots();
+    refreshSettlementPanel();
     refreshNetworkManagement();
     refreshNetworkCableVisuals();
     if (document.pointerLockElement) document.exitPointerLock();
