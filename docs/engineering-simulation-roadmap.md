@@ -282,3 +282,7 @@ This is a first electrical vertical slice, not yet a general-purpose schematic e
 ### Fuse protection and resistor tuning
 
 The initial circuit now includes a 50 mA fuse and an adjustable resistor. The player can cycle the resistor between 47 Ω, 470 Ω and 1 kΩ. A 47 Ω setting draws more than the fuse rating and blows the fuse during a test; the damaged fuse is visibly marked and can be replaced at the bench by spending one spare salvaged component. The 470 Ω setting produces a safe LED current in the current simplified DC model. Resistor value, fuse condition and wiring all persist in the v5 board save.
+
+### Electronics regression verification
+
+GitHub Actions run #115 passed on the electronics implementation, including the new circuit regression suite. The checks cover a powered series loop, open switch, reversed LED, fuse overload/blowout, missing wire, incomplete board and reversible wire removal. TypeScript checking and the production bundle also passed in the same run.
