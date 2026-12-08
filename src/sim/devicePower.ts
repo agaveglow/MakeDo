@@ -48,7 +48,10 @@ export function applyBatteryLoad(
   const availableWh = capacityWh * charge * Math.max(0, Math.min(1, current.condition));
   const deliveredWh = Math.min(requestedWh, availableWh);
   const remainingWh = Math.max(0, availableWh - deliveredWh);
-  const remainingCharge = Math.max(0, Math.min(1, remainingWh / capacityWh));
+  const effectiveCapacityWh = capacityWh * Math.max(0, Math.min(1, current.condition));
+  const remainingCharge = effectiveCapacityWh > 0
+    ? Math.max(0, Math.min(1, remainingWh / effectiveCapacityWh))
+    : 0;
 
   return {
     battery: { ...current, charge: remainingCharge },
