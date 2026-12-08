@@ -38,5 +38,7 @@ jobs:
         run: npm run test:world-objects
       - name: Test item creator validation
         run: npm run test:item-creator
+      - name: Test save slot lifecycle
+        run: npm run test:save-slots
       - name: Build production bundle
         run: npm run build
