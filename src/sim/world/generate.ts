@@ -5,7 +5,11 @@
 import type { World } from '../types';
 import type { WorldObjectArchetype } from '../data/worldObjects';
 import { buildGarageStreet } from './garageStreet';
+import { buildMoorlandDepot } from './moorlandDepot';
+import type { WorldMapId } from '../types';
 
-export function generateWorld(seed: number, modArchetypes: WorldObjectArchetype[] = []): World {
-  return buildGarageStreet(seed, modArchetypes);
+export function generateWorld(seed: number, modArchetypes: WorldObjectArchetype[] = [], mapId: WorldMapId = 'graft'): World {
+  return mapId === 'moorland-depot'
+    ? buildMoorlandDepot(seed, modArchetypes)
+    : buildGarageStreet(seed, modArchetypes);
 }
