@@ -42,6 +42,7 @@ function isRecoveredModule(value: unknown): value is RecoveredModule {
   if (!item.ref || typeof item.ref !== 'object') return false;
   const ref = item.ref;
   if (typeof ref.def !== 'string' || !Object.prototype.hasOwnProperty.call(MODULES, ref.def)) return false;
+  if (MODULES[ref.def as keyof typeof MODULES].slot === 'frame') return false;
   if (!Number.isFinite(ref.condition) || ref.condition! < 0 || ref.condition! > 1) return false;
   if (item.wheelIndex !== undefined && ![0, 1, 2, 3].includes(item.wheelIndex)) return false;
   return true;
