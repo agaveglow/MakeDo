@@ -129,6 +129,18 @@ function stationObject(s: Station): THREE.Object3D {
     case 'partsShelf':
       for(const x of [-1.05,1.05]){add(box(0.1,2.2,0.68,'ink'),x,0,0);add(box(0.18,2.2,0.72,'slate'),x,0,0.04);}
       for(const y of [0.3,1,1.7]){add(box(2.2,0.09,0.72,'gritstone'),0,y,0);add(box(0.5,0.4,0.48,'rust'),-0.6,y+0.06,0);add(box(0.4,0.3,0.45,'sand'),0.1,y+0.06,0);add(box(0.35,0.45,0.42,'teal'),0.7,y+0.06,0);}break;
+    case 'electronicsBench':
+      add(box(2.15,0.78,0.9,'slate'),0,0,0);
+      add(box(2.25,0.12,1.0,'ink'),0,0.78,0);
+      add(box(0.82,0.055,0.62,'sage'),-0.35,0.88,-0.08);
+      for(const x of [-0.62,-0.35,-0.08]) for(const z of [-0.25,0.02,0.29]) add(box(0.09,0.055,0.09,'teal'),x,0.92,z);
+      add(box(0.52,0.36,0.12,'ink'),0.72,1.0,-0.12);
+      add(box(0.4,0.2,0.045,'teal'),0.72,1.02,-0.045);
+      add(box(0.16,0.055,0.12,'terracotta'),0.72,0.73,0.25);
+      add(box(0.045,0.045,0.52,'cream'),0.95,0.12,0.12);
+      add(box(0.045,0.045,0.52,'terracotta'),1.02,0.12,0.12);
+      break;
+
   }
   return g;
 }
