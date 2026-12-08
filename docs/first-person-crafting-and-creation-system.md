@@ -224,3 +224,122 @@ The first playable crafting slice is successful when:
 - Appearance can be customised independently of the functional core.
 - The project can be saved and restored without losing component identity or connections.
 - The architecture supports new object families without a bespoke crafting menu for each one.
+
+
+## Resource gathering and essential tool progression
+
+Tools are a primary progression system. They should let the player reach, recover, process and understand resources that were previously inaccessible. Progression should come from acquiring capabilities and learning processes, not simply reaching a level or collecting enough generic currency.
+
+### Core loop
+
+1. **Scavenge by hand:** collect loose scrap, timber, basic fasteners, discarded containers and visibly accessible components.
+2. **Make or find basic tools:** use recovered materials to create simple hand tools, or discover usable tools in the world.
+3. **Unlock new recovery methods:** cut, pry, dismantle, drill, strip, extract, test and separate materials.
+4. **Process raw resources:** turn recovered material into usable stock such as cut lengths, sheet, rods, wire, sorted components and prepared blanks.
+5. **Build better tools and stations:** use processed materials and recovered specialist components to access more demanding operations.
+6. **Reach new resource sources:** tackle sealed equipment, larger machinery, industrial scrap, electronic waste and hazardous or difficult environments using suitable equipment.
+
+A tool should unlock an operation, not a fixed loot table. The same tool may be useful on many different objects, while the object's material, construction and condition determine the result.
+
+### Essential early tools
+
+| Tool | Core use | New opportunities |
+|---|---|---|
+| Pry bar | Lever apart nailed, wedged or clipped objects | Pallets, crates, panels, basic dismantling |
+| Hammer | Drive, loosen and shape simple materials | Fasteners, basic fabrication and repair |
+| Screwdriver set | Remove screws and access covers | Appliances, electronics housings, equipment panels |
+| Pliers | Grip, bend, twist and pull | Wire recovery, clips, small mechanisms |
+| Wire cutters/strippers | Cut and prepare conductors | Reusable wire, electrical repair and custom wiring |
+| Adjustable spanner/socket set | Undo nuts and bolts | Mechanical assemblies, vehicle parts and machinery |
+| Hand saw/hacksaw | Cut timber, plastic and suitable thin metal | Stock preparation and controlled dismantling |
+| Utility knife | Cut packaging, insulation and soft materials | Cable preparation, material trimming |
+| Measuring tape/ruler and marker | Measure and mark workpieces | Accurate fabrication and repeatable builds |
+| Multimeter | Measure voltage, resistance and continuity | Identify reusable electronics, diagnose faults and verify circuits |
+
+The first tool set should be compact. Avoid requiring a large inventory of near-identical tools before the player can make anything useful.
+
+### Mid-stage specialist tools
+
+- Cordless drill and bit set: drilling, driving fasteners and controlled disassembly.
+- Rotary tool: grinding, trimming, sanding and precision material removal.
+- Soldering iron: repair boards, join wires and build simple circuits.
+- Crimping tool and connector dies: make reliable cable terminations.
+- Bench vice and clamps: hold workpieces for accurate operations.
+- Heat gun: controlled heat-shrink, softening and selected repair operations.
+- Bench power supply: power and test electronic assemblies safely.
+- Calipers and square: precision measurement and alignment.
+- Tap and die set: create and repair threaded holes and fasteners.
+
+### Advanced equipment
+
+- Drill press, pillar drill and milling equipment.
+- Metal cutting, bending and forming equipment.
+- Welding or specialist joining equipment.
+- PCB rework station, hot air and magnification.
+- Oscilloscope, logic analyser and signal generator.
+- Material separation and recovery equipment.
+- Diagnostic scanners and programmable test rigs.
+
+Advanced equipment should require suitable workstations, utilities, consumables, safety fixtures and operator capability. Owning a tool alone should not make every operation possible.
+
+### Resource families
+
+Use meaningful material families with distinct recovery and processing behaviour:
+
+- **Timber:** boards, planks, dowels, handles and structural blanks.
+- **Ferrous metals:** steel sections, fasteners, plates, shafts and tool stock.
+- **Non-ferrous metals:** copper wire, aluminium sheet, brass fittings and heat sinks.
+- **Polymers:** plastic housings, insulation, flexible parts and printable stock.
+- **Electrical materials:** cable, connectors, switches, fuses, terminals and power supplies.
+- **Electronic components:** resistors, capacitors, diodes, transistors, sensors, controllers and displays.
+- **Mechanical components:** bearings, springs, gears, shafts, hinges and motors.
+- **Consumables:** solder, flux, abrasive sheets, drill bits, cutting discs, adhesives and coatings.
+
+Avoid reducing all recovered material to generic scrap. A damaged device may contain a reusable motor, connector, copper wire, fasteners and a casing, each recovered through different operations.
+
+### Resource recovery is physical
+
+A target object should expose meaningful construction and material clues. The player chooses an approach based on what they can see and inspect.
+
+Examples:
+- Unscrew an access panel to preserve its fasteners and avoid damaging the casing.
+- Pry it open quickly but risk bending or breaking clips.
+- Cut a cable to recover it quickly, but lose reusable connectors.
+- Desolder a component carefully to preserve it, or remove the board destructively for faster bulk recovery.
+- Strip a machine down in stages to recover valuable subassemblies before separating raw materials.
+
+Tool choice, target material, access, technique and tool condition influence speed, damage and recovery quality. Do not make every object yield the same resources regardless of how it is dismantled.
+
+### Tool condition, consumables and repair
+
+Tools can wear, become blunt, lose calibration or fail. Wear should be legible and repairable:
+- Cutting edges dull and may need sharpening or replacement.
+- Drill bits wear or break under poor technique.
+- Batteries discharge and can be swapped or charged.
+- Soldering tips oxidise and need cleaning or replacement.
+- Measuring instruments can lose calibration.
+- Consumables are consumed by relevant operations, not by arbitrary timers.
+
+Basic hand tools should be repairable with accessible materials. Specialist tools may require replacement parts, calibration or a more capable station. Avoid excessive durability micromanagement: wear should create meaningful maintenance decisions, not constant busywork.
+
+### Progression without hard recipe locks
+
+- Show why an operation cannot currently be performed: missing tool, insufficient reach, unsuitable material, no fixture, unavailable station capability or missing consumable.
+- Allow alternative methods when physically plausible. A hacksaw may substitute for a powered metal saw, but take longer and produce a rougher cut.
+- Let players improvise. A makeshift tool can work with lower precision, higher effort or greater risk.
+- Make discoveries useful: inspecting an unfamiliar object can reveal material, fastener type, hidden access points or likely recoverable components.
+- Do not gate basic creativity behind arbitrary character levels. Progression is primarily about tools, knowledge, resources, workstations and player experimentation.
+
+### First progression milestone
+
+The initial playable resource loop should support:
+1. Collect loose timber, scrap and discarded components by hand.
+2. Find or assemble a basic pry bar, hammer and screwdriver.
+3. Dismantle a crate and a discarded appliance using different approaches.
+4. Recover fasteners, wire, a motor, a switch and useful casing material.
+5. Use pliers and wire cutters to recover and prepare conductors.
+6. Build a simple workbench fixture and a basic electronics tool setup.
+7. Assemble and test a rudimentary remote device.
+8. Discover that better tools and careful recovery preserve more valuable components.
+
+This gives the player a reason to explore, salvage, craft, maintain tools and improve their workshop before expanding into larger machines and advanced engineering.
