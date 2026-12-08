@@ -4,8 +4,9 @@
 
 import { buildStaticColliders, distanceToBox, resolveCircle, vehicleBox, type Box } from './collision';
 import { canDrive, canRoll, canStart, frameDef, rigProblems, rigStats, wheelDef } from './rig';
+import { PARTS } from './data/modules';
 import { Physics, bodyYaw, initPhysics } from './physics';
-import type { Action, GameState, Hint, Place, SalvagePile, Vehicle } from './types';
+import type { Action, GameState, Hint, PartSlot, Place, SalvagePile, Station, Vehicle } from './types';
 import { generateWorld } from './world/generate';
 
 export const RULES = {
@@ -323,6 +324,7 @@ export class Sim {
         pile.depleted = true;
         return;
       }
+      if (this.useWorkbench()) return;
     }
     if (p.inVehicle) {
       const v = this.vehicle(p.inVehicle)!;
@@ -342,6 +344,57 @@ export class Sim {
       p.inVehicle = v.id;
       this.drive = { throttle: 0, steer: 0, handbrake: false };
     }
+  }
+
+  /** Install a recovered small part at the workbench onto a nearby player rig. */
+  private useWorkbench(): boolean {
+    const p = this.state.player;
+    const station = this.nearestWorkbench();
+    if (!station) return false;
+    let target: Vehicle | undefined;
+    let best = 4.5;
+    for (const v of this.state.world.vehicles) {
+      if (v.wreck || v.owner !== 'player') continue;
+      const d = distanceToBox(station.x, station.z, vehicleBox(v));
+      if (d < best) { target = v; best = d; }
+    }
+    if (!target) return false;
+    for (let i = 0; i < p.inventory.parts.length; i++) {
+      const part = p.inventory.parts[i];
+      const slot: PartSlot = PARTS[part.def].slot;
+      if (target.parts[slot]) continue;
+      target.parts[slot] = { ...part };
+      p.inventory.parts.splice(i, 1);
+      target.rev++;
+      return true;
+    }
+    return false;
+  }
+
+  private nearestWorkbench(): Station | undefined {
+    const p = this.state.player;
+    let best: Station | undefined;
+    let bestD = 1.9;
+    for (const station of this.state.world.stations) {
+      if (station.kind !== 'workbench') continue;
+      const d = Math.hypot(p.x - station.x, p.z - station.z);
+      if (d < bestD) { best = station; bestD = d; }
+    }
+    return best;
+  }
+
+  private workbenchHint(): string | undefined {
+    const station = this.nearestWorkbench();
+    if (!station) return undefined;
+    const target = this.state.world.vehicles
+      .filter((v) => !v.wreck && v.owner === 'player')
+      .map((v) => ({ v, d: distanceToBox(station.x, station.z, vehicleBox(v)) }))
+      .filter((x) => x.d < 4.5)
+      .sort((a, b) => a.d - b.d)[0]?.v;
+    if (!target) return 'Workbench: move one of your rigs within 4.5 m';
+    const part = this.state.player.inventory.parts.find((item) => !target.parts[PARTS[item.def].slot]);
+    if (!part) return 'Workbench: no recovered part fits an empty slot';
+    return `Install ${PARTS[part.def].name} on ${called(target)}`;
   }
 
   /** Where you step out: the driver's door (right-hand drive), else the other side, else behind. */
@@ -446,6 +499,8 @@ export class Sim {
       else out.push({ control: 'interact', text: this.exitSpot(v) ? 'Get out' : 'No room to get out' });
       return out;
     }
+    const bench = this.workbenchHint();
+    if (bench) { out.push({ control: 'interact', text: bench }); return out; }
     const v = this.nearestDrivable();
     if (v) out.push({ control: 'interact', text: `Get in ${called(v)}` });
     const wreck = this.nearestWreck();
