@@ -46,6 +46,9 @@ export interface ConstructionJoint {
   condition: number;
   strength: number;
   loadBearing: boolean;
+  /** Gameplay load points carried through this connection; not a physical unit. */
+  loadDemand: number;
+  overloaded: boolean;
   contact: 'side' | 'stacked';
   members: Array<{ local: string; remote: string }>;
 }
