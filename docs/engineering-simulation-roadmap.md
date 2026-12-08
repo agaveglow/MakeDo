@@ -242,3 +242,7 @@ The interaction remains deliberately contextual: the player must be on foot, clo
 - Save parsing now rejects unknown recovered-part IDs, out-of-range condition/charge values, malformed part flags and negative material counts before loading inventory into the simulation.
 - Added a GitHub Actions workflow for dependency installation, TypeScript checking and production bundling on feature-branch pushes and pull requests to `main`.
 - The workflow has been committed, but no run result is available yet. The project remains unverified until CI or a local build completes.
+
+### Axle-specific handling refinement
+
+The planar vehicle solver now uses rear-axle grip more heavily for lateral stability, while the handbrake shifts the response towards the front axle. Front tyre grip also limits available braking force because the current service-brake parts represent the front brake assembly. This is still an arcade-scale approximation, not a wheel-contact or suspension simulation.
