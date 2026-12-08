@@ -20,7 +20,7 @@ Then open http://localhost:5173 in your browser. Click the page to start; use ME
 - **W A S D** walk, **Shift** run, **mouse** or **← →** look, **V** survey the local area, **Esc** opens world management (or frees the mouse when the menu is closed).
 - **E** opens/closes nearby componentised objects, collects one unit from a salvage pile, gets you in or out of the van, or uses a workshop station. Open an object, then press **F** to recover one component at a time. Inspection prompts reveal material, condition, faults and functional interfaces. The yard contains a portable radio, cordless drill, desktop computer and security camera. At the mechanical workbench, recovered vehicle parts and modules can be fitted or swapped. Driving: **W** accelerate, **S** brake then reverse, **A D** steer, **Space** handbrake.
 - Towing: back the van up to the front of a stranded rig (within 4.5 m), get out, stand by the van's back or the rig's front and press **R** to hook up the rope. **R** again unhooks it. Towing caps you at 27 mph and doubles fuel use.
-- `npm.cmd run check` checks the code for type errors; regression commands include `test:electronics`, `test:item-creator`, `test:world-objects`, `test:save-slots`, `test:regional-reconstruction`, `test:device-assembly`, `test:assembly-bench`, `test:component-diagnostics`, `test:component-repair` and `test:survey`; `npm.cmd run build` creates the production bundle.
+- `npm.cmd run check` checks the code for type errors; regression commands include `test:electronics`, `test:item-creator`, `test:world-objects`, `test:save-slots`, `test:regional-reconstruction`, `test:device-assembly`, `test:device-operation`, `test:assembly-bench`, `test:component-diagnostics`, `test:component-repair` and `test:survey`; `npm.cmd run build` creates the production bundle.
 - GitHub Actions runs both checks on pushes to the development branch and pull requests to `main`.
 - Saves use browser local storage on this device and browser. Clearing site data removes automatic and named saves; saves do not yet sync between devices. Save format v8 stores salvage, recovered components, survey history, electronics, generator state and device assembly drafts; v3–v7 saves migrate automatically.
 
@@ -35,7 +35,6 @@ For quick driving tests without completing the repair loop, use the browser cons
 - `src/client/`: the 3D view, controls and HUD. `rigView.ts` draws a rig from its parts; `palette.ts` holds the Clear Line colours and time of day.
 
 For testing in the browser console: `__makedo.sim.state` shows the game state, `__makedo.look(yaw, pitch)` turns the camera.
-
 
 ### Electronics bench
 
@@ -60,12 +59,13 @@ See [the electronics and generator playtest checklist](docs/electronics-playtest
 
 ### Recovered-component workbench
 
-Use the dedicated physical device assembly workbench in the yard (press **E** nearby), or open it from the menu, to create multiple named device assembly drafts. Move recovered parts from inventory into a build, connect compatible interfaces, run component diagnostics, return parts to inventory, and validate structural readiness. Assembly drafts are included in v8 automatic and named saves. The current starter radio components support a complete connected structural radio assembly; reception and audio behaviour are not simulated yet.
+Use the dedicated physical device assembly workbench in the yard (press **E** nearby), or open it from the menu, to create multiple named device assembly drafts. Move recovered parts from inventory into a build, connect compatible interfaces, run component diagnostics, return parts to inventory, and validate structural readiness. Assembly drafts are included in v8 automatic and named saves. The starter radio components support a complete connected structural assembly. A first isolated radio operation model now evaluates power, tuning, reception, signal quality, audio level and component faults; it is not yet wired into the world UI, live battery system, transmitter network or audio playback.
+
+See [the 0.4 functional devices milestone](docs/milestone-0.4-functional-devices.md) for the implementation sequence and acceptance criteria.
 
 ### Wreck salvage
 
 Stand beside a wreck and press **F** to recover one component at a time. Available wheels, engines, gearboxes and body shells are recovered before small service parts. Wheel recovery retains the original corner position. Batteries, exhaust sections, brake pads and calipers keep their condition data. Stripped wrecks retain their missing-component state in the v8 local save. At the workbench, fit or swap recovered modules and service parts onto your player-owned rig.
-
 
 ### World management and surveying
 
@@ -74,7 +74,6 @@ Stand beside a wreck and press **F** to recover one component at a time. Availab
 - New seeds currently vary district dressing, object condition and component variants. The broad Graft landmark layout is still authored; full procedural towns and interiors are not implemented yet.
 - See [the 0.3 playtest route and acceptance checks](docs/playtest-milestone-0.3.md).
 
-
 ### Recovered-component workbench
 
-Open **MENU → Open workbench** after recovering components. Add recovered parts to a named assembly draft, connect matching interface identifiers, run component diagnostics and validate structural readiness. Parts move out of loose inventory while installed in the draft; **Return to inventory** removes a part and its connections. Draft assemblies are part of the world save and persist in named save slots. Diagnostics are advisory; the prototype does not yet perform real electrical/mechanical operating tests or repairs.
+Open **MENU → Open workbench** after recovering components. Add recovered parts to a named assembly draft, connect matching interface identifiers, run component diagnostics and validate structural readiness. Parts move out of loose inventory while installed in the draft; **Return to inventory** removes a part and its connections. Draft assemblies are part of the world save and persist in named save slots. Diagnostics are advisory; the new radio operation module is an isolated simulation foundation and is not yet integrated into live gameplay.
