@@ -8,6 +8,7 @@ import { createSave, LEGACY_SAVE_KEYS, parseSave, SAVE_KEY } from '../sim/save';
 import { deleteSaveSlot, listSaveSlots, readSaveSlot, renameSaveSlot, writeSaveSlot } from '../sim/saveSlots';
 import type { GameState } from '../sim/types';
 import { addAssemblyComponent, connectAssemblyComponents, createDeviceAssembly, toBuildInstance, validateDeviceAssembly, type DeviceAssembly } from '../sim/deviceAssembly';
+import { diagnoseAssembly } from '../sim/componentDiagnostics';
 import { shared } from './clearLine';
 import { Input } from './input';
 import { lightingAt } from './palette';
@@ -163,7 +164,9 @@ async function start() {
         </div>
         <div class="assembly-status" aria-live="polite"></div>
         <div class="assembly-parts"></div>
+        <button class="assembly-diagnose" type="button">Run component diagnostics</button>
         <button class="assembly-validate" type="button">Validate assembly</button>
+        <div class="assembly-diagnostics" aria-live="polite"></div>
         <button class="assembly-reset" type="button">Clear draft</button>
       </section>
       <div class="save-slots"></div>
@@ -389,13 +392,11 @@ async function start() {
     elAssemblyStatus.textContent = selected.length + ' component(s) · ' + deviceAssembly.connections.length + ' connection(s) · ' + validateDeviceAssembly(deviceAssembly).length + ' structural issue(s)';
   }
   q('.menu-workbench').addEventListener('click', () => {
-    elWorkbench.classList.toggle('hidden');
-    if (!elWorkbench.classList.contains('hidden')) {
-      closeWorldMenu();
-      openWorldMenu();
-      elWorkbench.classList.remove('hidden');
-      refreshAssemblyControls();
-    }
+    const opening = elWorkbench.classList.contains('hidden');
+    if (opening && !menuOpen) openWorldMenu();
+    elWorkbench.classList.toggle('hidden', !opening);
+    q('.menu-workbench').textContent = opening ? 'Hide workbench' : 'Open workbench';
+    if (opening) refreshAssemblyControls();
   });
   q('.assembly-add').addEventListener('click', () => {
     const component = sim.state.player.inventory.recoveredComponents.find((item) => item.id === elAssemblyInventory.value);
@@ -417,6 +418,36 @@ async function start() {
     deviceAssembly = result.assembly;
     refreshAssemblyControls();
   });
+  q('.assembly-diagnose').addEventListener('click', () => {
+    const output = q('.assembly-diagnostics');
+    output.replaceChildren();
+    const reports = diagnoseAssembly(deviceAssembly.components);
+    if (!reports.length) {
+      output.textContent = 'No components to diagnose. Add recovered components to the draft first.';
+      return;
+    }
+    for (const report of reports) {
+      const card = document.createElement('article');
+      card.className = 'assembly-diagnostic';
+      const heading = document.createElement('strong');
+      heading.textContent = report.componentName + ' · ' + report.health.toUpperCase() + ' · ' + Math.round(report.condition * 100) + '%';
+      const summary = document.createElement('p');
+      summary.textContent = report.summary;
+      card.append(heading, summary);
+      for (const finding of report.findings) {
+        const item = document.createElement('div');
+        item.className = 'assembly-finding';
+        item.textContent = finding.severity.toUpperCase() + ' · ' + finding.category + ' · ' + finding.fault + ' — ' + finding.suggestedChecks.join('; ');
+        card.appendChild(item);
+      }
+      const bench = document.createElement('small');
+      bench.textContent = report.repairableAtBench
+        ? 'Potential bench-service candidate; confirm the fault and required tools before repair.'
+        : 'Do not assume a routine bench repair will resolve this fault.';
+      card.appendChild(bench);
+      output.appendChild(card);
+    }
+  });
   q('.assembly-validate').addEventListener('click', () => {
     deviceAssembly.name = elAssemblyName.value.trim() || 'Unnamed prototype';
     const structural = validateDeviceAssembly(deviceAssembly);
@@ -429,7 +460,6 @@ async function start() {
     deviceAssembly = createDeviceAssembly('workbench-draft', elAssemblyName.value.trim() || 'Workshop prototype');
     refreshAssemblyControls();
   });
-  q('.menu-workbench').addEventListener('click', () => { /* menu remains the pause surface */ });
   refreshAssemblyControls();
 
   const rope = new RopeView(scene);
