@@ -6,7 +6,8 @@ import { MODULES, PARTS } from '../sim/data/modules';
 import { RULES, Sim, clockParts } from '../sim/sim';
 import { createSave, LEGACY_SAVE_KEYS, parseSave, SAVE_KEY } from '../sim/save';
 import { deleteSaveSlot, listSaveSlots, readSaveSlot, renameSaveSlot, writeSaveSlot } from '../sim/saveSlots';
-import { getEnabledModLoadOrder, installModPack, readModLibrary, removeModPack, setModEnabled } from '../sim/modLibrary';
+import { getEnabledModLoadOrder, installModPack, readModLibrary, removeModPack, setEnabledModSet, setModEnabled } from '../sim/modLibrary';
+import { resolveModLoadOrder } from '../sim/mods';
 import type { GameState } from '../sim/types';
 import { compatibleInterfacePairs, connectAssemblyComponents, createDeviceAssembly, installRecoveredComponent, returnAssemblyComponent, toBuildInstance, validateDeviceAssembly, type DeviceAssembly } from '../sim/deviceAssembly';
 import { diagnoseAssembly } from '../sim/componentDiagnostics';
@@ -390,7 +391,7 @@ async function start() {
       const title = document.createElement('strong');
       title.textContent = slot.name;
       const meta = document.createElement('small');
-      meta.textContent = `${slot.worldName} · Seed ${slot.seed} · ${new Date(slot.savedAt).toLocaleString()}`;
+      meta.textContent = `${slot.worldName} · Seed ${slot.seed} · Mods: ${slot.modIds.length ? slot.modIds.join(', ') : 'none'} · ${new Date(slot.savedAt).toLocaleString()}`;
       details.append(title, meta);
       const actions = document.createElement('div');
       actions.className = 'save-slot-actions';
@@ -419,6 +420,25 @@ async function start() {
         makeButton('Load', () => {
           const save = readSaveSlot(localStorage, slot.id);
           if (!save) { window.alert('This save could not be read.'); refreshSaveSlots(); return; }
+          const requiredMods = slot.modIds ?? [];
+          const library = readModLibrary(localStorage);
+          if (!library.ok && requiredMods.length) {
+            window.alert('This world needs mod packs, but the local mod library cannot be read: ' + library.error);
+            return;
+          }
+          if (library.ok) {
+            const resolved = resolveModLoadOrder(library.entries.map((entry) => entry.pack), requiredMods);
+            if (!resolved.ok) {
+              window.alert('This world cannot be loaded with its required mod set. Install the missing or compatible packs first. ' + resolved.error);
+              return;
+            }
+            const targetIds = resolved.packs.map((pack) => pack.manifest.id);
+            const currentIds = library.enabledIds;
+            if (JSON.stringify(targetIds) !== JSON.stringify(currentIds) &&
+                !window.confirm('This world requires: ' + (targetIds.join(', ') || 'no mods') + '. Switch the browser mod set to match this save?')) return;
+            const applied = setEnabledModSet(localStorage, targetIds);
+            if (!applied.ok) { window.alert('Could not restore this world\'s mod set: ' + applied.error); return; }
+          }
           try {
             suppressExitSave = true;
             localStorage.setItem(SAVE_KEY, JSON.stringify(save));
