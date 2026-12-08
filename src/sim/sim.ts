@@ -183,7 +183,7 @@ export class Sim {
   repairNearestConstruction(maxDistance = 4.5) {
     const player = this.state.player;
     const nearest = this.state.world.blocks
-      .filter((block) => constructionKindFromId(block.id))
+      .filter((block) => constructionKindFromId(block.id) && (block.construction?.condition ?? 100) < 100)
       .map((block) => ({ block, distance: Math.hypot(block.x - player.x, block.z - player.z) }))
       .sort((a, b) => a.distance - b.distance)[0];
     if (!nearest || nearest.distance > maxDistance) return { ok: false as const, message: 'No player-built component is close enough to repair.' };
