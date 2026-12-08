@@ -33,8 +33,8 @@ try {
     ground: [{ id: 'yard-ground', x: 0, z: 0 }],
     blocks: [{ id: 'shed-wall', x: 3, z: 0, solid: true }, { id: 'paint-mark', x: 4, z: 0, solid: false }],
     stations: [{ id: 'generator', x: 5, z: 0 }],
-    objects: [{ id: 'radio', x: 6, z: 0 }],
-    vehicles: [{ id: 'player-van', x: 7, z: 0, owner: 'player' }],
+    objects: [{ id: 'radio', x: 6, z: 0, name: 'Portable radio', family: 'gadget', condition: 0.7, damage: [], components: [{ material: 'plastic' }] }],
+    vehicles: [{ id: 'player-van', x: 7, z: 0, name: 'Player van', owner: 'player', wreck: false, fuel: 1 }],
     salvage: [{ id: 'scrap-pile', x: 8, z: 0, amount: 2 }],
   });
   assert.deepEqual(targets.map((target) => target.id), ['yard-ground', 'shed-wall', 'generator', 'radio', 'player-van', 'scrap-pile']);
