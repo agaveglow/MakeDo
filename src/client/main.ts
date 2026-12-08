@@ -215,7 +215,7 @@ async function start() {
       details.append(title, meta);
       const actions = document.createElement('div');
       actions.className = 'save-slot-actions';
-      const makeButton = (label, action) => {
+      const makeButton = (label: string, action: () => void) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = label;
