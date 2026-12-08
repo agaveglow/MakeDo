@@ -146,10 +146,85 @@ function salvageObject(pile: SalvagePile): THREE.Group {
   return g;
 }
 
+function constructionPieceVisual(block: Block, group: THREE.Group): boolean {
+  const state = block.construction;
+  if (!state) return false;
+  const parts = new Map((state.components ?? []).map((part) => [part.id, part]));
+  const condition = (id: string) => parts.get(id)?.condition ?? state.condition;
+  const materialColor = (id: string, sound: PaletteKey, worn: PaletteKey = 'rust'): PaletteKey =>
+    condition(id) < 40 ? worn : sound;
+  const addPart = (id: string, w: number, h: number, d: number, x: number, y: number, z: number, color: PaletteKey) => {
+    const mesh = box(w, h, d, color);
+    mesh.position.set(x, y, z);
+    mesh.userData.constructionComponentId = id;
+    mesh.userData.constructionCondition = condition(id);
+    group.add(mesh);
+    return mesh;
+  };
+  const halfW = block.w / 2, halfD = block.d / 2;
+  switch (state.kind) {
+    case 'timber-wall': {
+      // Exposed frame sits behind individually modelled cladding boards.
+      const frame = materialColor('frame', 'moor');
+      addPart('frame', 0.13, block.h, 0.13, -halfW + 0.09, block.h / 2, 0, frame);
+      addPart('frame', 0.13, block.h, 0.13, halfW - 0.09, block.h / 2, 0, frame);
+      addPart('frame', 0.13, block.h, 0.13, 0, block.h / 2, 0, frame);
+      addPart('frame', block.w, 0.13, block.d, 0, 0.08, 0, frame);
+      addPart('frame', block.w, 0.13, block.d, 0, block.h - 0.08, 0, frame);
+      const boards = materialColor('cladding', 'sand');
+      for (let i = 0; i < 6; i++) {
+        const y = 0.29 + i * 0.36;
+        addPart('cladding', block.w - 0.12, 0.31, 0.035, 0, y, halfD + 0.018, boards);
+      }
+      const fixings = materialColor('fixings', 'slate');
+      for (const x of [-halfW + 0.09, 0, halfW - 0.09]) {
+        for (const y of [0.29, 1.01, 1.73, 2.09]) addPart('fixings', 0.035, 0.035, 0.025, x, y, halfD + 0.04, fixings);
+      }
+      return true;
+    }
+    case 'timber-floor': {
+      const joists = materialColor('joists', 'moor');
+      for (let i = 0; i < 5; i++) {
+        const x = -halfW + 0.18 + i * ((block.w - 0.36) / 4);
+        addPart('joists', 0.12, 0.13, block.d - 0.08, x, 0.035, 0, joists);
+      }
+      const boards = materialColor('boards', 'sand');
+      for (let i = 0; i < 7; i++) {
+        const z = -halfD + 0.18 + i * ((block.d - 0.36) / 6);
+        addPart('boards', block.w - 0.08, 0.055, 0.31, 0, 0.105, z, boards);
+      }
+      const fixings = materialColor('fixings', 'slate');
+      for (const x of [-halfW + 0.2, 0, halfW - 0.2]) {
+        for (const z of [-halfD + 0.2, halfD - 0.2]) addPart('fixings', 0.035, 0.025, 0.035, x, 0.14, z, fixings);
+      }
+      return true;
+    }
+    case 'timber-post': {
+      addPart('post', block.w * 0.72, block.h - 0.12, block.d * 0.72, 0, block.h / 2, 0, materialColor('post', 'moor'));
+      addPart('base-fixing', block.w + 0.12, 0.07, block.d + 0.12, 0, 0.035, 0, materialColor('base-fixing', 'slate'));
+      return true;
+    }
+    case 'scrap-panel': {
+      addPart('sheet', block.w, block.h, block.d * 0.45, 0, block.h / 2, 0, materialColor('sheet', 'slate'));
+      for (let i = 0; i < 9; i++) {
+        const x = -halfW + 0.14 + i * ((block.w - 0.28) / 8);
+        addPart('sheet', 0.035, block.h - 0.12, block.d * 0.35, x, block.h / 2, halfD * 0.55, materialColor('sheet', 'gritstone'));
+      }
+      for (const x of [-halfW + 0.09, halfW - 0.09]) {
+        addPart('mounts', 0.11, block.h, block.d, x, block.h / 2, 0, materialColor('mounts', 'rust'));
+        for (const y of [0.12, block.h - 0.12]) addPart('mounts', 0.18, 0.06, block.d + 0.04, x, y, 0, materialColor('mounts', 'rust'));
+      }
+      return true;
+    }
+    default:
+      return false;
+  }
+}
+
 export function buildBlockVisual(b: Block): THREE.Object3D {
   const g = new THREE.Group(); g.position.set(b.x,b.y??0,b.z); g.rotation.order='YXZ'; g.rotation.y=b.rot??0; g.rotation.x=b.pitch??0;
   if(b.shape==='hill'){g.add(hill(b.w,b.h,b.d,b.color));return g;}
-  g.add(box(b.w,b.h,b.d,b.color));
+  if (!constructionPieceVisual(b, g)) g.add(box(b.w,b.h,b.d,b.color));
   if(b.roof==='gable'){const roof=gableRoof(b.w+0.5,Math.min(3,b.d*0.32),b.d+0.6,b.roofColor??'slate');roof.position.y=b.h;g.add(roof);
     const chimney=box(0.55,1.25,0.55,'slate');chimney.position.set(b.w/2-0.85,b.h+0.5,-b.d*0.18);g.add(chimney);
   } else if(b.roof==='flat'){const lip=box(b.w+0.3,0.3,b.d+0.3,b.roofColor??'slate');lip.position.y=b.h;g.add(lip);}
