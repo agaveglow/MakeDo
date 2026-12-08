@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { rigStats, type RigProblem } from '../sim/rig';
 import { RULES, Sim, clockParts } from '../sim/sim';
-import { createSave, parseSave, SAVE_KEY } from '../sim/save';
+import { createSave, LEGACY_SAVE_KEYS, parseSave, SAVE_KEY } from '../sim/save';
 import type { GameState } from '../sim/types';
 import { shared } from './clearLine';
 import { Input } from './input';
@@ -43,7 +43,7 @@ async function start() {
 
   let savedState: GameState | undefined;
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    const raw = localStorage.getItem(SAVE_KEY) ?? LEGACY_SAVE_KEYS.map((key) => localStorage.getItem(key)).find((value) => !!value);
     savedState = raw ? parseSave(raw)?.state : undefined;
   } catch {
     // Storage can be disabled or full; the game remains playable without it.
@@ -282,7 +282,11 @@ async function start() {
     elMood.textContent = light.name;
     const bag = p.inventory;
     elInventory.textContent = `Scrap ${bag.scrap} · Timber ${bag.timber} · Components ${bag.components}`;
-    elParts.textContent = bag.parts.length ? ` · Recovered parts ${bag.parts.length}` : '';
+    const recovered = [
+      bag.parts.length ? `Recovered parts ${bag.parts.length}` : '',
+      bag.modules.length ? `Recovered modules ${bag.modules.length}` : '',
+    ].filter(Boolean);
+    elParts.textContent = recovered.length ? ` · ${recovered.join(' · ')}` : '';
     const placeName = sim.placeAtPlayer()?.name ?? 'Outskirts of Graft';
     if (placeName !== lastPlace) {
       elPlace.textContent = placeName;
