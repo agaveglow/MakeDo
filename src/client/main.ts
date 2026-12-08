@@ -230,7 +230,11 @@ async function start() {
     <div class="click-to-play panel">
       <h1>Make Do</h1>
       <p>Get it running &middot; an empty yard on the edge of Graft &middot; prototype 0.3 · workshop, salvage and device assembly sandbox</p>
-      <p><b>Click to start</b></p>
+      <div class="title-actions">
+        <button class="title-continue" type="button">Continue</button>
+        <button class="title-load" type="button">Load game</button>
+        <button class="title-new" type="button">New game</button>
+      </div>
     </div>
   `;
   document.body.appendChild(hud);
@@ -303,11 +307,13 @@ async function start() {
   elTouchStick.addEventListener('pointerup', releaseStick);
   elTouchStick.addEventListener('pointercancel', releaseStick);
   elTouchStick.addEventListener('lostpointercapture', releaseStick);
-  elClick.addEventListener('click', () => {
+  const startGame = () => {
     gameStarted = true;
     elClick.classList.add('hidden');
     if (matchMedia('(pointer: fine)').matches) renderer.domElement.requestPointerLock?.();
-  });
+  };
+  q('.title-continue').addEventListener('click', startGame);
+  q('.title-load').addEventListener('click', () => openWorldMenu());
   const elWalkHelp = q('.walk-help');
   const elDriveHelp = q('.drive-help');
   const elPrompt = q('.prompt');
@@ -435,6 +441,8 @@ async function start() {
       window.alert('Browser storage is unavailable; a new seeded world could not be started.');
     }
   });
+  q('.title-new').addEventListener('click', () => (q('.menu-new') as HTMLButtonElement).click());
+
 
   // ── Recovered-component workbench (first playable slice) ──
   let deviceAssembly: DeviceAssembly = sim.state.deviceAssemblies[0] ?? createDeviceAssembly('workbench-draft', 'Workshop prototype');
@@ -939,7 +947,7 @@ async function start() {
       if (menuOpen) closeWorldMenu();
       else openWorldMenu();
     }
-    if (menuOpen) {
+    if (!gameStarted || menuOpen) {
       input.endFrame();
       renderer.render(scene, camera);
       requestAnimationFrame(frame);
@@ -1156,6 +1164,7 @@ async function start() {
     }
     if (input.locked) gameStarted = true;
     elClick.classList.toggle('hidden', gameStarted);
+    elMenuButton.classList.toggle('hidden', !gameStarted || menuOpen);
     elTouchControls.classList.toggle('hidden', !gameStarted || !matchMedia('(pointer: coarse)').matches || menuOpen);
     elWalkHelp.classList.toggle('hidden', inCab);
     elDriveHelp.classList.toggle('hidden', !inCab);
