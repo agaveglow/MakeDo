@@ -5,7 +5,7 @@
 import { buildStaticColliders, distanceToBox, resolveCircle, vehicleBox, type Box } from './collision';
 import { canDrive, canRoll, canStart, frameDef, rigProblems, rigStats, wheelDef } from './rig';
 import { Physics, bodyYaw, initPhysics } from './physics';
-import type { Action, GameState, Hint, Place, Vehicle } from './types';
+import type { Action, GameState, Hint, Place, SalvagePile, Vehicle } from './types';
 import { generateWorld } from './world/generate';
 
 export const RULES = {
@@ -357,7 +357,7 @@ export class Sim {
   /** Nearest uncollected resource pile within arm's reach. */
   private nearestSalvage() {
     const p = this.state.player;
-    let best: (typeof this.state.world.salvage)[number] | undefined;
+    let best: SalvagePile | undefined;
     let bestD = 1.8;
     for (const pile of this.state.world.salvage) {
       if (pile.depleted || pile.amount <= 0) continue;
