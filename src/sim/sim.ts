@@ -20,7 +20,7 @@ import { Physics, bodyYaw, initPhysics } from './physics';
 import type { Action, GameState, Hint, Npc, Place, SalvagePile, Station, Vehicle, WorldMapId } from './types';
 import { generateWorld } from './world/generate';
 import { MAX_RECRUITED_SURVIVORS, recruitSurvivor, updateRecruitedSurvivors } from './world/population';
-import { advanceSettlementWork, assignSurvivorToSettlement, buildSettlementShelter, foundSettlement, setSettlementResidentDuty, startSettlementWorkOrder, transferSettlementSupplies } from './world/settlements';
+import { advanceSettlementWork, assignSurvivorToSettlement, buildSettlementShelter, foundSettlement, setSettlementResidentDuty, startSettlementWorkOrder, transferSettlementSupplies, updateSettlementResidents } from './world/settlements';
 import { createSurveyTargets, HAND_SCANNER, performSurvey } from './survey';
 import { checkConstructionPlacement, CONSTRUCTION_PIECES, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent as repairConstructionSubcomponent, removeConstructionComponent, replaceConstructionComponent, advanceConstructionStability, type ConstructionPieceKind } from './construction';
 
@@ -594,7 +594,8 @@ export class Sim {
 
     const gameHours = dt * RULES.gameHoursPerSecond;
     s.clock += gameHours;
-    advanceSettlementWork(s.world, gameHours);
+    const hourOfDay = ((s.clock % 24) + 24) % 24;
+    advanceSettlementWork(s.world, gameHours, hourOfDay);
 
     this.time += dt;
     this.constructionCheckTime += dt;
@@ -682,6 +683,7 @@ export class Sim {
       this.walk(dt);
     }
     updateRecruitedSurvivors(s.world, s.player, dt);
+    updateSettlementResidents(s.world, hourOfDay, dt);
     this.updateJobs();
   }
 

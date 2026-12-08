@@ -179,6 +179,7 @@ Detailed target architecture: [NPC discovery, recruitment and player-founded set
 - [x] Add persistent player-founded camp claims, shelter capacity and assignment of recruited survivors to camp residents.
 - [x] Add a shared camp stockpile with bounded capacity and deposit/withdraw controls.
 - [x] Add persistent resident mechanic/builder duties, material-backed work orders and simulation-time progression for component fabrication and stockpile expansion.
+- [x] Add resident day/night movement and limit camp work to the daytime shift.
 - [ ] Expand settlements with additional shelter/building tiers, resident roles, schedules, autonomous movement and service interactions.
 - [x] Add a persistent first recovery contract with an NPC offer, tow objective, destination validation and one-time material reward.
 - [ ] Implement diagnosis, quotation, repair handover and a basic trade economy.

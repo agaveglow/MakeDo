@@ -208,3 +208,8 @@ Camp residents can be assigned one of two initial specialist duties:
 - **Builder:** expand the shared stockpile by 30 units after 6 in-game hours, consuming 8 timber and 4 scrap when the work order starts. Expansion is capped at 120 total capacity.
 
 Each camp has one mechanic and one builder duty slot. Work orders and fractional progress persist in saves. Progress uses simulation time, not wall-clock timers, and pauses if the required resident is no longer assigned. This is the first functional resident-work loop; it is not a full economy or autonomous scavenging system.
+
+
+### Resident day/night routine
+
+Settled NPCs now move between simple camp work positions during 08:00–18:00 and shared rest positions overnight. Mechanic and builder duties use distinct daytime work areas. Camp work orders only progress during the daytime shift, pause overnight, and resume from their saved progress the following day. This is a basic schedule loop rather than a full needs, sleep or social simulation.

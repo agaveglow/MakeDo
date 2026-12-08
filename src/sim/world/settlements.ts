@@ -108,8 +108,8 @@ export function startSettlementWorkOrder(world: World, player: PlayerState, sett
   return { ok: true as const, message: 'Builder started the storage extension. It will add 30 storage capacity after 6 in-game hours.' };
 }
 
-export function advanceSettlementWork(world: World, gameHours: number) {
-  if (!Number.isFinite(gameHours) || gameHours <= 0) return;
+export function advanceSettlementWork(world: World, gameHours: number, hourOfDay = 12) {
+  if (!Number.isFinite(gameHours) || gameHours <= 0 || hourOfDay < 8 || hourOfDay >= 18) return;
   for (const settlement of world.settlements ?? []) {
     const order = settlement.workOrder;
     if (!order) continue;
@@ -126,5 +126,28 @@ export function advanceSettlementWork(world: World, gameHours: number) {
       settlement.storageCapacity = Math.min(120, settlement.storageCapacity + 30);
       settlement.workOrder = undefined;
     }
+  }
+}
+
+
+/** Move camp residents between their daytime work positions and night rest areas. */
+export function updateSettlementResidents(world: World, hourOfDay: number, dt: number) {
+  if (!Number.isFinite(dt) || dt <= 0) return;
+  const working = hourOfDay >= 8 && hourOfDay < 18;
+  const blend = Math.min(1, dt * 2.4);
+  for (const settlement of world.settlements ?? []) {
+    settlement.residentIds.forEach((id, index) => {
+      const npc = world.npcs.find((person) => person.id === id);
+      if (!npc) return;
+      let targetX = settlement.x, targetZ = settlement.z;
+      if (working && npc.settlementDuty === 'mechanic') { targetX += 5; targetZ -= 2.5; }
+      else if (working && npc.settlementDuty === 'builder') { targetX -= 5; targetZ -= 2.5; }
+      else if (working) { targetX += index === 0 ? -2.5 : 2.5; targetZ += 3.2; }
+      else { targetX += index === 0 ? -2.5 : 2.5; targetZ += 4.2; }
+      npc.x += (targetX - npc.x) * blend;
+      npc.z += (targetZ - npc.z) * blend;
+      const dx = targetX - npc.x, dz = targetZ - npc.z;
+      if (Math.hypot(dx, dz) > 0.1) npc.rot = Math.atan2(dx, dz);
+    });
   }
 }
