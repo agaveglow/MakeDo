@@ -84,7 +84,7 @@ function isSurveyRecord(value: unknown): value is SurveyRecord {
   const record = value as Partial<SurveyRecord>;
   if (typeof record.id !== 'string' || typeof record.instrumentId !== 'string' || !record.centre ||
       !Number.isFinite(record.centre.x) || !Number.isFinite(record.centre.z) ||
-      !Number.isFinite(record.radius) || record.radius <= 0 || !Number.isFinite(record.resolution) || record.resolution <= 0 ||
+      typeof record.radius !== 'number' || !Number.isFinite(record.radius) || record.radius <= 0 || typeof record.resolution !== 'number' || !Number.isFinite(record.resolution) || record.resolution <= 0 ||
       !Number.isFinite(record.surveyedAt) || !Array.isArray(record.findings) || !Array.isArray(record.diagnostics)) return false;
   if (!record.diagnostics.every((item) => typeof item === 'string')) return false;
   return record.findings.every((finding) => !!finding && typeof finding.entityId === 'string' &&
