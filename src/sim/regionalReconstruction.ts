@@ -1,3 +1,7 @@
+import type { DeviceAssembly } from './deviceAssembly';
+import { toBuildInstance, validateDeviceAssembly } from './deviceAssembly';
+import { runAssemblyBenchTests } from './assemblyBenchTests';
+
 /**
  * Pure planning rules for player-programmed regional technology.
  * This module does not mutate the world. It produces a reviewable change set;
@@ -116,4 +120,57 @@ export function planRegionalOperation(
     feasible: diagnostics.length === 0,
     diagnostics,
   };
+}
+
+
+export interface RegionalMachineAssemblyCheck {
+  id: string;
+  label: string;
+  passed: boolean;
+  detail: string;
+}
+
+export interface RegionalMachineAssemblyReport {
+  readyForPrototype: boolean;
+  checks: RegionalMachineAssemblyCheck[];
+  issues: string[];
+  availableInterfaces: string[];
+}
+
+/**
+ * Validate a player-built reconstruction controller from recovered parts.
+ * The interface requirements deliberately reuse interfaces already present in
+ * salvageable computer and radio components. This is a structural prototype
+ * check, not proof of field generation, power capacity, range or safe operation.
+ */
+export function validateRegionalMachineAssembly(assembly: DeviceAssembly): RegionalMachineAssemblyReport {
+  const structuralIssues = validateDeviceAssembly(assembly);
+  const bench = runAssemblyBenchTests(assembly);
+  const build = toBuildInstance(assembly);
+  const availableInterfaces = [...new Set(build.capabilities.filter((item) => item.available).map((item) => item.interface ?? item.capability))].sort();
+  const required = [
+    { id: 'regional-compute', label: 'Connected compute interface', interfaceId: 'compute.socket', detail: 'A recovered processor and compatible board must be connected.' },
+    { id: 'regional-power', label: 'Connected DC power interface', interfaceId: 'power.dc', detail: 'A DC interface must be connected to a compatible power input.' },
+    { id: 'regional-sensing', label: 'Connected signal interface', interfaceId: 'signal.receive', detail: 'A receiver interface must be connected to an RF input.' },
+  ];
+  const checks: RegionalMachineAssemblyCheck[] = required.map((item) => {
+    const passed = availableInterfaces.includes(item.interfaceId);
+    return { id: item.id, label: item.label, passed, detail: passed ? `${item.interfaceId} is present on a recovered, connected, fault-free component.` : item.detail };
+  });
+  const structuralPassed = structuralIssues.length === 0;
+  checks.unshift({
+    id: 'regional-structure',
+    label: 'Connected assembly structure',
+    passed: structuralPassed,
+    detail: structuralPassed ? 'All recovered components form one connected assembly.' : structuralIssues.join(' '),
+  });
+  const inspection = bench.find((item) => item.id === 'bench-component-inspection');
+  checks.push({
+    id: 'regional-component-inspection',
+    label: 'Component condition and fault inspection',
+    passed: inspection?.passed ?? false,
+    detail: inspection?.detail ?? 'Component inspection did not return a result.',
+  });
+  const issues = checks.filter((item) => !item.passed).map((item) => item.label + ': ' + item.detail);
+  return { readyForPrototype: issues.length === 0, checks, issues, availableInterfaces };
 }
