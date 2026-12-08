@@ -1,4 +1,3 @@
-import type { DeviceAssembly } from './deviceAssembly';
 import { regenerateRegionalTerrain, validateRegionalMachineAssembly, type RegionalTerrainRequest, type RegionalTerrainResult } from './regionalReconstruction';
 import type { GameState } from './types';
 
