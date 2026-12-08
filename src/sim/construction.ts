@@ -140,7 +140,7 @@ export function refreshConstructionConnections(blocks: Block[]): void {
     'scrap-panel': 'sheet',
   };
   const isSound = (block: Block) => {
-    if ((block.construction?.condition ?? 100) < 20) return false;
+    if (block.construction?.collapsed || (block.construction?.condition ?? 100) < 20) return false;
     const kind = constructionKindFromId(block.id);
     const core = kind ? block.construction?.components?.find((part) => part.id === structuralCore[kind]) : undefined;
     return !core || (core.installed !== false && core.condition >= 20);
@@ -167,8 +167,30 @@ export function refreshConstructionConnections(blocks: Block[]): void {
       connections: connections.get(block.id) ?? [],
       components: block.construction?.components,
       supported: supported.has(block.id),
+      unsupportedSeconds: block.construction?.unsupportedSeconds ?? 0,
+      collapsed: block.construction?.collapsed ?? false,
     };
   }
+}
+
+/** Advance unsupported construction towards collapse. Returns newly collapsed piece IDs. */
+export function advanceConstructionStability(blocks: Block[], dt: number, collapseAfterSeconds = 3): string[] {
+  const collapsed: string[] = [];
+  for (const block of blocks) {
+    if (!constructionKindFromId(block.id) || block.construction?.collapsed) continue;
+    const state = block.construction;
+    if (!state || state.supported) {
+      if (state) state.unsupportedSeconds = 0;
+      continue;
+    }
+    state.unsupportedSeconds = (state.unsupportedSeconds ?? 0) + Math.max(0, dt);
+    if (state.unsupportedSeconds >= collapseAfterSeconds) {
+      state.collapsed = true;
+      block.solid = false;
+      collapsed.push(block.id);
+    }
+  }
+  return collapsed;
 }
 
 /** Keep placement deterministic and reject true rotated-footprint overlaps before charging the player. */
