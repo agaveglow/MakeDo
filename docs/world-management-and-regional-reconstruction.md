@@ -275,3 +275,12 @@ Survey targets are projected from the current world snapshot: terrain patches, s
 ### Playtest reference
 
 The historical 0.2 route is retained as an archive. Current project gaps and catch-up priorities are in [the whole-project review](whole-project-review-and-catch-up-plan.md); the current test route is in [the 0.4 major playtest checklist](playtest-0.4.md).
+
+
+### Player start selection and portable seed configurations
+
+World generation, start-site selection and save identity are separate decisions. New-world setup should offer authored/generated start candidates or automatic selection, with a preview of nearby resources, salvage, shelter, structures, roads, water, infrastructure, NPC/group presence, environmental difficulty and points-of-interest distance. Players can tune start preferences or use generation presets/defaults. The generator should avoid making every start a pre-built town: remote camps, isolated properties, depots, wilderness sites and small settlements are valid starts.
+
+Seeds identify reproducible underlying world generation, not the player's spawn. The same seed plus generation version/settings should reproduce the same region while allowing different start locations and playthroughs. Support direct seed entry, random seeds, a saved seed library, and validated import/export/share of seed configurations. Keep seed files distinct from full save exports: a seed recreates a world baseline; a save carries the player's persistent world and progression.
+
+The current prototype does not yet implement procedural start-site discovery or seed-configuration files; this section records the target behaviour.
