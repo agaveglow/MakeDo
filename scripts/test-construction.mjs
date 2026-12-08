@@ -3,7 +3,7 @@ import { createServer } from 'vite';
 
 const server = await createServer({ configFile: false, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
 try {
-  const { CONSTRUCTION_PIECES, checkConstructionPlacement, constructionKindFromId, constructionRefund, createConstructionBlock, refreshConstructionConnections } =
+  const { CONSTRUCTION_PIECES, checkConstructionPlacement, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction } =
     await server.ssrLoadModule('/src/sim/construction.ts');
   const world = {
     bounds: { minX: -20, maxX: 20, minZ: -20, maxZ: 20 },
@@ -57,8 +57,23 @@ try {
   assert.equal(upper.construction?.supported, true);
   assert.equal(floating.construction?.supported, false);
 
+  // A badly damaged foundation stops carrying support; repair restores the support chain.
+  assert.equal(damageConstruction(base, 90), 10);
+  refreshConstructionConnections(structure);
+  assert.equal(base.construction?.supported, false);
+  assert.equal(neighbour.construction?.supported, false);
+  assert.equal(upper.construction?.supported, false);
+  const repaired = repairConstruction(base);
+  assert.deepEqual(repaired, { ok: true, material: 'timber', condition: 35 });
+  refreshConstructionConnections(structure);
+  assert.equal(base.construction?.supported, true);
+  assert.equal(neighbour.construction?.supported, true);
+  assert.equal(upper.construction?.supported, true);
+  assert.equal(repairConstruction(base).reason, 'This component is already in good condition.');
 
-  console.log('Construction tests passed: catalogue, rotated placement, boundaries, overlap, player clearance, attachment links, support propagation, floor collision and dismantle refunds.');
+
+
+  console.log('Construction tests passed: catalogue, rotated placement, boundaries, overlap, player clearance, attachment links, condition damage, repair, support propagation, floor collision and dismantle refunds.');
 } finally {
   await server.close();
 }
