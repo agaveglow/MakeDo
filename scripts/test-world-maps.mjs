@@ -19,7 +19,12 @@ try {
   assert.ok(moor.vehicles.some((vehicle) => vehicle.id === 'van' && vehicle.owner === 'player'));
   assert.ok(moor.vehicles.filter((vehicle) => vehicle.wreck).length >= 4);
   assert.ok(moor.salvage.length >= 4);
-  assert.ok(moor.objects.length >= 4);
+  assert.ok(moor.objects.length >= 6);
+  assert.ok(moor.objects.some((object) => object.archetypeId === 'networkRecorder'), 'Moorland includes a recoverable network recorder');
+  const relaySwitch = moor.objects.find((object) => object.archetypeId === 'networkSwitch');
+  const relayCamera = moor.objects.find((object) => object.archetypeId === 'securityCamera');
+  assert.ok(relaySwitch?.deployedSwitch?.powered, 'Moorland includes a powered, deployed network switch');
+  assert.ok(relayCamera && Math.hypot(relayCamera.x - relaySwitch.x, relayCamera.z - relaySwitch.z) <= relaySwitch.deployedSwitch.relayRangeMetres, 'Moorland relay camera is inside the switch bridge coverage');
   assert.deepEqual(
     moor.objects.map((object) => ({ id: object.id, condition: object.condition, components: object.components.map((part) => part.def) })),
     moorAgain.objects.map((object) => ({ id: object.id, condition: object.condition, components: object.components.map((part) => part.def) })),
