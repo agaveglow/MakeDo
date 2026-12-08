@@ -257,7 +257,7 @@ async function start() {
           try { writeSaveSlot(localStorage, `slot-${Date.now()}`, name, save); refreshSaveSlots(); }
           catch (error) { window.alert(error instanceof Error ? error.message : 'Could not duplicate save.'); }
         }),
-                makeButton('Rename', () => {
+        makeButton('Rename', () => {
           const name = window.prompt('New save name', slot.name);
           if (name === null) return;
           try { renameSaveSlot(localStorage, slot.id, name); refreshSaveSlots(); }
