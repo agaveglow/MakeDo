@@ -4,6 +4,8 @@ import { createServer } from 'vite';
 const server = await createServer({ configFile: false, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
 try {
   const { planRegionalOperation } = await server.ssrLoadModule('/src/sim/regionalReconstruction.ts');
+  const { createSurveyTargets } = await server.ssrLoadModule('/src/sim/survey.ts');
+  const { buildGarageStreet } = await server.ssrLoadModule('/src/sim/world/garageStreet.ts');
   const machine = { maxRadius: 20, powerCapacity: 2000, surveyResolution: 0.5, controlStability: 0.9, capabilities: ['survey', 'reconstruct', 'clear'] };
   const entities = [
     { id: 'old-shed', kind: 'building', x: 2, z: 1, provenance: 'generated' },
@@ -30,11 +32,27 @@ try {
   assert.equal(clear.changes.find((x) => x.entityId === 'player-workshop').action, 'remove');
   assert.equal(clear.changes.find((x) => x.entityId === 'protected-cable').action, 'preserve');
 
+  const authoredWorld = buildGarageStreet(551);
+  authoredWorld.blocks.push({ id: 'player-build:test-wall', x: 0, z: 0, w: 1, h: 2, d: 0.2, color: 'teal' });
+  const indexed = createSurveyTargets(authoredWorld);
+  assert.equal(indexed.find((entity) => entity.id === 'player-build:test-wall').provenance, 'player',
+    'player construction must be protected from regional operations');
+  assert.equal(indexed.find((entity) => entity.id === 'cafe').provenance, 'authored',
+    'named story landmarks must be protected from regional operations');
+  assert.equal(indexed.find((entity) => entity.id === 'yard-radio-001').provenance, 'authored',
+    'tutorial and authored world objects must be protected');
+  assert.equal(indexed.find((entity) => entity.id === 'yard-workbench').provenance, 'authored',
+    'fixed workshop stations must be protected');
+  assert.equal(indexed.find((entity) => entity.id === 'salvage-timber-lean-to').provenance, 'generated',
+    'generated salvage remains eligible for regional operations');
+  assert.equal(indexed.find((entity) => entity.id === 'road').provenance, 'authored',
+    'hand-authored ground patches must be preserved until terrain cells have explicit provenance');
+
   const impossible = planRegionalOperation({ ...base, mode: 'reconstruct', radius: 50, targetProfile: '', availablePower: 1, availableMaterials: 0 }, machine, entities);
   assert.equal(impossible.feasible, false);
   assert.ok(impossible.diagnostics.length >= 4);
   assert.equal(entities[0].x, 2, 'planning must not mutate world state');
-  console.log('Regional reconstruction checks passed: radius, capabilities, preview, preservation, costs, diagnostics and non-mutating plans.');
+  console.log('Regional reconstruction checks passed: radius, capabilities, preview, provenance protection, costs, diagnostics and non-mutating plans.');
 } finally {
   await server.close();
 }
