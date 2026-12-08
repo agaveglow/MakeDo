@@ -166,7 +166,7 @@ export interface Npc {
   color: PaletteKey;
 }
 
-export type ResourceKind = 'scrap' | 'timber' | 'components';
+export type ResourceKind = 'scrap' | 'timber' | 'components' | 'fuel';
 
 /** A recoverable pile of materials in the world. */
 export interface SalvagePile {
@@ -183,6 +183,8 @@ export interface Inventory {
   scrap: number;
   timber: number;
   components: number;
+  /** Salvaged fuel cans for generators. */
+  fuel: number;
   /** Recovered small service parts, ready to fit at a workbench. */
   parts: PartRef[];
   /** Recovered engines, gearboxes, body shells and wheels. */
@@ -248,11 +250,19 @@ export interface CircuitBoard {
   lastTest?: CircuitTestResult;
 }
 
+export interface GeneratorState {
+  running: boolean;
+  /** Remaining runtime in in-game hours. One salvaged can provides two hours. */
+  fuelHours: number;
+}
+
 export interface GameState {
   world: World;
   player: PlayerState;
   /** Persistent electronics-bench circuit under construction. */
   circuit: CircuitBoard;
+  /** Yard generator state and remaining fuel. */
+  generator: GeneratorState;
   /** Game clock in in-game hours since the start of day 1 (8.0 = 08:00 on day 1). */
   clock: number;
   /** The tow rope, when one vehicle is towing another. */
