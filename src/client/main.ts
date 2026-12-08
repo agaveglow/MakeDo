@@ -400,6 +400,27 @@ async function start() {
   cameraHistoryPanel.className='camera-feed-history panel hidden';
   Object.assign(cameraHistoryPanel.style,{position:'fixed',left:'14px',bottom:'88px',zIndex:'30',padding:'10px 12px',background:'rgba(18,24,28,.9)',color:'#fff',fontFamily:'monospace',fontSize:'12px',lineHeight:'1.5',pointerEvents:'none',maxWidth:'min(360px,85vw)',whiteSpace:'pre-line'});
   hud.appendChild(cameraHistoryPanel);
+  const npcDialoguePanel=document.createElement('section');
+  npcDialoguePanel.className='npc-dialogue panel hidden';
+  const npcDialogueHeading=document.createElement('div');
+  npcDialogueHeading.className='npc-dialogue-heading';
+  const npcDialogueName=document.createElement('strong');
+  const npcDialogueRole=document.createElement('span');
+  npcDialogueHeading.append(npcDialogueName,npcDialogueRole);
+  const npcDialogueText=document.createElement('p');
+  const npcDialogueActions=document.createElement('div');
+  npcDialogueActions.className='npc-dialogue-actions';
+  const npcDialogueContinue=document.createElement('button');
+  npcDialogueContinue.type='button';
+  const npcDialogueClose=document.createElement('button');
+  npcDialogueClose.type='button';
+  npcDialogueClose.textContent='Close';
+  npcDialogueActions.append(npcDialogueContinue,npcDialogueClose);
+  npcDialoguePanel.append(npcDialogueHeading,npcDialogueText,npcDialogueActions);
+  hud.appendChild(npcDialoguePanel);
+  npcDialogueContinue.addEventListener('click',()=>sim.send({type:'interact'}));
+  npcDialogueClose.addEventListener('click',()=>sim.dismissConversation());
+  let lastDialogueSignature='';
   let showCameraHistory=false;
   let lastSurveyId = '';
   const elMenuButton = q('.menu-button');
@@ -1672,6 +1693,16 @@ async function start() {
     elWalkHelp.classList.toggle('hidden', inCab);
     elDriveHelp.classList.toggle('hidden', !inCab);
 
+    const conversation=sim.getConversation();
+    const dialogueSignature=conversation?conversation.npcId+':'+conversation.lineIndex+':'+conversation.text:'';
+    npcDialoguePanel.classList.toggle('hidden',!conversation);
+    if(conversation&&dialogueSignature!==lastDialogueSignature){
+      npcDialogueName.textContent=conversation.name;
+      npcDialogueRole.textContent=conversation.role;
+      npcDialogueText.textContent=conversation.text;
+      npcDialogueContinue.textContent=conversation.lineIndex+1>=conversation.total?'Finish':'Continue';
+      lastDialogueSignature=dialogueSignature;
+    }else if(!conversation)lastDialogueSignature='';
     const hints = sim.hints();
     const promptHtml = hints.map((h) => `<div><kbd>${input.label(h.control)}</kbd> ${h.text}</div>`).join('');
     if (promptHtml !== lastPrompt) {
