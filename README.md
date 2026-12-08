@@ -1,7 +1,7 @@
 # Make Do (prototype 0.1: "Get it running")
 
 You start in an empty yard on the edge of Graft with a dead box-van rig and a wreck field behind it.
-You can walk around, explore Graft, collect loose salvage from the yard and wreck field, and inspect the dead box-van rig (the dash tells you why it won't start).
+You can walk around, explore Graft, collect loose salvage, recover reusable components from wrecks, and rebuild the van at the yard's mechanical workbench.
 
 ## Run it
 
@@ -18,14 +18,15 @@ npm run dev
 Then open http://localhost:5173 in your browser and click the page to start. Progress is saved in this browser automatically every 10 seconds and when the page is closed; reopening the game restores the saved world.
 
 - **W A S D** walk, **Shift** run, **mouse** or **← →** look, **Esc** frees the mouse.
-- **E** collects a nearby salvage pile, or gets you in (and out of) your van when no pile is in reach. Scrap, timber and components are tracked in the top-left inventory. Driving: **W** accelerate, **S** brake then reverse, **A D** steer, **Space** handbrake.
+- **E** collects a nearby salvage pile, gets you in or out of the van, or uses the nearby workbench. At the workbench, recovered parts and modules can be fitted or swapped; with no recovered item carried, installed components can be removed. **F** recovers one wheel, engine, gearbox, body shell or small service part from the nearest wreck. The HUD tracks materials and lists recovered items. Driving: **W** accelerate, **S** brake then reverse, **A D** steer, **Space** handbrake.
 - Towing: back the van up to the front of a stranded rig (within 4.5 m), get out, stand by the van's back or the rig's front and press **R** to hook up the rope. **R** again unhooks it. Towing caps you at 27 mph and doubles fuel use.
-- `npm run check` checks the code for type errors.
-- Browser saves use local storage on this device and browser. Clearing site data removes the save; saves do not yet sync between devices. Save format v3 includes collected salvage, inventory and recovered vehicle parts.
+- `npm run check` checks the code for type errors; `npm run build` runs the type check and creates the production bundle.
+- GitHub Actions runs both checks on pushes to the development branch and pull requests to `main`.
+- Browser saves use local storage on this device and browser. Clearing site data removes the save; saves do not yet sync between devices. Save format v4 stores salvage, small parts and recovered major modules, and migrates existing v3 saves.
 
-## Testing shortcut
+## Developer testing shortcut
 
-Until the repair is built, you can fix the van from the browser console (F12) to try driving:
+For quick driving tests without completing the repair loop, use the browser console (F12):
 `__makedo.sim.debugRepair('van')`
 
 ## Where things are
@@ -38,4 +39,4 @@ For testing in the browser console: `__makedo.sim.state` shows the game state, `
 
 ### Wreck salvage
 
-Stand beside a wreck and press **F** to strip one recoverable small part. Batteries, exhaust sections, brake pads and calipers are recovered with their condition data intact and added to the parts count in the HUD. Each part can only be removed once; stripped wrecks retain their missing-part state in the version 3 local save. Recovered parts are groundwork for the later workbench fitting system.
+Stand beside a wreck and press **F** to recover one component at a time. Available wheels, engines, gearboxes and body shells are recovered before small service parts. Wheel recovery retains the original corner position. Batteries, exhaust sections, brake pads and calipers keep their condition data. Stripped wrecks retain their missing-component state in the v4 local save. At the workbench, fit or swap recovered modules and service parts onto your player-owned rig.
