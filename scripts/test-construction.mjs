@@ -180,7 +180,7 @@ const world = {
   assert.equal(removeConstructionComponent(detailedWall, 'cladding').ok, false);
   assert.deepEqual(replaceConstructionComponent(detailedWall, 'cladding'), { ok: true, material: 'timber' });
   const fullWallCollision = constructionCollisionParts(detailedWall);
-  assert.equal(buildStaticColliders({ blocks: [detailedWall], stations: [] }).length, fullWallCollision.length, 'walking collision should use the same installed-member profile');
+  assert.equal(buildStaticColliders({ blocks: [detailedWall], stations: [] }).length, fullWallCollision.filter((part) => part.y - part.h / 2 <= 1.8).length, 'walking collision should use the installed-member profile below head height');
   assert.ok(fullWallCollision.some((part) => part.componentId === 'cladding'), 'installed cladding should contribute collision geometry');
   assert.ok(fullWallCollision.some((part) => part.componentId === 'frame'), 'installed frame should contribute collision geometry');
   removeConstructionComponent(detailedWall, 'cladding');
