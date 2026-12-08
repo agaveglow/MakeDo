@@ -190,7 +190,7 @@ export class Sim {
       components: parts.map((part) => ({ ...part })),
       message: 'Construction condition ' + Math.round(overall) + '% · ' +
         ((block.construction?.supported ?? true) ? 'supported' : 'UNSUPPORTED') +
-        (lines.length ? '\\n' + lines.join('\\n') : '\\nLegacy piece: subcomponent data will be created on first repair.'),
+        (lines.length ? '\n' + lines.join('\n') : '\nLegacy piece: subcomponent data will be created on first repair.'),
     };
   }
 
