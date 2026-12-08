@@ -52,7 +52,7 @@ The MENU button in the top-right also opens world management.
 - Save slots can be listed, loaded, renamed and deleted.
 - Loading a named save replaces the automatic recovery snapshot before the page reloads.
 - Starting a new world accepts a chosen seed or generates one at random; it clears the automatic recovery save but preserves named slots.
-- Existing save versions 3–6 migrate to version 7.
+- Existing save versions 3–7 migrate to version 8.
 - The hand scanner indexes local terrain, solid structures, stations, objects, vehicles and available salvage.
 - Scan findings include object condition, damage notes, component counts, material families and confidence levels.
 - Opening a componentised object exposes its component material, condition, faults and functional interfaces before recovery.
@@ -65,8 +65,8 @@ The MENU button in the top-right also opens world management.
 - The broad Graft / Garage Street landmark layout is still authored. Seeds currently vary district dressing, object condition and component variants; they do not yet create wholly different towns.
 - Interiors are not yet procedurally generated.
 - World-object meshes are first-pass representations, not final detailed models.
-- Recovered generic components are not yet fitted into arbitrary player-built devices.
-- Physical fastener removal, tool requirements, component testing and repair are not yet implemented for generic objects.
+- Recovered components can be assembled in the workbench draft, with matching interface connections and structural validation. This is not yet a deployable physical device.
+- Component diagnostics classify known faults and suggest inspection checks. Physical fastener removal, tool requirements, measured component tests and repair are not yet implemented for generic objects.
 - Survey results are local intelligence records, not a full map overlay or a live sensor network.
 - Regional reconstruction currently produces a non-mutating plan only. It does not yet execute machine jobs or alter terrain/buildings.
 - Save slots use browser local storage. Export/import and cross-device saves are not implemented.
@@ -79,6 +79,10 @@ The MENU button in the top-right also opens world management.
 - [ ] Rename, duplicate and delete affect only the selected slot and its copy.
 - [ ] New World does not delete named save slots.
 - [ ] Recovered components remain recovered after saving and loading.
+- [ ] Components moved into a workbench assembly are no longer in loose inventory.
+- [ ] Assembly drafts, connections and component condition survive named save/load.
+- [ ] Returning a component to inventory removes its attached connections.
+- [ ] Component diagnostics report faults without changing component state.
 - [ ] Survey records survive saving and loading.
 - [ ] Repeated generation with the same seed is identical.
 - [ ] Different seeds produce visibly different district dressing and object variants.
