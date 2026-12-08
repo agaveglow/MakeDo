@@ -70,7 +70,9 @@ The workbench offers exact interface matches and a small explicit compatibility 
 - Connections require both components to be installed and the interface pair to be compatible.
 - Disconnected components and invalid links are reported by structural validation.
 - Build capability evidence is only available when the relevant interface is connected and its component is fault-free.
-- Component diagnostics classify known fault descriptions, report condition bands and suggest inspection checks without silently repairing components.
+- Component diagnostics classify known fault descriptions, report condition bands and suggest inspection checks.
+- Supported bench service consumes one unit of workshop components stock, clears one supported contamination/minor mechanical fault and restores up to 0.12 condition.
+- Unsupported electrical, structural, severe mechanical and unknown faults are not cleared by the bench-service action.
 - Assembly projects and component ownership are stored in save format v8 and survive automatic and named save/load.
 - Existing save formats v3–v7 migrate with an empty assembly list.
 - The previous 0.2 features remain available: named world slots, seed-based dressing, componentised objects, survey records, vehicle salvage, electronics circuit and generator.
@@ -96,6 +98,7 @@ npm.cmd run test:electronics
 npm.cmd run test:item-creator
 npm.cmd run test:device-assembly
 npm.cmd run test:component-diagnostics
+npm.cmd run test:component-repair
 npm.cmd run test:world-objects
 npm.cmd run test:save-slots
 npm.cmd run test:regional-reconstruction
@@ -111,6 +114,8 @@ npm.cmd run build
 - [ ] The radio component topology validates as one connected assembly.
 - [ ] An incompatible interface pair is rejected.
 - [ ] A faulty component is identified by diagnostics and is not treated as functional.
+- [ ] Service a corroded contact using one components stock unit; confirm the fault clears and condition increases.
+- [ ] Confirm a burnt trace or unknown fault cannot be cleared by routine bench service.
 - [ ] Multiple projects survive save/load with their identities and connections intact.
 - [ ] Deleting a project returns its installed components to inventory.
 - [ ] Named save operations do not lose assembly state.
