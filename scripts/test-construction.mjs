@@ -5,7 +5,7 @@ const server = await createServer({ configFile: false, logLevel: 'error', server
 try {
   const { CONSTRUCTION_PIECES, checkConstructionPlacement, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent } =
     await server.ssrLoadModule('/src/sim/construction.ts');
-  const { buildBlockVisual } = await server.ssrLoadModule('/src/client/worldView.ts');
+  const { buildBlockVisual, highlightConstructionComponent } = await server.ssrLoadModule('/src/client/worldView.ts');
 const world = {
     bounds: { minX: -20, maxX: 20, minZ: -20, maxZ: 20 },
     blocks: [], vehicles: [],
@@ -95,6 +95,10 @@ const world = {
       if (object.userData.constructionComponentId) renderedParts.push(object.userData.constructionComponentId);
     });
     assert.ok(renderedParts.length > 1, kind + ' should render multiple physical subcomponents');
+    const selectedPart = piece.construction.components?.[0]?.id;
+    assert.ok(selectedPart);
+    assert.ok(highlightConstructionComponent(visual, selectedPart) > 0, kind + ' should visibly highlight its selected component');
+    assert.equal(highlightConstructionComponent(visual), 0, kind + ' should clear the previous highlight');
     for (const part of piece.construction.components ?? []) {
       assert.ok(renderedParts.includes(part.id), kind + ' should render ' + part.id);
     }
