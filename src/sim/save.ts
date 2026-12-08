@@ -6,10 +6,11 @@ import { newCircuitBoard } from './data/electronics';
 import type { CircuitBoard, PartRef, RecoveredModule, GameState } from './types';
 import type { ObjectComponentInstance, WorldObjectInstance } from './data/worldObjects';
 import type { SurveyRecord } from './survey';
+import type { DeviceAssembly, AssemblyConnection } from './deviceAssembly';
 
-export const SAVE_VERSION = 7;
-export const SAVE_KEY = 'makedo.save.v7';
-export const LEGACY_SAVE_KEYS = ['makedo.save.v6', 'makedo.save.v5', 'makedo.save.v4', 'makedo.save.v3'] as const;
+export const SAVE_VERSION = 8;
+export const SAVE_KEY = 'makedo.save.v8';
+export const LEGACY_SAVE_KEYS = ['makedo.save.v7', 'makedo.save.v6', 'makedo.save.v5', 'makedo.save.v4', 'makedo.save.v3'] as const;
 
 export interface SaveFile {
   version: typeof SAVE_VERSION;
@@ -62,6 +63,29 @@ function isObjectComponent(value: unknown): value is ObjectComponentInstance {
     Number.isFinite(part.condition) && part.condition! >= 0 && part.condition! <= 1 &&
     Array.isArray(part.faults) && part.faults.every((item) => typeof item === 'string') &&
     typeof part.recovered === 'boolean';
+}
+
+function isAssemblyConnection(value: unknown): value is AssemblyConnection {
+  if (!value || typeof value !== 'object') return false;
+  const connection = value as Partial<AssemblyConnection>;
+  const endpoint = (item: unknown): item is { componentId: string; interfaceId: string } =>
+    !!item && typeof item === 'object' &&
+    typeof (item as { componentId?: unknown }).componentId === 'string' &&
+    typeof (item as { interfaceId?: unknown }).interfaceId === 'string';
+  return typeof connection.id === 'string' && endpoint(connection.a) && endpoint(connection.b);
+}
+
+function isDeviceAssembly(value: unknown): value is DeviceAssembly {
+  if (!value || typeof value !== 'object') return false;
+  const assembly = value as Partial<DeviceAssembly>;
+  return typeof assembly.id === 'string' && assembly.id.length > 0 &&
+    typeof assembly.name === 'string' && assembly.name.length <= 48 &&
+    Array.isArray(assembly.components) && assembly.components.every(isObjectComponent) &&
+    Array.isArray(assembly.connections) && assembly.connections.every(isAssemblyConnection) &&
+    Array.isArray(assembly.tests) && assembly.tests.every((test) =>
+      !!test && typeof test === 'object' &&
+      typeof test.id === 'string' && typeof test.label === 'string' &&
+      typeof test.description === 'string' && typeof test.passed === 'boolean');
 }
 
 function isWorldObject(value: unknown): value is WorldObjectInstance {
@@ -146,7 +170,7 @@ export function parseSave(raw: string): SaveFile | undefined {
     const save = value as { version?: number; savedAt?: unknown; state?: unknown };
     const version = save.version;
     const state = save.state;
-    if (version === undefined || ![3, 4, 5, 6, SAVE_VERSION].includes(version) || !state || typeof state !== 'object') return undefined;
+    if (version === undefined || ![3, 4, 5, 6, 7, SAVE_VERSION].includes(version) || !state || typeof state !== 'object') return undefined;
     if (typeof save.savedAt !== 'string') return undefined;
 
     const candidate = state as GameState;
@@ -173,6 +197,8 @@ export function parseSave(raw: string): SaveFile | undefined {
     if (version === 3) inventory.modules = [];
     if (version < 5) candidate.circuit = newCircuitBoard();
     candidate.surveys ??= [];
+    candidate.deviceAssemblies ??= [];
+    if (!Array.isArray(candidate.deviceAssemblies) || candidate.deviceAssemblies.length > 100 || !candidate.deviceAssemblies.every(isDeviceAssembly)) return undefined;
     if (!Array.isArray(candidate.surveys) || candidate.surveys.length > 20 || !candidate.surveys.every(isSurveyRecord)) return undefined;
     if (!isCircuitBoard(candidate.circuit) || !isGeneratorState(candidate.generator)) return undefined;
     if (!Array.isArray(inventory.modules) || !inventory.modules.every(isRecoveredModule)) return undefined;
