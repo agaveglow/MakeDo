@@ -65,6 +65,11 @@ export function buildMoorlandDepot(seed: number, modArchetypes: WorldObjectArche
     ]),
   ];
 
+  const npcs: Npc[] = [
+    { id: 'moor-mara', name: 'Mara Venn', role: 'Maintains the relay compound', x: -32, z: -13, rot: Math.PI, color: 'teal', dialogue: ['The mast still has power, but the old control gear is temperamental.', 'I have been using the switch bridge to keep the yard camera linked. A proper cable run would be more reliable.', 'There are parts in the wreck yard. Check the condition before you trust anything pulled from there.'] },
+    { id: 'moor-eli', name: 'Eli Ward', role: 'Depot mechanic', x: 4, z: -10, rot: 0, color: 'sage', dialogue: ['This depot used to service the moor road fleet. The tools are still here, but the supply chain is gone.', 'The van outside is repairable if you can find a sound drivetrain and a set of wheels.', 'If you get the generator running, you can test the electronics bench and charge devices beside it.'] },
+  ];
+
   const salvage = [
     { id: 'moor-salvage-scrap', kind: 'scrap' as const, x: 18, z: -18, amount: 7 },
     { id: 'moor-salvage-components', kind: 'components' as const, x: 45, z: -12, amount: 3 },
@@ -119,7 +124,7 @@ export function buildMoorlandDepot(seed: number, modArchetypes: WorldObjectArche
     plots,
     stations,
     vehicles,
-    npcs: [],
+    npcs,
     salvage,
     objects,
     spawn: { x: -13, z: 8, rot: Math.PI / 2 },
