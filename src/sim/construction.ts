@@ -153,78 +153,119 @@ export function constructionCollisionParts(block: Block): ConstructionCollisionP
 }
 
 /** The installed members that physically transfer attachment forces between pieces. */
-const connectionMembers: Record<ConstructionPieceKind, string[]> = {
-  'timber-wall': ['frame', 'fixings'],
-  'timber-floor': ['joists', 'fixings'],
-  'timber-post': ['post', 'base-fixing'],
-  'scrap-panel': ['sheet', 'mounts'],
+const structuralCore: Record<ConstructionPieceKind, string> = {
+  'timber-wall': 'frame',
+  'timber-floor': 'joists',
+  'timber-post': 'post',
+  'scrap-panel': 'sheet',
 };
 
-function canTransferConnection(block: Block): boolean {
-  const kind = constructionKindFromId(block.id);
-  if (!kind || block.construction?.collapsed) return false;
-  const components = block.construction?.components;
-  return connectionMembers[kind].every((id) => {
-    const part = components?.find((candidate) => candidate.id === id);
-    return part ? part.installed !== false && part.condition >= 20 : (block.construction?.condition ?? 100) >= 20;
-  });
+const connectionRoles: Record<ConstructionPieceKind, Record<string, 'structure' | 'fastener'>> = {
+  'timber-wall': { frame: 'structure', fixings: 'fastener' },
+  'timber-floor': { joists: 'structure', fixings: 'fastener' },
+  'timber-post': { post: 'structure', 'base-fixing': 'fastener' },
+  'scrap-panel': { sheet: 'structure', mounts: 'fastener' },
+};
+
+function memberReady(block: Block, componentId: string): boolean {
+  if (block.construction?.collapsed) return false;
+  const part = block.construction?.components?.find((candidate) => candidate.id === componentId);
+  return part
+    ? part.installed !== false && part.condition >= 20
+    : (block.construction?.condition ?? 100) >= 20;
 }
 
-/** Rebuild physical attachments and propagate support from ground-contact foundations. */
+function jointMembers(block: Block, other: Block): Array<[string, string]> {
+  const kind = constructionKindFromId(block.id);
+  const otherKind = constructionKindFromId(other.id);
+  if (!kind || !otherKind) return [];
+  const roles = connectionRoles[kind];
+  const otherRoles = connectionRoles[otherKind];
+  const pairs: Array<[string, string]> = [];
+  for (const [componentId, role] of Object.entries(roles)) {
+    if (!memberReady(block, componentId)) continue;
+    const matching = Object.entries(otherRoles).find(([otherId, otherRole]) =>
+      otherRole === role && memberReady(other, otherId));
+    if (matching) pairs.push([componentId, matching[0]]);
+  }
+  return pairs;
+}
+
+/** Rebuild member joints and propagate support through connected structural members. */
 export function refreshConstructionConnections(blocks: Block[]): void {
   const built = blocks.filter((block) => constructionKindFromId(block.id));
   const connections = new Map<string, string[]>();
-  for (const block of built) {
-    const linked = built.filter((other) => {
-      if (other.id === block.id) return false;
+  const memberConnections = new Map<string, Record<string, string[]>>();
+  for (const block of built) memberConnections.set(block.id, {});
+  for (let i = 0; i < built.length; i++) {
+    const block = built[i]!;
+    for (let j = i + 1; j < built.length; j++) {
+      const other = built[j]!;
       const blockBottom = block.y ?? 0;
       const otherBottom = other.y ?? 0;
       const verticalOverlap = Math.min(blockBottom + block.h, otherBottom + other.h) -
         Math.max(blockBottom, otherBottom);
       const verticalGap = Math.max(otherBottom - (blockBottom + block.h), blockBottom - (otherBottom + other.h), 0);
-      // Geometric proximity alone is not a structural joint: both assemblies need
-      // their load-transfer members and fixings installed and serviceable.
-      if (!canTransferConnection(block) || !canTransferConnection(other)) return false;
       const sideContact = verticalOverlap > 0.05 && edgeDistance(block, other) <= 0.24;
       const stackedContact = verticalGap <= 0.16 && footprintsOverlap(block, other);
-      return sideContact || stackedContact;
-    }).map((other) => other.id).sort();
-    connections.set(block.id, linked);
+      if (!sideContact && !stackedContact) continue;
+
+      // Each real joint records which installed members meet across the interface.
+      const pairs = jointMembers(block, other);
+      const hasStructure = pairs.some(([id]) => connectionRoles[constructionKindFromId(block.id)!][id] === 'structure');
+      const hasFastener = pairs.some(([id]) => connectionRoles[constructionKindFromId(block.id)!][id] === 'fastener');
+      if (!hasStructure || !hasFastener) continue;
+      const left = memberConnections.get(block.id)!;
+      const right = memberConnections.get(other.id)!;
+      for (const [leftId, rightId] of pairs) {
+        const leftPeer = `${other.id}:${rightId}`;
+        const rightPeer = `${block.id}:${leftId}`;
+        left[leftId] = [...(left[leftId] ?? []), leftPeer];
+        right[rightId] = [...(right[rightId] ?? []), rightPeer];
+      }
+      connections.set(block.id, [...(connections.get(block.id) ?? []), other.id]);
+      connections.set(other.id, [...(connections.get(other.id) ?? []), block.id]);
+    }
   }
 
   const supported = new Set<string>();
-  const structuralCore: Record<ConstructionPieceKind, string> = {
-    'timber-wall': 'frame',
-    'timber-floor': 'joists',
-    'timber-post': 'post',
-    'scrap-panel': 'sheet',
-  };
   const isSound = (block: Block) => {
-    if (block.construction?.collapsed || (block.construction?.condition ?? 100) < 20) return false;
     const kind = constructionKindFromId(block.id);
-    const core = kind ? block.construction?.components?.find((part) => part.id === structuralCore[kind]) : undefined;
-    return !core || (core.installed !== false && core.condition >= 20);
+    if (!kind || block.construction?.collapsed || (block.construction?.condition ?? 100) < 20) return false;
+    return memberReady(block, structuralCore[kind]);
   };
   const queue = built.filter((block) => (block.y ?? 0) <= 0.05 && isSound(block)).map((block) => block.id);
   for (const id of queue) supported.add(id);
   while (queue.length) {
-    const current = queue.shift()!;
-    for (const next of connections.get(current) ?? []) {
-      const nextBlock = built.find((block) => block.id === next);
-      if (nextBlock && isSound(nextBlock) && !supported.has(next)) {
-        supported.add(next);
-        queue.push(next);
+    const currentId = queue.shift()!;
+    const current = built.find((block) => block.id === currentId);
+    const currentKind = current ? constructionKindFromId(current.id) : undefined;
+    if (!current || !currentKind) continue;
+    const core = structuralCore[currentKind];
+    // A load path can leave this assembly only through its structural core member.
+    const corePeers = memberConnections.get(currentId)?.[core] ?? [];
+    for (const peer of corePeers) {
+      const split = peer.lastIndexOf(':');
+      const nextId = peer.slice(0, split);
+      const nextBlock = built.find((block) => block.id === nextId);
+      if (nextBlock && isSound(nextBlock) && !supported.has(nextId)) {
+        supported.add(nextId);
+        queue.push(nextId);
       }
     }
   }
 
   for (const block of built) {
+    const linked = [...new Set(connections.get(block.id) ?? [])].sort();
+    const members = memberConnections.get(block.id) ?? {};
+    for (const ids of Object.values(members)) ids.sort();
     block.construction = {
       kind: constructionKindFromId(block.id)!,
       condition: block.construction?.components?.length
         ? block.construction.components.reduce((sum, part) => sum + part.condition, 0) / block.construction.components.length
         : block.construction?.condition ?? 100,
-      connections: connections.get(block.id) ?? [],
+      connections: linked,
+      memberConnections: members,
       components: block.construction?.components,
       supported: supported.has(block.id),
       unsupportedSeconds: block.construction?.unsupportedSeconds ?? 0,
