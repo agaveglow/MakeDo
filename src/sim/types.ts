@@ -107,13 +107,13 @@ export interface ModuleRef {
   paint?: PaletteKey;
 }
 
-/** A small part (battery, exhaust, brakes). */
 /** A recovered major module. Wheel index preserves which corner it came from. */
 export interface RecoveredModule {
   ref: ModuleRef;
   wheelIndex?: 0 | 1 | 2 | 3;
 }
 
+/** A small service part (battery, exhaust, brakes). */
 export interface PartRef {
   def: PartId;
   /** 0 (scrap) to 1 (like new). For brake pads this is how much pad is left. */
