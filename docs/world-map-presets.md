@@ -27,4 +27,4 @@ The same preset and seed reproduce the same authored layout and seeded object co
 5. Extend `WorldMapId` and save validation/migration in `src/sim/types.ts` and `src/sim/save.ts`.
 6. Add deterministic generation tests in `scripts/test-world-maps.mjs`.
 
-Do not change or remove existing map IDs once saves have been created against them. Future map regeneration should use region-level provenance and preserve player-built and authored entities by default.
+Do not change or remove existing map IDs once saves have been created against them. Regional provenance is opt-in for destructive operations: player construction is detected from its construction state or `player-build:` ID; authored map geometry and unclassified legacy blocks/ground are preserved by default. A procedural map builder must set `regionalProvenance: 'generated'` on each regenerable block or ground cell. `regionalProvenance: 'protected'` is an explicit hard-protection marker. This avoids treating old hand-authored scenery as disposable while the maps are migrated.
