@@ -43,6 +43,14 @@ export function buildGarageStreet(seed: number, modArchetypes: WorldObjectArchet
     instantiateWorldObject('securityCamera', 'yard-camera-001', createRng(seed ^ 0x43414d45), { x: 48.5, z: -7.5, y: 2.1 }),
     instantiateWorldObject('networkRecorder', 'yard-recorder-001', createRng(seed ^ 0x4e565231), { x: 53.0, z: -28.0, y: 0.9 }),
   ];
+  const yardSwitch = instantiateWorldObject('networkSwitch', 'yard-network-switch-001', createRng(seed ^ 0x53574954), { x: 56.0, z: -27.2, y: 0.45 });
+  yardSwitch.deployedSwitch = {
+    powered: true,
+    state: yardSwitch.components.every(part => part.condition >= 0.2 && part.faults.length === 0) ? 'online' : 'fault',
+    relayRangeMetres: 18,
+    portCount: 8,
+  };
+  objects.push(yardSwitch);
 
   // Content packs contribute a small, deterministic set of recoverable finds.
   // Keep the first integration bounded so a large collection cannot flood the scene.
