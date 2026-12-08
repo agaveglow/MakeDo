@@ -152,6 +152,11 @@ async function start() {
         <h3>Recovered-component workbench</h3>
         <p class="menu-subtitle">Assemble recovered parts by matching their actual interface identifiers. This is a structural prototype, not an electrical operating test.</p>
         <div class="assembly-controls">
+          <select class="assembly-project" aria-label="Assembly project"></select>
+          <button class="assembly-new" type="button">New build</button>
+          <button class="assembly-delete" type="button">Delete build</button>
+        </div>
+        <div class="assembly-controls">
           <input class="assembly-name" type="text" maxlength="48" value="Workshop prototype" aria-label="Device name">
           <select class="assembly-inventory" aria-label="Recovered component"></select>
           <button class="assembly-add" type="button">Add component</button>
@@ -341,7 +346,9 @@ async function start() {
   if (!sim.state.deviceAssemblies.length) sim.state.deviceAssemblies.push(deviceAssembly);
   const persistDeviceAssembly = () => {
     deviceAssembly.name = elAssemblyName.value.trim() || 'Workshop prototype';
-    sim.state.deviceAssemblies[0] = structuredClone(deviceAssembly);
+    const index = sim.state.deviceAssemblies.findIndex((item) => item.id === deviceAssembly.id);
+    if (index >= 0) sim.state.deviceAssemblies[index] = structuredClone(deviceAssembly);
+    else sim.state.deviceAssemblies.push(structuredClone(deviceAssembly));
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(createSave(sim.state)));
     } catch {
@@ -350,6 +357,7 @@ async function start() {
   };
   const elWorkbench = q('.assembly-workbench');
   const elAssemblyStatus = q('.assembly-status');
+  const elAssemblyProject = q('.assembly-project') as HTMLSelectElement;
   const elAssemblyParts = q('.assembly-parts');
   const elAssemblyInventory = q('.assembly-inventory') as HTMLSelectElement;
   const elAssemblyLeft = q('.assembly-left') as HTMLSelectElement;
@@ -364,6 +372,9 @@ async function start() {
     return option;
   };
   function refreshAssemblyControls() {
+    const activeId = deviceAssembly.id;
+    elAssemblyProject.replaceChildren(...sim.state.deviceAssemblies.map((assembly) => makeOption(assembly.name, assembly.id)));
+    elAssemblyProject.value = activeId;
     const inventory = sim.state.player.inventory.recoveredComponents;
     elAssemblyInventory.replaceChildren();
     for (const component of inventory) {
@@ -415,6 +426,47 @@ async function start() {
     }
     elAssemblyStatus.textContent = selected.length + ' component(s) · ' + deviceAssembly.connections.length + ' connection(s) · ' + validateDeviceAssembly(deviceAssembly).length + ' structural issue(s)';
   }
+  elAssemblyProject.addEventListener('change', () => {
+    persistDeviceAssembly();
+    const selected = sim.state.deviceAssemblies.find((item) => item.id === elAssemblyProject.value);
+    if (!selected) return;
+    deviceAssembly = structuredClone(selected);
+    elAssemblyName.value = deviceAssembly.name;
+    q('.assembly-diagnostics').replaceChildren();
+    refreshAssemblyControls();
+  });
+  q('.assembly-new').addEventListener('click', () => {
+    if (sim.state.deviceAssemblies.length >= 100) {
+      elAssemblyStatus.textContent = 'The save already contains the maximum of 100 assembly projects.';
+      return;
+    }
+    persistDeviceAssembly();
+    const id = 'assembly-' + crypto.randomUUID();
+    deviceAssembly = createDeviceAssembly(id, 'New device ' + (sim.state.deviceAssemblies.length + 1));
+    sim.state.deviceAssemblies.push(structuredClone(deviceAssembly));
+    elAssemblyName.value = deviceAssembly.name;
+    q('.assembly-diagnostics').replaceChildren();
+    refreshAssemblyControls();
+  });
+  q('.assembly-delete').addEventListener('click', () => {
+    if (!window.confirm('Delete this assembly draft and return all of its components to loose inventory?')) return;
+    for (const component of deviceAssembly.components) {
+      if (!sim.state.player.inventory.recoveredComponents.some((item) => item.id === component.id)) {
+        sim.state.player.inventory.recoveredComponents.push(structuredClone(component));
+      }
+    }
+    sim.state.deviceAssemblies = sim.state.deviceAssemblies.filter((item) => item.id !== deviceAssembly.id);
+    if (!sim.state.deviceAssemblies.length) {
+      deviceAssembly = createDeviceAssembly('workbench-draft', 'Workshop prototype');
+      sim.state.deviceAssemblies.push(deviceAssembly);
+    } else {
+      deviceAssembly = structuredClone(sim.state.deviceAssemblies[0]);
+    }
+    elAssemblyName.value = deviceAssembly.name;
+    persistDeviceAssembly();
+    q('.assembly-diagnostics').replaceChildren();
+    refreshAssemblyControls();
+  });
   q('.menu-workbench').addEventListener('click', () => {
     const opening = elWorkbench.classList.contains('hidden');
     if (opening && !menuOpen) openWorldMenu();
