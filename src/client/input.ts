@@ -34,7 +34,8 @@ export type Control =
   | 'buildPiece1'
   | 'buildPiece2'
   | 'buildPiece3'
-  | 'buildPiece4';
+  | 'buildPiece4'
+  | 'buildPieceNext';
 
 export const DEFAULT_KEYMAP: Record<Control, string[]> = {
   forward: ['KeyW', 'ArrowUp'],
@@ -70,6 +71,7 @@ export const DEFAULT_KEYMAP: Record<Control, string[]> = {
   buildPiece2: ['Digit2'],
   buildPiece3: ['Digit3'],
   buildPiece4: ['Digit4'],
+  buildPieceNext: ['BracketRight'],
 };
 
 const STORAGE_KEY = 'makedo.keymap.v1';
