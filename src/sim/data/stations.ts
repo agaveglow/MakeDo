@@ -1,6 +1,6 @@
 // Work stations are data. Colliders are in the station's local space
 // (x across, z front-to-back), before the station's rotation is applied.
-// 0.1 builds the workbench, trolley jack and generator; lift, tool wall and parts shelf come in 0.2.
+// The current yard kit includes mechanical and electronics stations. Their data owns names and collision footprints.
 
 import type { StationKind } from '../types';
 
