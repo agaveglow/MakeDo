@@ -19,6 +19,14 @@
 - [ ] Load a named save, continue a current world, save manually, export and import a save.
 - [ ] Press Escape during play; confirm the same world menu pauses the simulation and can be resumed.
 
+## NPC conversations
+
+- [ ] Visit Ada, Ray, Nell and Wilf in Graft; confirm each has a contextual Talk prompt and authored dialogue.
+- [ ] Continue and finish a conversation using the interaction key and the dialogue panel buttons.
+- [ ] Walk away during a conversation and confirm it closes safely.
+- [ ] Start a Moorland world and talk to Mara and Eli; confirm both map presets have people and local information.
+- [ ] Save and reload; confirm NPC dialogue content remains available.
+
 ## Mods
 
 - [ ] Import a valid data-only JSON mod pack through the local mod library.
