@@ -10,7 +10,8 @@
     "check": "tsc --noEmit",
     "test:electronics": "node scripts/test-electronics.mjs",
     "test:item-creator": "node scripts/test-item-creator.mjs",
-    "test:world-objects": "node scripts/test-world-objects.mjs"
+    "test:world-objects": "node scripts/test-world-objects.mjs",
+    "test:save-slots": "node scripts/test-save-slots.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",
