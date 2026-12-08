@@ -5,6 +5,7 @@
 import { buildStaticColliders, distanceToBox, resolveCircle, vehicleBox, type Box } from './collision';
 import { canDrive, canRoll, canStart, frameDef, rigProblems, rigStats, wheelDef } from './rig';
 import { MODULES, PARTS } from './data/modules';
+import { CIRCUIT_BUILD_ORDER, CIRCUIT_COMPONENTS, connectCircuitComponents, newCircuitBoard, testCircuit } from './data/electronics';
 import { Physics, bodyYaw, initPhysics } from './physics';
 import type { Action, GameState, Hint, Place, SalvagePile, Station, Vehicle } from './types';
 import { generateWorld } from './world/generate';
@@ -66,6 +67,9 @@ export class Sim {
   private wantInteract = false;
   private wantInspect = false;
   private wantTow = false;
+  private wantCircuitSource = false;
+  private wantCircuitTarget = false;
+  private wantCircuitConnect = false;
   /** Rope span last step, to tell if the towed car is catching up. */
   private lastRopeSpan?: number;
   /** Seconds since the game started; drives the towed car's sway. */
@@ -83,7 +87,9 @@ export class Sim {
       world,
       player: { x: world.spawn.x, z: world.spawn.z, rot: world.spawn.rot, speed: 0, inventory: { scrap: 0, timber: 0, components: 0, parts: [], modules: [] } },
       clock: RULES.startHour,
+      circuit: newCircuitBoard(),
     };
+    this.state.circuit ??= newCircuitBoard();
     this.statics = buildStaticColliders(world);
     this.physics = new Physics(world, this.statics, RULES.dt);
     // Recreate the physics joint as well as the saved tow-link data.
@@ -127,6 +133,15 @@ export class Sim {
       case 'tow':
         this.wantTow = true;
         break;
+      case 'circuitSource':
+        this.wantCircuitSource = true;
+        break;
+      case 'circuitTarget':
+        this.wantCircuitTarget = true;
+        break;
+      case 'circuitConnect':
+        this.wantCircuitConnect = true;
+        break;
     }
   }
 
@@ -151,6 +166,9 @@ export class Sim {
       this.wantTow = false;
       this.toggleTow();
     }
+    if (this.wantCircuitSource) { this.wantCircuitSource = false; this.cycleCircuitSelection('source'); }
+    if (this.wantCircuitTarget) { this.wantCircuitTarget = false; this.cycleCircuitSelection('target'); }
+    if (this.wantCircuitConnect) { this.wantCircuitConnect = false; this.connectCircuit(); }
 
     // Vehicles: controls in, physics step, positions out.
     for (const v of s.world.vehicles) {
@@ -326,6 +344,7 @@ export class Sim {
         pile.depleted = true;
         return;
       }
+      if (this.useElectronicsBench()) return;
       if (this.useWorkbench()) return;
     }
     if (p.inVehicle) {
@@ -346,6 +365,81 @@ export class Sim {
       p.inVehicle = v.id;
       this.drive = { throttle: 0, steer: 0, handbrake: false };
     }
+  }
+
+  private nearestElectronicsBench(): Station | undefined {
+    const p = this.state.player;
+    let best: Station | undefined;
+    let bestD = 1.9;
+    for (const station of this.state.world.stations) {
+      if (station.kind !== 'electronicsBench') continue;
+      const d = Math.hypot(p.x - station.x, p.z - station.z);
+      if (d < bestD) { best = station; bestD = d; }
+    }
+    return best;
+  }
+
+  private useElectronicsBench(): boolean {
+    if (!this.nearestElectronicsBench()) return false;
+    const board = this.state.circuit;
+    const selected = board.components[board.sourceIndex];
+    if (selected?.kind === 'switch') {
+      selected.closed = !selected.closed;
+      board.lastTest = undefined;
+      return true;
+    }
+    const next = CIRCUIT_BUILD_ORDER.find((kind) => !board.components.some((part) => part.kind === kind));
+    if (!next || this.state.player.inventory.components < CIRCUIT_COMPONENTS[next].cost) return true;
+    this.state.player.inventory.components -= CIRCUIT_COMPONENTS[next].cost;
+    const item = { id: `circuit-${next}`, kind: next, condition: 1, ...(next === 'switch' ? { closed: false } : {}) };
+    board.components.push(item);
+    board.sourceIndex = board.components.length - 1;
+    board.targetIndex = board.components.length > 1 ? board.components.length - 2 : 0;
+    board.lastTest = undefined;
+    return true;
+  }
+
+  private cycleCircuitSelection(which: 'source' | 'target') {
+    if (!this.nearestElectronicsBench()) return;
+    const board = this.state.circuit;
+    if (!board.components.length) return;
+    if (which === 'source') board.sourceIndex = (board.sourceIndex + 1) % board.components.length;
+    else board.targetIndex = (board.targetIndex + 1) % board.components.length;
+  }
+
+  private connectCircuit() {
+    if (!this.nearestElectronicsBench()) return;
+    const board = this.state.circuit;
+    if (connectCircuitComponents(board)) board.lastTest = undefined;
+    else board.lastTest = {
+      status: 'open',
+      message: 'No connection made: choose two different components with free terminals',
+      voltage: 0,
+      testedAt: this.state.clock,
+    };
+  }
+
+  private testElectronicsBench(): boolean {
+    if (!this.nearestElectronicsBench()) return false;
+    this.state.circuit.lastTest = testCircuit(this.state.circuit, this.state.clock);
+    return true;
+  }
+
+  private electronicsHint(): Hint[] {
+    if (!this.nearestElectronicsBench()) return [];
+    const board = this.state.circuit;
+    const source = board.components[board.sourceIndex];
+    const target = board.components[board.targetIndex];
+    const result: Hint[] = [
+      { control: 'interact', text: source?.kind === 'switch' ? `Toggle switch (${source.closed ? 'closed' : 'open'})` : `Fit next circuit component (parts stock: ${this.state.player.inventory.components})` },
+    ];
+    if (board.components.length) {
+      result.push({ control: 'circuitSource', text: `Source: ${source?.kind ?? 'none'}` });
+      result.push({ control: 'circuitTarget', text: `Target: ${target?.kind ?? 'none'}` });
+      result.push({ control: 'circuitConnect', text: 'Connect free terminals' });
+    }
+    result.push({ control: 'inspect', text: board.lastTest?.message ?? 'Test circuit continuity and polarity' });
+    return result;
   }
 
   /** Fit, swap or remove recovered modules and small service parts. */
@@ -497,6 +591,7 @@ export class Sim {
   private stripWreckPart() {
     const p = this.state.player;
     if (p.inVehicle) return;
+    if (this.testElectronicsBench()) return;
     const wreck = this.nearestWreck();
     if (!wreck) return;
 
@@ -591,6 +686,8 @@ export class Sim {
       else out.push({ control: 'interact', text: this.exitSpot(v) ? 'Get out' : 'No room to get out' });
       return out;
     }
+    const electronics = this.electronicsHint();
+    if (electronics.length) return electronics;
     const bench = this.workbenchHint();
     if (bench) { out.push({ control: 'interact', text: bench }); return out; }
     const v = this.nearestDrivable();
