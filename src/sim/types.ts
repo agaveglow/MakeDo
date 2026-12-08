@@ -160,6 +160,25 @@ export interface Npc {
   color: PaletteKey;
 }
 
+export type ResourceKind = 'scrap' | 'timber' | 'components';
+
+/** A recoverable pile of materials in the world. */
+export interface SalvagePile {
+  id: string;
+  kind: ResourceKind;
+  x: number;
+  z: number;
+  amount: number;
+  /** Whether the pile has been completely collected. */
+  depleted?: boolean;
+}
+
+export interface Inventory {
+  scrap: number;
+  timber: number;
+  components: number;
+}
+
 export interface World {
   seed: number;
   name: string;
@@ -172,6 +191,7 @@ export interface World {
   stations: Station[];
   vehicles: Vehicle[];
   npcs: Npc[];
+  salvage: SalvagePile[];
   /** Where the player starts. */
   spawn: { x: number; z: number; rot: number };
 }
@@ -183,6 +203,7 @@ export interface PlayerState {
   rot: number;
   /** Current speed in m/s, for animation. */
   speed: number;
+  inventory: Inventory;
   /** Id of the vehicle you're driving, if any. */
   inVehicle?: string;
 }
