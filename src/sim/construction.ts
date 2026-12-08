@@ -215,6 +215,35 @@ export function repairConstructionComponent(block: Block, componentId: string): 
   return { ok: true, material: part.material, condition: part.condition };
 }
 
+/** Remove a named physical subcomponent while retaining its condition for later replacement. */
+export function removeConstructionComponent(block: Block, componentId: string): { ok: boolean; material?: 'timber' | 'scrap'; reason?: string } {
+  const kind = constructionKindFromId(block.id);
+  if (!kind) return { ok: false, reason: 'That is not a player-built component.' };
+  const state = block.construction ?? { kind, condition: 100, connections: [], supported: true };
+  const parts = state.components ?? SUBCOMPONENTS[kind].map((part) => ({ ...part, condition: state.condition, installed: true }));
+  const part = parts.find((candidate) => candidate.id === componentId);
+  if (!part) return { ok: false, reason: 'That subcomponent does not exist.' };
+  if (part.installed === false) return { ok: false, reason: 'That subcomponent has already been removed.' };
+  part.installed = false;
+  block.construction = { ...state, kind, components: parts };
+  return { ok: true, material: part.material };
+}
+
+/** Reinstall a removed subcomponent as a new, fully serviceable part. */
+export function replaceConstructionComponent(block: Block, componentId: string): { ok: boolean; material?: 'timber' | 'scrap'; reason?: string } {
+  const kind = constructionKindFromId(block.id);
+  if (!kind) return { ok: false, reason: 'That is not a player-built component.' };
+  const state = block.construction ?? { kind, condition: 100, connections: [], supported: true };
+  const parts = state.components ?? SUBCOMPONENTS[kind].map((part) => ({ ...part, condition: state.condition, installed: true }));
+  const part = parts.find((candidate) => candidate.id === componentId);
+  if (!part) return { ok: false, reason: 'That subcomponent does not exist.' };
+  if (part.installed !== false) return { ok: false, reason: 'That subcomponent is already installed.' };
+  part.installed = true;
+  part.condition = 100;
+  block.construction = { ...state, kind, components: parts };
+  return { ok: true, material: part.material };
+}
+
 /** Repair every subcomponent by 25 condition, using one unit of the piece's main material. */
 export function repairConstruction(block: Block): { ok: boolean; material?: 'timber' | 'scrap'; condition: number; reason?: string } {
   const kind = constructionKindFromId(block.id);
