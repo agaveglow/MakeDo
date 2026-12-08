@@ -68,6 +68,7 @@ export class Sim {
   private wantRun = false;
   private drive: DriveInput = { throttle: 0, steer: 0, handbrake: false };
   private wantInteract = false;
+  private assemblyWorkbenchRequested = false;
   private wantInspect = false;
   private wantSurvey = false;
   private wantTow = false;
@@ -119,6 +120,13 @@ export class Sim {
   }
 
   /** Queue an action from a player. */
+  /** Consume a one-shot request from the physical device assembly workbench. */
+  consumeAssemblyWorkbenchRequest(): boolean {
+    const requested = this.assemblyWorkbenchRequested;
+    this.assemblyWorkbenchRequested = false;
+    return requested;
+  }
+
   send(action: Action) {
     switch (action.type) {
       case 'move': {
@@ -390,6 +398,7 @@ export class Sim {
       }
       if (this.useElectronicsBench()) return;
       if (this.useGenerator()) return;
+      if (this.useAssemblyWorkbench()) return;
       if (this.useWorkbench()) return;
     }
     if (p.inVehicle) {
@@ -649,6 +658,19 @@ export class Sim {
     return best;
   }
 
+  private useAssemblyWorkbench(): boolean {
+    const station = this.nearestWorkbench();
+    if (!station) return false;
+    const p = this.state.player;
+    const nearbyRig = this.state.world.vehicles.some((vehicle) =>
+      !vehicle.wreck && vehicle.owner === 'player'
+      && distanceToBox(station.x, station.z, vehicleBox(vehicle)) < 4.5);
+    if (nearbyRig) return false;
+    if (Math.hypot(p.x - station.x, p.z - station.z) >= 1.9) return false;
+    this.assemblyWorkbenchRequested = true;
+    return true;
+  }
+
   private workbenchHint(): string | undefined {
     const station = this.nearestWorkbench();
     if (!station) return undefined;
@@ -657,7 +679,7 @@ export class Sim {
       .map((v) => ({ v, d: distanceToBox(station.x, station.z, vehicleBox(v)) }))
       .filter((x) => x.d < 4.5)
       .sort((a, b) => a.d - b.d)[0]?.v;
-    if (!target) return 'Workbench: move one of your rigs within 4.5 m';
+    if (!target) return 'Open device assembly workbench';
     const module = this.state.player.inventory.modules[0];
     if (module) return `Fit or swap ${MODULES[module.ref.def].name} on ${called(target)}`;
     const part = this.state.player.inventory.parts[0];
