@@ -11,6 +11,7 @@ const server = await createServer({
 try {
   const { newCircuitBoard, connectCircuitComponents, testCircuit } =
     await server.ssrLoadModule('/src/sim/data/electronics.ts');
+  const { advanceGenerator } = await server.ssrLoadModule('/src/sim/data/generator.ts');
 
   function buildBoard({ closed = true, resistance = 470, reversedLed = false } = {}) {
     const board = newCircuitBoard();
@@ -70,7 +71,31 @@ try {
   assert.equal(disconnectBoard.connections.length, 4);
   assert.equal(testCircuit(disconnectBoard, 8).status, 'open');
 
-  console.log('Electronics simulation checks passed: live loop, open switch, reversed LED, fuse overload, open wire, incomplete board and wire removal.');
+  const generator = { running: true, fuelHours: 2 };
+  const battery = { id: 'battery', kind: 'battery', condition: 1, charge: 0 };
+  advanceGenerator(generator, battery, 1, false);
+  assert.equal(battery.charge, 0.5);
+  assert.equal(generator.fuelHours, 1);
+  assert.equal(generator.running, true);
+  advanceGenerator(generator, battery, 1, false);
+  assert.equal(battery.charge, 1);
+  assert.equal(generator.fuelHours, 0);
+  assert.equal(generator.running, false);
+
+  const runningGenerator = { running: true, fuelHours: 2 };
+  const liveBattery = { id: 'battery-live', kind: 'battery', condition: 1, charge: 0.5 };
+  advanceGenerator(runningGenerator, liveBattery, 1, true);
+  assert.equal(liveBattery.charge, 0.85);
+  assert.equal(runningGenerator.fuelHours, 1);
+
+  const idleGenerator = { running: false, fuelHours: 2 };
+  const drainingBattery = { id: 'battery-draining', kind: 'battery', condition: 1, charge: 0.5 };
+  advanceGenerator(idleGenerator, drainingBattery, 1, true);
+  assert.equal(drainingBattery.charge, 0.35);
+  assert.equal(idleGenerator.fuelHours, 2);
+
+  console.log('Electronics checks passed: circuit continuity, polarity, fuse overload/replacement path, wire removal, generator fuel, charging and powered-load drain.');
+
 } finally {
   await server.close();
 }
