@@ -293,8 +293,10 @@ export class Sim {
 
       // Axle grip now comes from each tyre's condition and fit. A weak front axle
       // washes wide; a weak rear axle is less stable under steering and braking.
-      const lateralGrip = handbrake ? m.grip * 0.35 : m.grip;
-      vR *= 1 - lateralGrip;
+      const lateralGrip = handbrake
+        ? m.frontGrip * 0.55 + m.rearGrip * 0.08
+        : m.frontGrip * 0.35 + m.rearGrip * 0.65;
+      vR *= 1 - Math.max(0.12, Math.min(0.92, lateralGrip));
 
       // Fuel: about one can per 15 minutes with your foot down.
       if (hasFuel && Math.abs(throttleIn) > 0.01 && !handbrake) {
