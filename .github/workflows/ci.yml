@@ -58,6 +58,8 @@ jobs:
         run: npm run test:save-slots
       - name: Test safe data-only mod packs
         run: npm run test:mods
+      - name: Test local mod library lifecycle
+        run: npm run test:mod-library
       - name: Test regional reconstruction planning
         run: npm run test:regional-reconstruction
       - name: Test survey instrument
