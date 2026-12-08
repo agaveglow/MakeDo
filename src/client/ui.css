@@ -1,12 +1,12 @@
 :root {
-  --sand: #ebd9b4;
-  --terracotta: #d9744a;
-  --sage: #a9c4a2;
-  --teal: #3f8c8c;
-  --sky: #dceff0;
-  --ink: #1e1e24;
-  --gritstone: #d8cdb8;
-  --slate: #6e7681;
+  --sand: #B8AA91;
+  --terracotta: #B76550;
+  --sage: #718C83;
+  --teal: #39A9B5;
+  --sky: #8CA7B0;
+  --ink: #171923;
+  --gritstone: #777B7B;
+  --slate: #454D5C;
   --line: 1.5px solid var(--ink);
   /* Text size setting multiplies this. */
   --text-scale: 1;
@@ -41,9 +41,11 @@ body {
 }
 
 .panel {
-  background: var(--sand);
-  border: var(--line);
+  background: rgba(23, 25, 35, 0.92);
+  color: var(--sand);
+  border: 1px solid rgba(57, 169, 181, 0.72);
   padding: 6px 12px;
+  box-shadow: 0 3px 18px rgba(0, 0, 0, 0.24);
 }
 
 h1,
@@ -51,7 +53,7 @@ h2,
 .heading {
   font-family: 'Josefin Sans', sans-serif;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.06em;
 }
 
 .clock {
@@ -66,9 +68,10 @@ h2,
   font-family: 'Josefin Sans', sans-serif;
   font-weight: 700;
   font-size: 1.4em;
+  color: var(--teal);
 }
 .clock .mood {
-  color: var(--slate);
+  color: var(--sky);
 }
 
 .place {
@@ -80,7 +83,9 @@ h2,
   font-weight: 700;
   font-size: 1.15em;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.1em;
+  color: var(--sand);
+  text-shadow: 0 2px 12px #000;
   transition: opacity 0.4s;
 }
 
@@ -93,8 +98,9 @@ h2,
 }
 .help kbd {
   display: inline-block;
-  border: var(--line);
-  background: var(--sky);
+  border: 1px solid var(--teal);
+  background: #242A39;
+  color: var(--sand);
   padding: 0 5px;
   margin: 0 1px;
   font-family: inherit;
@@ -113,9 +119,12 @@ h2,
 .click-to-play h1 {
   margin: 0 0 4px;
   font-size: 2em;
+  color: var(--teal);
+  text-shadow: 0 0 22px rgba(57, 169, 181, 0.32);
 }
 .click-to-play p {
   margin: 4px 0;
+  color: var(--sand);
 }
 
 .label {
@@ -131,7 +140,7 @@ h2,
 }
 .label .role {
   font-size: 0.85em;
-  color: var(--slate);
+  color: var(--sky);
 }
 
 .hidden {
@@ -148,8 +157,9 @@ h2,
 .prompt kbd,
 .help kbd {
   display: inline-block;
-  border: var(--line);
-  background: var(--sky);
+  border: 1px solid var(--teal);
+  background: #242A39;
+  color: var(--sand);
   padding: 0 5px;
   margin: 0 1px;
   font-family: inherit;
@@ -173,9 +183,10 @@ h2,
   font-weight: 700;
   font-size: 2.2em;
   line-height: 1.1;
+  color: var(--teal);
 }
 .dash .unit {
-  color: var(--slate);
+  color: var(--sky);
 }
 .dash .fuel {
   display: flex;
@@ -186,7 +197,7 @@ h2,
 .fuel-bar {
   flex: 1;
   height: 10px;
-  border: var(--line);
+  border: 1px solid var(--slate);
   background: var(--gritstone);
 }
 .fuel-fill {
