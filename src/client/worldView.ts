@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { buildRig, type RigObject } from './rigView';
 import type { Block, Npc, PaletteKey, Place, SalvagePile, Station, Vehicle, World } from '../sim/types';
+import type { WorldObjectInstance } from '../sim/data/worldObjects';
 import { box, gableRoof, groundPatch, hill, outlined } from './clearLine';
 import { PALETTE } from './palette';
 
@@ -16,6 +17,7 @@ export interface WorldView {
   /** Vehicles move, so the client updates these from the sim every frame. */
   vehicles: ({ vehicle: Vehicle } & RigObject)[];
   salvage: { pile: SalvagePile; object: THREE.Group }[];
+  worldObjects: { instance: WorldObjectInstance; object: THREE.Group }[];
 }
 
 export function buildWorldView(world: World): WorldView {
@@ -25,6 +27,7 @@ export function buildWorldView(world: World): WorldView {
   const npcs: WorldView['npcs'] = [];
   const vehicles: WorldView['vehicles'] = [];
   const salvage: WorldView['salvage'] = [];
+  const worldObjects: WorldView['worldObjects'] = [];
 
   // Ground patches.
   for (const g of world.ground) {
@@ -48,6 +51,11 @@ export function buildWorldView(world: World): WorldView {
     // Workshop equipment is solid in the scene and should also keep the camera out.
     occluders.push(object);
   }
+  for (const instance of world.objects ?? []) {
+    const object = worldObjectVisual(instance);
+    root.add(object);
+    worldObjects.push({ instance, object });
+  }
   for (const pile of world.salvage) {
     const object = salvageObject(pile);
     root.add(object);
@@ -67,9 +75,52 @@ export function buildWorldView(world: World): WorldView {
     npcs.push({ npc: n, object: obj });
   }
 
-  return { root, occluders, hideables, npcs, vehicles, salvage };
+  return { root, occluders, hideables, npcs, vehicles, salvage, worldObjects };
 }
 
+
+/** Small archetype-specific models make component salvage visible in the world. */
+function worldObjectVisual(instance: WorldObjectInstance): THREE.Group {
+  const group = new THREE.Group();
+  group.position.set(instance.x, instance.y, instance.z);
+  const addBox = (w: number, h: number, d: number, color: PaletteKey, x: number, y: number, z: number) => {
+    const mesh = box(w, h, d, color);
+    mesh.position.set(x, y, z);
+    group.add(mesh);
+    return mesh;
+  };
+  if (instance.archetypeId === 'portableRadio') {
+    addBox(0.25, 0.15, 0.1, 'ink', 0, 0, 0);
+    addBox(0.11, 0.075, 0.012, 'slate', -0.055, 0.005, 0.057);
+    addBox(0.055, 0.018, 0.014, 'teal', 0.065, 0.035, 0.057);
+    for (const x of [-0.085, -0.055, -0.025]) addBox(0.012, 0.012, 0.012, 'cream', x, -0.045, 0.058);
+    const aerial = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.2, 6), new THREE.MeshStandardMaterial({ color: PALETTE.slate }));
+    aerial.position.set(0.09, 0.15, -0.025); aerial.rotation.z = -0.16; group.add(aerial);
+  } else if (instance.archetypeId === 'cordlessDrill') {
+    addBox(0.2, 0.13, 0.085, 'terracotta', -0.015, 0.025, 0);
+    addBox(0.065, 0.16, 0.075, 'ink', 0.025, -0.105, 0);
+    addBox(0.09, 0.055, 0.09, 'slate', 0.025, -0.205, 0);
+    const chuck = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.035, 0.1, 8), new THREE.MeshStandardMaterial({ color: PALETTE.gritstone }));
+    chuck.rotation.z = Math.PI / 2; chuck.position.set(0.13, 0.025, 0); group.add(chuck);
+    addBox(0.04, 0.018, 0.018, 'teal', -0.02, 0.1, 0.04);
+  } else if (instance.archetypeId === 'desktopComputer') {
+    addBox(0.22, 0.46, 0.43, 'slate', 0, 0, 0);
+    addBox(0.18, 0.39, 0.012, 'ink', 0, 0, 0.222);
+    addBox(0.12, 0.018, 0.015, 'gritstone', 0, 0.14, 0.235);
+    addBox(0.045, 0.045, 0.018, 'teal', 0.065, -0.15, 0.235);
+    for (let i = 0; i < 5; i++) addBox(0.12, 0.012, 0.012, 'ink', -0.025, 0.07 - i * 0.035, 0.235);
+  } else if (instance.archetypeId === 'securityCamera') {
+    addBox(0.13, 0.12, 0.2, 'slate', 0, 0, 0);
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.045, 12), new THREE.MeshStandardMaterial({ color: PALETTE.ink, metalness: 0.35, roughness: 0.25 }));
+    lens.rotation.x = Math.PI / 2; lens.position.set(0, 0, 0.12); group.add(lens);
+    addBox(0.09, 0.025, 0.07, 'teal', 0, -0.08, -0.025);
+    addBox(0.035, 0.09, 0.035, 'gritstone', 0, -0.13, -0.025);
+  } else {
+    addBox(instance.dimensions.width, instance.dimensions.height, instance.dimensions.depth, 'slate', 0, 0, 0);
+  }
+  group.visible = !instance.dismantled;
+  return group;
+}
 function salvageObject(pile: SalvagePile): THREE.Group {
   const g = new THREE.Group(); g.position.set(pile.x, 0, pile.z);
   for (let i = 0; i < Math.min(6, pile.amount); i++) {
