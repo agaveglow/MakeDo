@@ -344,8 +344,11 @@ export class Sim {
     if (!p.inVehicle) {
       const pile = this.nearestSalvage();
       if (pile) {
-        p.inventory[pile.kind] += pile.amount;
-        pile.depleted = true;
+        // Salvage is handled piece by piece: each interaction is a deliberate
+        // pickup, rather than silently transferring an entire stockpile.
+        p.inventory[pile.kind] += 1;
+        pile.amount = Math.max(0, pile.amount - 1);
+        pile.depleted = pile.amount === 0;
         return;
       }
       if (this.useElectronicsBench()) return;
@@ -745,7 +748,10 @@ export class Sim {
     if (!p.inVehicle) {
       const pile = this.nearestSalvage();
       if (pile) {
-        out.push({ control: 'interact', text: `Collect ${pile.amount} ${pile.kind}` });
+        out.push({
+          control: 'interact',
+          text: `Collect 1 ${pile.kind} (${pile.amount} remaining)`,
+        });
         return out;
       }
     }
