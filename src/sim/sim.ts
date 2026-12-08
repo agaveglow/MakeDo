@@ -170,6 +170,30 @@ export class Sim {
     return { ok: true as const, message: 'Dismantled ' + CONSTRUCTION_PIECES[kind].label + ' · recovered ' + refund.amount + ' ' + refund.material + '.', block: nearest.block };
   }
 
+  /** Inspect the nearest built piece and report its independent subcomponent condition. */
+  inspectNearestConstruction(maxDistance = 5) {
+    const player = this.state.player;
+    const nearest = this.state.world.blocks
+      .filter((block) => constructionKindFromId(block.id))
+      .map((block) => ({ block, distance: Math.hypot(block.x - player.x, block.z - player.z) }))
+      .sort((a, b) => a.distance - b.distance)[0];
+    if (!nearest || nearest.distance > maxDistance) return { ok: false as const, message: 'No player-built piece is close enough to inspect.' };
+    const block = nearest.block;
+    const parts = block.construction?.components ?? [];
+    const lines = parts.map((part) => part.label + ': ' + part.condition + '% · repair material: ' + part.material);
+    const overall = block.construction?.condition ?? 100;
+    return {
+      ok: true as const,
+      blockId: block.id,
+      condition: overall,
+      supported: block.construction?.supported ?? true,
+      components: parts.map((part) => ({ ...part })),
+      message: 'Construction condition ' + Math.round(overall) + '% · ' +
+        ((block.construction?.supported ?? true) ? 'supported' : 'UNSUPPORTED') +
+        (lines.length ? '\\n' + lines.join('\\n') : '\\nLegacy piece: subcomponent data will be created on first repair.'),
+    };
+  }
+
   /** Apply wear or impact damage to a specific player-built component. */
   damageConstruction(id: string, amount: number, componentId?: string) {
     const block = this.state.world.blocks.find((candidate) => candidate.id === id && constructionKindFromId(candidate.id));
