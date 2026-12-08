@@ -335,6 +335,13 @@ export interface GeneratorState {
   fuelHours: number;
 }
 
+export interface JobState {
+  id: string;
+  status: 'available' | 'active' | 'completed';
+  acceptedAtHours?: number;
+  completedAtHours?: number;
+}
+
 export interface GameState {
   world: World;
   player: PlayerState;
@@ -348,6 +355,8 @@ export interface GameState {
   surveys: SurveyRecord[];
   /** Player-built device drafts and their recovered component identities. */
   deviceAssemblies: DeviceAssembly[];
+  /** Accepted/completed customer and recovery jobs; absent on legacy saves. */
+  jobs?: JobState[];
   /** The tow rope, when one vehicle is towing another. */
   tow?: TowLink;
 }
