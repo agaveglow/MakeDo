@@ -224,10 +224,20 @@ export function regenerateRegionalTerrain(world: World, request: RegionalTerrain
   if (diagnostics.length) return { world, createdGroundIds: [], replacedGroundIds: [], diagnostics, applied: false };
 
   const inside = (x: number, z: number) => Math.hypot(x - request.centre.x, z - request.centre.z) <= request.radius;
+  // Remove generated cells whose footprint intersects the selected circle, not
+  // only cells whose centre falls inside it. Otherwise a smaller/overlapping
+  // regeneration can leave stale half-cells protruding into the rebuilt area.
+  const footprintIntersectsRegion = (ground: Ground) => {
+    const halfW = Math.max(0, ground.w) / 2;
+    const halfD = Math.max(0, ground.d) / 2;
+    const nearestX = Math.max(ground.x - halfW, Math.min(request.centre.x, ground.x + halfW));
+    const nearestZ = Math.max(ground.z - halfD, Math.min(request.centre.z, ground.z + halfD));
+    return inside(nearestX, nearestZ);
+  };
   const replaced = world.ground.filter((ground) =>
     ground.regionalProvenance === 'generated' &&
     (ground.id.startsWith(`${REGIONAL_GROUND_PREFIX}${request.id}:`) ||
-      (ground.id.startsWith(REGIONAL_GROUND_PREFIX) && inside(ground.x, ground.z))));
+      (ground.id.startsWith(REGIONAL_GROUND_PREFIX) && footprintIntersectsRegion(ground))));
   const retained = world.ground.filter((ground) => !replaced.some((item) => item.id === ground.id));
   const rng = createRng((world.seed ^ request.seed ^ 0x5245474e) >>> 0);
   const minX = Math.floor((request.centre.x - request.radius) / REGIONAL_CELL_SIZE);

@@ -71,6 +71,7 @@ try {
   terrainWorld.blocks.push({ id: 'player-build:terrain-test-wall', x: 2, z: 2, w: 1, h: 2, d: 0.2, color: 'teal' });
   terrainWorld.ground.push(
     { id: 'regional-ground:old:0:0', x: 2, z: 2, w: 4, d: 4, color: 'rust', layer: 3, regionalProvenance: 'generated' },
+    { id: 'regional-ground:edge-overlap:0:0', x: 13, z: 0, w: 4, d: 4, color: 'rust', layer: 3, regionalProvenance: 'generated' },
     { id: 'regional-ground:outside:0:0', x: 50, z: 50, w: 4, d: 4, color: 'rust', layer: 3, regionalProvenance: 'generated' },
   );
   const terrainRequest = { id: 'yard-regeneration', centre: { x: 0, z: 0 }, radius: 12, profile: 'moorland', seed: 771 };
@@ -78,6 +79,8 @@ try {
   assert.equal(terrain.applied, true, terrain.diagnostics.join(' '));
   assert.ok(terrain.createdGroundIds.length > 0, 'a valid region should create terrain cells');
   assert.ok(terrain.replacedGroundIds.includes('regional-ground:old:0:0'));
+  assert.ok(terrain.replacedGroundIds.includes('regional-ground:edge-overlap:0:0'),
+    'generated cells whose footprint overlaps the radius must be replaced even when their centre is outside');
   assert.ok(terrain.world.ground.some((ground) => ground.id === 'road'), 'authored road must remain');
   assert.ok(terrain.world.blocks.some((block) => block.id === 'player-build:terrain-test-wall'), 'player construction must remain');
   assert.ok(terrain.world.ground.some((ground) => ground.id === 'regional-ground:outside:0:0'), 'generated cells outside the radius must remain');
