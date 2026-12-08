@@ -874,3 +874,10 @@ This is intentionally not a universal repair button. Burnt traces, failed capaci
 ## Physical device assembly station
 
 The yard now has a dedicated device assembly workbench, separate from the vehicle service bench. Approach it and press **E** to open the assembly panel. This keeps device fabrication tied to a physical location rather than making it a universal menu action. The existing MENU shortcut remains available for convenience and recovery.
+
+
+## Structural and continuity bench testing
+
+The workbench can now run a repeatable set of structural and continuity checks and store the results in the assembly draft. Checks include connected assembly structure, connection endpoint/interface integrity, component inspection, and declared power, RF and audio connection paths when those interfaces are present. Any assembly change or component service invalidates previous results.
+
+These are deliberately limited checks. A passed power connection path does not prove voltage/current suitability; a passed RF path does not prove reception; a passed audio path does not prove sound output. Functional behaviour requires the later device simulation layer.
