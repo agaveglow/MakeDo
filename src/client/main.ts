@@ -184,6 +184,11 @@ async function start() {
         <button class="menu-workbench" type="button">Open workbench</button>
       </div>
       <h3>Saved worlds</h3>
+      <div class="save-tools">
+        <button class="save-import" type="button">Import save file</button>
+        <input class="save-import-file" type="file" accept=".json,application/json" hidden>
+        <span>Export individual saves to move worlds between browsers or devices.</span>
+      </div>
       <section class="assembly-workbench hidden">
         <h3>Recovered-component workbench</h3>
         <p class="menu-subtitle">Assemble recovered parts by matching their actual interface identifiers, then use the live radio receiver test below to check tuning and reception against seeded world stations.</p>
@@ -382,6 +387,20 @@ async function start() {
         return button;
       };
       actions.append(
+        makeButton('Export', () => {
+          const save = readSaveSlot(localStorage, slot.id);
+          if (!save) { window.alert('This save could not be read.'); refreshSaveSlots(); return; }
+          const blob = new Blob([JSON.stringify(save, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          const safeName = slot.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'world';
+          link.href = url;
+          link.download = `makedo-${safeName}-${slot.seed}.makedo.json`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }),
         makeButton('Load', () => {
           const save = readSaveSlot(localStorage, slot.id);
           if (!save) { window.alert('This save could not be read.'); refreshSaveSlots(); return; }
@@ -420,6 +439,7 @@ async function start() {
   }
 
   function openWorldMenu() {
+    input.clearTouch();
     menuOpen = true;
     elWorldMenu.classList.remove('hidden');
     elMenuButton.textContent = 'CLOSE';
@@ -428,6 +448,36 @@ async function start() {
   }
 
   elMenuButton.addEventListener('click', () => menuOpen ? closeWorldMenu() : openWorldMenu());
+
+  const saveImportButton = q('.save-import');
+  const saveImportFile = q('.save-import-file') as HTMLInputElement;
+  saveImportButton.addEventListener('click', () => saveImportFile.click());
+  saveImportFile.addEventListener('change', async () => {
+    const file = saveImportFile.files?.[0];
+    saveImportFile.value = '';
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      window.alert('Save files must be smaller than 25 MB.');
+      return;
+    }
+    try {
+      const imported = parseSave(await file.text());
+      if (!imported) {
+        window.alert('This file is not a valid MakeDo save or uses an unsupported format.');
+        return;
+      }
+      const suggestedName = imported.state.world.name || file.name.replace(/\\.mak edo\\.json$/i, '').replace(/\\.json$/i, '');
+      const name = window.prompt('Name the imported world', suggestedName);
+      if (name === null) return;
+      const id = `slot-${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`;
+      writeSaveSlot(localStorage, id, name, imported);
+      refreshSaveSlots();
+      window.alert('Save imported. Select Load beside it when you want to play.');
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : 'Could not import this save file.');
+    }
+  });
+
   q('.menu-resume').addEventListener('click', closeWorldMenu);
   q('.menu-save').addEventListener('click', () => {
     const name = window.prompt('Name this save', sim.state.world.name || 'My world');
