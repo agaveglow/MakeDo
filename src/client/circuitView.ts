@@ -3,10 +3,11 @@ import type { CircuitBoard, CircuitComponent } from '../sim/types';
 import { PALETTE } from './palette';
 
 const COMPONENT_X: Record<CircuitComponent['kind'], number> = {
-  battery: -0.27,
-  switch: -0.09,
-  resistor: 0.09,
-  led: 0.27,
+  battery: -0.32,
+  switch: -0.16,
+  fuse: 0,
+  resistor: 0.16,
+  led: 0.32,
 };
 
 function terminalPosition(part: CircuitComponent, terminal: 0 | 1) {
@@ -43,6 +44,11 @@ function componentMesh(part: CircuitComponent, powered: boolean) {
     lever.position.set(0, part.closed ? 0.085 : 0.07, part.closed ? -0.018 : 0.018);
     lever.rotation.x = part.closed ? -0.25 : 0.25;
     group.add(lever);
+  } else if (part.kind === 'fuse') {
+    addBox(0.095, 0.045, 0.055, part.condition >= 0.1 ? PALETTE.cream : PALETTE.rust, 0.045);
+    const band = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.012, 0.06), material(PALETTE.terracotta));
+    band.position.y = 0.071;
+    group.add(band);
   } else if (part.kind === 'resistor') {
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.105, 8), material(PALETTE.sand));
     body.rotation.z = Math.PI / 2;
