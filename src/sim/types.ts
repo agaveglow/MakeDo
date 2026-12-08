@@ -45,6 +45,10 @@ export interface ConstructionState {
   connections: string[];
   supported: boolean;
   components?: ConstructionSubcomponent[];
+  /** Time spent without structural support; persisted so collapse progresses across saves. */
+  unsupportedSeconds?: number;
+  /** A collapsed piece is non-solid rubble and cannot transmit support. */
+  collapsed?: boolean;
 }
 
 /** A solid block: walls, buildings, wrecks, furniture. Also used for collision. */
