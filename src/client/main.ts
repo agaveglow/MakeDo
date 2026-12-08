@@ -240,9 +240,14 @@ async function start() {
         makeButton('Load', () => {
           const save = readSaveSlot(localStorage, slot.id);
           if (!save) { window.alert('This save could not be read.'); refreshSaveSlots(); return; }
-          suppressExitSave = true;
-          localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-          window.location.reload();
+          try {
+            suppressExitSave = true;
+            localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+            window.location.reload();
+          } catch {
+            suppressExitSave = false;
+            window.alert('The selected save could not be written to the automatic recovery slot.');
+          }
         }),
         makeButton('Rename', () => {
           const name = window.prompt('New save name', slot.name);
