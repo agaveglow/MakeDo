@@ -1608,8 +1608,10 @@ async function start() {
         activeCamera=feedCamera;
         const detections=device.detectedTargets.length?device.detectedTargets.join(', '):'NO MOTION IN VIEW';
         const remote=monitoredRecorderId?sim.state.world.objects.find(o=>o.id===monitoredRecorderId):undefined;
-        cameraFeedLabel.textContent=(remote?'REMOTE CCTV · '+remote.name+' → ':'LIVE CCTV · ')+source.name+' · '+Math.round(device.fieldOfViewDegrees)+'° · REC '+(device.recordings?.length??0)+' · '+detections+' · DRAG PAN/TILT · SCROLL ZOOM · Y HISTORY · '+(remote?'PAGEDOWN NEXT · ':'')+'O EXIT';
-        const history=(device.recordings??[]).slice(-6).reverse();
+        const eventHistory=remote?.deployedRecorder?.recordings?.filter(event=>event.cameraId===source.id)??device.recordings??[];
+        const recordingCount=remote?.deployedRecorder?.recordings?.length??device.recordings?.length??0;
+        cameraFeedLabel.textContent=(remote?'REMOTE CCTV · '+remote.name+' → ':'LIVE CCTV · ')+source.name+' · '+Math.round(device.fieldOfViewDegrees)+'° · REC '+recordingCount+' · '+detections+' · DRAG PAN/TILT · SCROLL ZOOM · Y HISTORY · '+(remote?'PAGEDOWN NEXT · ':'')+'O EXIT';
+        const history=eventHistory.slice(-6).reverse();
         cameraHistoryPanel.textContent='RECENT MOTION EVENTS\\n'+(history.length?history.map(event=>{const day=Math.floor(event.timeHours/24)+1,hour=Math.floor(event.timeHours%24),minute=Math.floor((event.timeHours%1)*60);return 'D'+day+' '+String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+'  '+event.targets.join(', ');}).join('\\n'):'No events recorded');
       }
     }

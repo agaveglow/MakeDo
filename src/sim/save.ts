@@ -127,7 +127,8 @@ function isWorldObject(value: unknown): value is WorldObjectInstance {
         Number.isFinite(d.battery.condition) && d.battery.condition>=0 && d.battery.condition<=1 &&
         Number.isFinite(d.battery.charge) && d.battery.charge>=0 && d.battery.charge<=1 &&
         Array.isArray(d.connections) && d.connections.every(isAssemblyConnection) &&
-        ['offline','fault','online'].includes(d.state) && Number.isFinite(d.networkRangeMetres) && d.networkRangeMetres>=5 && d.networkRangeMetres<=60;
+        ['offline','fault','online'].includes(d.state) && Number.isFinite(d.networkRangeMetres) && d.networkRangeMetres>=5 && d.networkRangeMetres<=60 &&
+        (d.recordings===undefined || (Array.isArray(d.recordings) && d.recordings.length<=128 && d.recordings.every(event=>!!event && typeof event.cameraId==='string' && event.cameraId.length<=120 && Number.isFinite(event.timeHours) && event.timeHours>=0 && Array.isArray(event.targets) && event.targets.length>=1 && event.targets.length<=20 && event.targets.every(target=>typeof target==='string'&&target.length<=80))));
     })()) && (object.deployedRadio === undefined || (() => {
       const radio = object.deployedRadio;
       return !!radio && typeof radio === 'object' &&

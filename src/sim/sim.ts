@@ -198,7 +198,7 @@ export class Sim {
     let n=1,id='';do{id='deployed-recorder:'+this.state.world.seed+':'+n++;}while(this.state.world.objects.some(o=>o.id===id));
     const components=a.components.map(c=>({...structuredClone(c),interfaces:[...c.interfaces],faults:[...c.faults]}));
     const condition=components.reduce((sum,c)=>sum+c.condition,0)/Math.max(1,components.length);
-    const object:WorldObjectInstance={id,x:p.x+Math.sin(p.rot)*0.9,z:p.z+Math.cos(p.rot)*0.9,y:0.55,archetypeId:'networkRecorder',name:a.name||'Network video recorder',family:'security',dimensions:{width:0.38,height:0.16,depth:0.32},condition,damage:[],components,opened:false,dismantled:false,deployedRecorder:{powered:true,battery:{def:battery.def,condition:battery.condition,charge:battery.charge??1},connections:structuredClone(a.connections),state:'online',networkRangeMetres:30}};
+    const object:WorldObjectInstance={id,x:p.x+Math.sin(p.rot)*0.9,z:p.z+Math.cos(p.rot)*0.9,y:0.55,archetypeId:'networkRecorder',name:a.name||'Network video recorder',family:'security',dimensions:{width:0.38,height:0.16,depth:0.32},condition,damage:[],components,opened:false,dismantled:false,deployedRecorder:{powered:true,battery:{def:battery.def,condition:battery.condition,charge:battery.charge??1},connections:structuredClone(a.connections),state:'online',networkRangeMetres:30,recordings:[]}};
     this.state.world.objects.push(object);this.state.player.inventory.parts.splice(bi,1);this.state.deviceAssemblies=this.state.deviceAssemblies.filter(v=>v.id!==assemblyId);
     return{ok:true as const,object,message:'Network video recorder deployed. Online cameras within 30 metres can be monitored through its yard network.'};
   }
@@ -246,6 +246,17 @@ export class Sim {
       const result=simulateNetworkRecorder(assembly),supplied=recorder.battery.charge>0.001&&recorder.battery.condition>=0.2;
       const load=applyBatteryLoad({id:object.id+':battery',kind:'battery',condition:recorder.battery.condition,charge:recorder.battery.charge},result.state==='online'&&supplied?3.5:0.1,hours);
       recorder.battery.charge=load.remainingCharge;recorder.state=supplied?result.state:'offline';
+      if(recorder.state==='online'){
+        recorder.recordings??=[];
+        for(const camera of this.recorderCameras(object.id)){
+          for(const event of camera.deployedCamera?.recordings??[]){
+            const key=event.targets.join('|');
+            if(!recorder.recordings.some(saved=>saved.cameraId===camera.id&&saved.timeHours===event.timeHours&&saved.targets.join('|')===key))
+              recorder.recordings.push({cameraId:camera.id,timeHours:event.timeHours,targets:[...event.targets]});
+          }
+        }
+        if(recorder.recordings.length>128)recorder.recordings.splice(0,recorder.recordings.length-128);
+      }
     }
   }
 

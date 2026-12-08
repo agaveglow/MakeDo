@@ -128,4 +128,4 @@ The starter yard now contains a salvageable network video recorder. Its six reco
 | Display | Processor `video.output` ↔ display `video.input` |
 | Controls | Processor `input.control` ↔ controls `input.control` |
 
-Deploy it with a recovered battery. The recorder consumes power while online and can be switched off, recharged beside the generator and recovered. Approach it and use O / CCTV to open remote monitoring of online cameras within 30 metres. Page Down / NEXT CAM cycles cameras. Camera event history remains stored on each camera and can be reviewed from its feed.
+Deploy it with a recovered battery. The recorder consumes power while online, mirrors camera event metadata into its own 128-event storage history, and can be switched off, recharged beside the generator and recovered. This is timestamped event metadata, not captured video. Approach it and use O / CCTV to open remote monitoring of online cameras within 30 metres. Page Down / NEXT CAM cycles cameras. Camera event history remains stored on each camera and is mirrored to the recorder while online; remote feed history is read from the recorder's copy.
