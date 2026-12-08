@@ -112,11 +112,24 @@ function worldObjectVisual(instance: WorldObjectInstance): THREE.Group {
     addBox(0.045, 0.045, 0.018, 'teal', 0.065, -0.15, 0.235);
     for (let i = 0; i < 5; i++) addBox(0.12, 0.012, 0.012, 'ink', -0.025, 0.07 - i * 0.035, 0.235);
   } else if (instance.archetypeId === 'securityCamera') {
-    addBox(0.13, 0.12, 0.2, 'slate', 0, 0, 0);
-    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.045, 12), new THREE.MeshStandardMaterial({ color: PALETTE.ink, metalness: 0.35, roughness: 0.25 }));
-    lens.rotation.x = Math.PI / 2; lens.position.set(0, 0, 0.12); group.add(lens);
-    addBox(0.09, 0.025, 0.07, 'teal', 0, -0.08, -0.025);
-    addBox(0.035, 0.09, 0.035, 'gritstone', 0, -0.13, -0.025);
+    // Compact outdoor bullet camera: weather hood, barrel, glass lens and adjustable wall mount.
+    addBox(0.145, 0.105, 0.19, 'slate', 0, 0.015, -0.005);
+    addBox(0.13, 0.025, 0.16, 'gritstone', 0, 0.07, -0.015);
+    addBox(0.105, 0.075, 0.12, 'ink', 0, -0.005, 0.055);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.052, 0.105, 16), new THREE.MeshStandardMaterial({ color: PALETTE.slate, metalness: 0.42, roughness: 0.38 }));
+    barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0, 0.105); group.add(barrel);
+    const lensRing = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.012, 16), new THREE.MeshStandardMaterial({ color: PALETTE.gritstone, metalness: 0.7, roughness: 0.22 }));
+    lensRing.rotation.x = Math.PI / 2; lensRing.position.set(0, 0, 0.163); group.add(lensRing);
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.027, 16), new THREE.MeshStandardMaterial({ color: PALETTE.ink, metalness: 0.25, roughness: 0.12 }));
+    lens.position.set(0, 0, 0.17); group.add(lens);
+    for (const x of [-0.044, -0.022, 0, 0.022, 0.044]) {
+      const ir = new THREE.Mesh(new THREE.CircleGeometry(0.006, 8), new THREE.MeshBasicMaterial({ color: PALETTE.teal }));
+      ir.position.set(x, -0.035, 0.169); group.add(ir);
+    }
+    addBox(0.07, 0.035, 0.075, 'teal', 0, -0.075, -0.035);
+    addBox(0.035, 0.09, 0.035, 'gritstone', 0, -0.13, -0.035);
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.025, 12), new THREE.MeshStandardMaterial({ color: PALETTE.ink, metalness: 0.5 }));
+    foot.position.set(0, -0.18, -0.035); group.add(foot);
     if (instance.deployedCamera) {
       const coverage = new THREE.Shape();
       coverage.moveTo(0, 0);
@@ -135,11 +148,29 @@ function worldObjectVisual(instance: WorldObjectInstance): THREE.Group {
       group.add(sector);
     }
   } else if (instance.archetypeId === 'networkRecorder') {
-    addBox(0.38,0.16,0.32,'slate',0,0,0);
-    addBox(0.31,0.095,0.012,'ink',0,0.018,0.168);
-    addBox(0.24,0.052,0.008,'teal',0,0.02,0.177);
-    addBox(0.045,0.045,0.012,'gritstone',0.13,-0.035,0.17);
-    for(let i=0;i<4;i++)addBox(0.018,0.018,0.008,'cream',-0.11+i*0.055,-0.045,0.17);
+    // Low-profile desktop NVR: metal chassis, front drive bay, status display and real port-like details.
+    addBox(0.39, 0.17, 0.33, 'ink', 0, -0.005, 0);
+    addBox(0.375, 0.135, 0.31, 'slate', 0, 0.012, 0);
+    addBox(0.34, 0.012, 0.29, 'gritstone', 0, 0.085, 0);
+    // Front face and removable hard-drive caddy.
+    addBox(0.34, 0.105, 0.014, 'ink', 0, 0.005, 0.166);
+    addBox(0.19, 0.067, 0.009, 'slate', -0.065, 0.015, 0.176);
+    addBox(0.145, 0.038, 0.006, 'ink', -0.065, 0.015, 0.182);
+    addBox(0.11, 0.008, 0.006, 'gritstone', -0.065, -0.002, 0.186);
+    // Status screen, drive activity LED and power button.
+    addBox(0.075, 0.025, 0.008, 'teal', 0.085, 0.035, 0.177);
+    addBox(0.018, 0.018, 0.009, 'cream', 0.145, -0.025, 0.177);
+    const powerButton = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.009, 12), new THREE.MeshStandardMaterial({ color: PALETTE.gritstone, metalness: 0.35 }));
+    powerButton.rotation.x = Math.PI / 2; powerButton.position.set(0.085, -0.025, 0.18); group.add(powerButton);
+    // Top ventilation slots.
+    for (let i = 0; i < 7; i++) addBox(0.008, 0.004, 0.17, 'ink', -0.145 + i * 0.045, 0.094, -0.005);
+    // Rear Ethernet and power sockets make the device read as network hardware from either side.
+    for (let i = 0; i < 2; i++) {
+      addBox(0.035, 0.027, 0.009, 'ink', -0.105 + i * 0.055, 0.018, -0.168);
+      addBox(0.021, 0.014, 0.004, 'teal', -0.105 + i * 0.055, 0.018, -0.174);
+    }
+    addBox(0.04, 0.025, 0.009, 'ink', 0.105, 0.018, -0.168);
+    for (let i = 0; i < 4; i++) addBox(0.012, 0.018, 0.004, 'gritstone', -0.135 + i * 0.035, -0.045, 0.177);
   } else {
     addBox(instance.dimensions.width, instance.dimensions.height, instance.dimensions.depth, 'slate', 0, 0, 0);
   }
