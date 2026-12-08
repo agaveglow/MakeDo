@@ -32,7 +32,7 @@ Open the Vite URL shown in the terminal, normally `http://localhost:5173/`.
 | Space | Handbrake |
 | Escape | Open world management |
 
-Use **MENU → Open workbench** to open the recovered-component assembly panel.
+Walk to the separate **device assembly workbench** near the tool wall and press **E**. The workbench panel opens automatically. You can also open it from MENU → Open workbench.
 
 ## Suggested playtest route
 
@@ -40,7 +40,7 @@ Use **MENU → Open workbench** to open the recovered-component assembly panel.
 2. Open the portable radio with E. Recover its components one at a time with F.
 3. Repeat with the cordless drill, desktop computer and security camera.
 4. Run a local survey with V and check that the scan reports componentised objects and their materials.
-5. Open MENU → Open workbench.
+5. Walk to the separate device assembly workbench near the tool wall and press E.
 6. Add the radio receiver board, speaker, aerial, controls, battery contacts and casing to one assembly.
 7. Connect the radio parts using the guide below.
 8. Run component diagnostics and validate the assembly. A clean structural result is not an operational test.
