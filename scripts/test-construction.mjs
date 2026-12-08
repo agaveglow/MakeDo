@@ -5,7 +5,8 @@ const server = await createServer({ configFile: false, logLevel: 'error', server
 try {
   const { CONSTRUCTION_PIECES, checkConstructionPlacement, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent } =
     await server.ssrLoadModule('/src/sim/construction.ts');
-  const world = {
+  const { buildBlockVisual } = await server.ssrLoadModule('/src/client/worldView.ts');
+const world = {
     bounds: { minX: -20, maxX: 20, minZ: -20, maxZ: 20 },
     blocks: [], vehicles: [],
   };
@@ -85,7 +86,21 @@ try {
 
 
 
-  console.log('Construction tests passed: catalogue, rotated placement, boundaries, overlap, player clearance, attachment links, condition damage, subcomponent condition, material-specific repair, support propagation, floor collision and dismantle refunds.');
+  // Built pieces render as separate, inspectable meshes rather than a single placeholder box.
+  for (const kind of ['timber-wall', 'timber-floor', 'timber-post', 'scrap-panel']) {
+    const piece = createConstructionBlock('player-build:' + kind + ':visual:1', kind, 0, 0, 0);
+    const visual = buildBlockVisual(piece);
+    const renderedParts: string[] = [];
+    visual.traverse((object) => {
+      if (object.userData.constructionComponentId) renderedParts.push(object.userData.constructionComponentId);
+    });
+    assert.ok(renderedParts.length > 1, kind + ' should render multiple physical subcomponents');
+    for (const part of piece.construction.components ?? []) {
+      assert.ok(renderedParts.includes(part.id), kind + ' should render ' + part.id);
+    }
+  }
+
+  console.log('Construction tests passed: catalogue, rotated placement, boundaries, overlap, player clearance, attachment links, condition damage, subcomponent condition, material-specific repair, support propagation, physical subcomponent rendering, floor collision and dismantle refunds.');
 } finally {
   await server.close();
 }
