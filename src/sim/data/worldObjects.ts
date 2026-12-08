@@ -103,6 +103,8 @@ export interface WorldObjectInstance {
   };
   deployedCamera?: { yaw:number; pitch?:number; powered:boolean; battery:{def:PartId;condition:number;charge:number}; connections:Array<{id:string;a:{componentId:string;interfaceId:string};b:{componentId:string;interfaceId:string}}> ; state:'offline'|'fault'|'online'; detectedTargets:string[]; detectionCount:number; rangeMetres:number; fieldOfViewDegrees:number; recordings?:Array<{timeHours:number;targets:string[]}> };
   deployedRecorder?: { powered:boolean; battery:{def:PartId;condition:number;charge:number}; connections:Array<{id:string;a:{componentId:string;interfaceId:string};b:{componentId:string;interfaceId:string}}> ; state:'offline'|'fault'|'online'; networkRangeMetres:number; recordings?:Array<{cameraId:string;timeHours:number;targets:string[]}> };
+  /** Powered yard switch with an experimental wireless bridge for improvised mesh links. */
+  deployedSwitch?: { powered:boolean; state:'offline'|'fault'|'online'; relayRangeMetres:number; portCount:number };
 }
 
 const component = (
@@ -199,6 +201,22 @@ export const WORLD_OBJECTS: Record<string, WorldObjectArchetype> = {
       { slot: 'network-interface', required: true, options: [component('nvr-ethernet-interface', 'Recorder Ethernet interface', 'copper', ['data.ethernet', 'power.poe'], [0.2, 1], ['damaged port', 'failed magnetics'])] },
       { slot: 'display', required: true, options: [component('nvr-display-panel', 'Recorder display panel', 'glass', ['video.input'], [0.2, 1], ['cracked panel', 'backlight fault'])] },
       { slot: 'controls', required: true, options: [component('nvr-control-panel', 'Recorder control panel', 'plastic', ['input.control'], [0.2, 1], ['stuck button', 'damaged control board'])] },
+    ],
+  },
+  networkSwitch: {
+    id: 'networkSwitch',
+    name: 'Eight-port network switch',
+    family: 'security',
+    description: 'A rugged eight-port Ethernet switch with an experimental wireless bridge module.',
+    dimensions: { width: 0.32, height: 0.075, depth: 0.19 },
+    materials: ['steel', 'aluminium', 'plastic', 'copper', 'circuit-board'],
+    possibleDamage: ['crushed RJ45 port', 'failed bridge radio', 'burnt power stage', 'corroded board'],
+    components: [
+      { slot: 'chassis', required: true, options: [component('switch-steel-chassis', 'Network switch chassis', 'steel', ['mounting.frame'], [0.3, 1], ['bent case', 'broken mounting ear'])] },
+      { slot: 'controller', required: true, options: [component('switch-controller-board', 'Switch controller board', 'circuit-board', ['power.dc', 'data.bus'], [0.2, 1], ['failed controller', 'corroded trace'])] },
+      { slot: 'port-bank', required: true, options: [component('switch-eight-port-bank', 'Eight-port Ethernet bank', 'copper', ['data.ethernet', 'data.bus'], [0.2, 1], ['damaged port', 'failed magnetics'])] },
+      { slot: 'bridge-radio', required: true, options: [component('switch-mesh-bridge', 'Experimental mesh bridge module', 'circuit-board', ['data.bus', 'signal.transmit', 'signal.receive'], [0.15, 1], ['unstable oscillator', 'RF amplifier fault'])] },
+      { slot: 'power-stage', required: true, options: [component('switch-power-stage', 'DC power regulation stage', 'circuit-board', ['power.dc', 'power.input'], [0.2, 1], ['failed regulator', 'burnt capacitor'])] },
     ],
   },
   fieldSidearm: {
