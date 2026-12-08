@@ -59,7 +59,7 @@ try {
     { componentId: powerModule.id, interfaceId: 'power.dc' });
   assert.deepEqual(result.issues, []);
   assembly = result.assembly;
-  assert.equal(assembly.connections.length, 1);
+  assert.equal(assembly.connections.length, 2);
   assert.equal(validateDeviceAssembly(assembly).some((issue) => issue.includes('disconnected')), true);
 
   assembly = removeAssemblyComponent(assembly, 'speaker');
