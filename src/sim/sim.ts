@@ -125,15 +125,19 @@ export class Sim {
     const spec = CONSTRUCTION_PIECES[kind];
     const inventory = this.state.player.inventory;
     if (inventory[spec.material] < spec.cost) return { ok: false, message: 'Not enough ' + spec.material + ': ' + spec.cost + ' required, ' + inventory[spec.material] + ' available.' };
-    const sequence = this.state.world.blocks.filter((block) => block.id.startsWith('player-build:')).length + 1;
-    const id = 'player-build:' + kind + ':' + this.state.world.seed + ':' + sequence;
+    let sequence = 1;
+    let id = '';
+    do {
+      id = 'player-build:' + kind + ':' + this.state.world.seed + ':' + sequence;
+      sequence++;
+    } while (this.state.world.blocks.some((existing) => existing.id === id));
     const block = createConstructionBlock(id, kind, x, z, rot);
     const check = checkConstructionPlacement(this.state.world, block, this.state.player);
     if (!check.ok) return { ok: false, message: check.reason ?? 'That position is not suitable.' };
     inventory[spec.material] -= spec.cost;
     this.state.world.blocks.push(block);
     this.statics = buildStaticColliders(this.state.world);
-    this.physics.addConstructionBlock(id, { x, z, hw: block.w / 2, hd: block.d / 2, rot });
+    if (block.solid !== false) this.physics.addConstructionBlock(id, { x, z, hw: block.w / 2, hd: block.d / 2, rot });
     return { ok: true, message: spec.label + ' placed · ' + spec.cost + ' ' + spec.material + ' used.', block };
   }
 
