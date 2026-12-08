@@ -221,7 +221,15 @@ export class Sim {
     if (!nearest || nearest.distance > maxDistance) return { ok: false as const, message: 'No player-built piece is close enough to inspect.' };
     const block = nearest.block;
     const parts = block.construction?.components ?? [];
-    const lines = parts.map((part) => part.label + ': ' + (part.installed === false ? 'REMOVED' : part.condition + '%') + ' · material: ' + part.material);
+    const lines = parts.map((part) => {
+      const peers = block.construction?.memberConnections?.[part.id] ?? [];
+      const joints = peers.length ? ' · joints: ' + peers.map((peer) => {
+        const split = peer.lastIndexOf(':');
+        return peer.slice(0, split) + ' [' + peer.slice(split + 1) + ']';
+      }).join(', ') : '';
+      return part.label + ': ' + (part.installed === false ? 'REMOVED' : part.condition + '%') +
+        ' · material: ' + part.material + joints;
+    });
     const overall = block.construction?.condition ?? 100;
     const collapsed = block.construction?.collapsed ?? false;
     return {
@@ -232,6 +240,7 @@ export class Sim {
       components: parts.map((part) => ({ ...part })),
       message: 'Construction condition ' + Math.round(overall) + '% · ' +
         (collapsed ? 'COLLAPSED · rubble' : ((block.construction?.supported ?? true) ? 'supported' : 'UNSUPPORTED')) +
+        ' · ' + (block.construction?.connections?.length ?? 0) + ' attached piece(s)' +
         (lines.length ? '\n' + lines.join('\n') : '\nLegacy piece: subcomponent data will be created on first repair.'),
     };
   }
