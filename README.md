@@ -2,7 +2,7 @@
 
 MakeDo is a first-person survival-crafting and engineering sandbox built around vehicle repair, salvage, construction, electronics, improvised devices and eventually running a workshop business. The current prototype has a playable authored Graft yard/street and a separate Moorland Service Depot preset. It includes modular vehicle repair and driving, physical salvage, construction, electronics and generator simulation, recovered-component assembly, deployable radios and security devices, CCTV networking, surveying, regional reconstruction planning, interactive NPC conversations, save slots and data-only mods.
 
-**Development status:** the engineering/device layer has advanced faster than the surrounding world, NPC services, economy, missions and survival progression. NPCs now have short contextual conversations on both maps, but they do not yet offer functional services or jobs. The next milestone is a whole-project catch-up pass, not a declared playtest-ready release. See the [whole-project review and catch-up plan](docs/whole-project-review-and-catch-up-plan.md) before treating any historical milestone checklist as current.
+**Development status:** the engineering/device layer has advanced faster than the surrounding world, NPC services, economy, missions and survival progression. NPCs now have short contextual conversations on both maps, and Nell offers a persistent first recovery contract. The wider customer-service and garage economy remains unfinished. The next milestone is a whole-project catch-up pass, not a declared playtest-ready release. See the [whole-project review and catch-up plan](docs/whole-project-review-and-catch-up-plan.md) before treating any historical milestone checklist as current.
 
 ## Run it
 
@@ -94,7 +94,7 @@ Collect timber and scrap from salvage piles before building. Dismantling returns
 
 ### Wreck salvage
 
-Stand beside a wreck and press **F** to recover one component at a time. Available wheels, engines, gearboxes and body shells are recovered before small service parts. Wheel recovery retains the original corner position. Batteries, exhaust sections, brake pads and calipers keep their condition data. Stripped wrecks retain their missing-component state in the current v10 local save. At the workbench, fit or swap recovered modules and service parts onto your player-owned rig.
+Stand beside a wreck and press **F** to recover one component at a time. Available wheels, engines, gearboxes and body shells are recovered before small service parts. Wheel recovery retains the original corner position. Batteries, exhaust sections, brake pads and calipers keep their condition data. Stripped wrecks retain their missing-component state in the current v11 local save. At the workbench, fit or swap recovered modules and service parts onto your player-owned rig.
 
 ### World management and surveying
 
