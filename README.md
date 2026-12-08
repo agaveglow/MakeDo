@@ -60,7 +60,7 @@ See [the electronics and generator playtest checklist](docs/electronics-playtest
 
 ### Recovered-component workbench
 
-Open **MENU → Open workbench** to create multiple named device assembly drafts. Move recovered parts from inventory into a build, connect compatible interfaces, run component diagnostics, return parts to inventory, and validate structural readiness. Assembly drafts are included in v8 automatic and named saves. The current starter radio components support a complete connected structural radio assembly; reception and audio behaviour are not simulated yet.
+Use the dedicated physical device assembly workbench in the yard (press **E** nearby), or open it from the menu, to create multiple named device assembly drafts. Move recovered parts from inventory into a build, connect compatible interfaces, run component diagnostics, return parts to inventory, and validate structural readiness. Assembly drafts are included in v8 automatic and named saves. The current starter radio components support a complete connected structural radio assembly; reception and audio behaviour are not simulated yet.
 
 ### Wreck salvage
 
