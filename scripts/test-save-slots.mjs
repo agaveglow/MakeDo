@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'vite';
+
+class MemoryStorage {
+  data = new Map();
+  get length() { return this.data.size; }
+  key(index) { return [...this.data.keys()][index] ?? null; }
+  getItem(key) { return this.data.get(key) ?? null; }
+  setItem(key, value) { this.data.set(key, value); }
+  removeItem(key) { this.data.delete(key); }
+}
+
+const server = await createServer({ configFile: false, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
+try {
+  const { Sim } = await server.ssrLoadModule('/src/sim/sim.ts');
+  const { createSave } = await server.ssrLoadModule('/src/sim/save.ts');
+  const { listSaveSlots, writeSaveSlot, readSaveSlot, renameSaveSlot, deleteSaveSlot } = await server.ssrLoadModule('/src/sim/saveSlots.ts');
+  const storage = new MemoryStorage();
+  const sim = await Sim.create(90210);
+  const save = createSave(sim.state, '2026-12-08T12:00:00.000Z');
+
+  const first = writeSaveSlot(storage, 'slot-a', 'First world', save);
+  assert.equal(first.name, 'First world');
+  assert.equal(first.seed, 90210);
+  assert.equal(listSaveSlots(storage).length, 1);
+  const loaded = readSaveSlot(storage, 'slot-a');
+  assert.ok(loaded);
+  assert.equal(loaded.state.world.seed, 90210);
+  assert.equal(loaded.state.world.objects[0].id, 'yard-radio-001');
+
+  assert.equal(renameSaveSlot(storage, 'slot-a', 'Workshop world').name, 'Workshop world');
+  assert.equal(listSaveSlots(storage)[0].name, 'Workshop world');
+  assert.equal(deleteSaveSlot(storage, 'slot-a'), true);
+  assert.equal(readSaveSlot(storage, 'slot-a'), undefined);
+  assert.equal(deleteSaveSlot(storage, 'slot-a'), false);
+  assert.throws(() => writeSaveSlot(storage, '../bad', 'Bad ID', save), /Invalid save slot ID/);
+  assert.throws(() => writeSaveSlot(storage, 'slot-b', '   ', save), /Save slot name/);
+
+  storage.setItem('makedo.slot.v1.broken', '{not-json');
+  assert.equal(listSaveSlots(storage).length, 0, 'malformed slot data must not appear as a valid save');
+  console.log('Save slot checks passed: create, list, load, metadata, rename, delete, ID/name validation and malformed-data rejection.');
+} finally {
+  await server.close();
+}
