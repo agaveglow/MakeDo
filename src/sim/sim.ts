@@ -12,7 +12,7 @@ import { Physics, bodyYaw, initPhysics } from './physics';
 import type { Action, GameState, Hint, Place, SalvagePile, Station, Vehicle } from './types';
 import { generateWorld } from './world/generate';
 import { createSurveyTargets, HAND_SCANNER, performSurvey } from './survey';
-import { checkConstructionPlacement, CONSTRUCTION_PIECES, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, type ConstructionPieceKind } from './construction';
+import { checkConstructionPlacement, CONSTRUCTION_PIECES, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent as repairConstructionSubcomponent, type ConstructionPieceKind } from './construction';
 
 export const RULES = {
   walkSpeed: 3.4, // m/s
@@ -171,12 +171,29 @@ export class Sim {
   }
 
   /** Apply wear or impact damage to a specific player-built component. */
-  damageConstruction(id: string, amount: number) {
+  damageConstruction(id: string, amount: number, componentId?: string) {
     const block = this.state.world.blocks.find((candidate) => candidate.id === id && constructionKindFromId(candidate.id));
     if (!block) return { ok: false as const, message: 'Player-built component not found.' };
-    const condition = damageConstruction(block, amount);
+    const condition = damageConstruction(block, amount, componentId);
     refreshConstructionConnections(this.state.world.blocks);
     return { ok: true as const, condition, message: 'Component condition: ' + condition + '%. ' + (condition < 20 ? 'Structural support compromised.' : ' ') };
+  }
+
+  /** Repair one named subcomponent, charging its own material rather than the whole piece's material. */
+  repairConstructionSubcomponent(id: string, componentId: string) {
+    const block = this.state.world.blocks.find((candidate) => candidate.id === id && constructionKindFromId(candidate.id));
+    if (!block) return { ok: false as const, message: 'Player-built component not found.' };
+    const part = block.construction?.components?.find((candidate) => candidate.id === componentId);
+    if (!part) return { ok: false as const, message: 'Subcomponent not found.' };
+    if (part.condition >= 100) return { ok: false as const, message: 'That subcomponent is already in good condition.' };
+    if (this.state.player.inventory[part.material] < 1) {
+      return { ok: false as const, message: 'Need 1 ' + part.material + ' to repair ' + part.label + '.' };
+    }
+    const result = repairConstructionSubcomponent(block, componentId);
+    if (!result.ok || !result.material) return { ok: false as const, message: result.reason ?? 'Repair unavailable.' };
+    this.state.player.inventory[result.material] -= 1;
+    refreshConstructionConnections(this.state.world.blocks);
+    return { ok: true as const, condition: result.condition, message: 'Repaired ' + part.label + ' to ' + result.condition + '% · used 1 ' + result.material + '.' };
   }
 
   /** Repair the nearest damaged component using one unit of its original material. */
