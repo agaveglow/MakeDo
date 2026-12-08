@@ -62,7 +62,7 @@ export function testCircuit(board: CircuitBoard, testedAt: number): CircuitTestR
   const resistor = get('resistor');
   const led = get('led');
   if (!battery || !toggle || !fuse || !resistor || !led || board.components.length !== 5) {
-    return { status: 'incomplete', message: 'Board incomplete: fit a battery, switch, resistor and LED', voltage: 0, testedAt };
+    return { status: 'incomplete', message: 'Board incomplete: fit a battery, switch, fuse, resistor and LED', voltage: 0, testedAt };
   }
   const terminalUsed = (id: string, terminal: 0 | 1) => board.connections.some((wire) =>
     (wire.a.componentId === id && wire.a.terminal === terminal) ||
