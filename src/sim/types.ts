@@ -177,6 +177,8 @@ export interface Inventory {
   scrap: number;
   timber: number;
   components: number;
+  /** Recovered vehicle parts, ready to inspect and fit at a later workbench. */
+  parts: PartRef[];
 }
 
 export interface World {
@@ -247,11 +249,13 @@ export type Action =
     }
   /** Use whatever is in reach: get in or out of a vehicle (more later). */
   | { type: 'interact' }
+  /** Strip a reusable small part from a nearby wreck. */
+  | { type: 'inspect' }
   /** Hook up or unhook the tow rope. */
   | { type: 'tow' };
 
 /** What a key would do right now, for the HUD prompts. */
 export interface Hint {
-  control: 'interact' | 'tow';
+  control: 'interact' | 'inspect' | 'tow';
   text: string;
 }
