@@ -5,6 +5,7 @@
 import { buildStaticColliders, distanceToBox, resolveCircle, vehicleBox, type Box } from './collision';
 import { canDrive, canRoll, canStart, frameDef, rigProblems, rigStats, wheelDef } from './rig';
 import { MODULES, PARTS } from './data/modules';
+import type { WorldObjectInstance } from './data/worldObjects';
 import { CIRCUIT_BUILD_ORDER, CIRCUIT_COMPONENTS, connectCircuitComponents, newCircuitBoard, testCircuit } from './data/electronics';
 import { advanceGenerator } from './data/generator';
 import { Physics, bodyYaw, initPhysics } from './physics';
@@ -86,11 +87,13 @@ export class Sim {
     const world = savedState?.world ?? generateWorld(seed);
     this.state = savedState ?? {
       world,
-      player: { x: world.spawn.x, z: world.spawn.z, rot: world.spawn.rot, speed: 0, inventory: { scrap: 0, timber: 0, components: 0, fuel: 0, parts: [], modules: [] } },
+      player: { x: world.spawn.x, z: world.spawn.z, rot: world.spawn.rot, speed: 0, inventory: { scrap: 0, timber: 0, components: 0, fuel: 0, parts: [], modules: [], recoveredComponents: [] } },
       clock: RULES.startHour,
       circuit: newCircuitBoard(),
       generator: { running: false, fuelHours: 0 },
     };
+    this.state.world.objects ??= [];
+    this.state.player.inventory.recoveredComponents ??= [];
     this.state.circuit ??= newCircuitBoard();
     this.state.generator ??= { running: false, fuelHours: 0 };
     this.statics = buildStaticColliders(world);
@@ -342,6 +345,11 @@ export class Sim {
   private interact() {
     const p = this.state.player;
     if (!p.inVehicle) {
+      const object = this.nearestWorldObject();
+      if (object) {
+        object.opened = !object.opened;
+        return;
+      }
       const pile = this.nearestSalvage();
       if (pile) {
         // Salvage is handled piece by piece: each interaction is a deliberate
@@ -663,6 +671,16 @@ export class Sim {
   private stripWreckPart() {
     const p = this.state.player;
     if (p.inVehicle) return;
+    const object = this.nearestWorldObject();
+    if (object?.opened) {
+      const component = object.components.find((part) => !part.recovered);
+      if (component) {
+        component.recovered = true;
+        p.inventory.recoveredComponents.push({ ...component, interfaces: [...component.interfaces], faults: [...component.faults] });
+        object.dismantled = object.components.every((part) => part.recovered);
+      }
+      return;
+    }
     if (this.testElectronicsBench()) return;
     const wreck = this.nearestWreck();
     if (!wreck) return;
@@ -709,6 +727,19 @@ export class Sim {
     return best;
   }
 
+  /** Nearest intact or partially dismantled world object within reach. */
+  private nearestWorldObject(): WorldObjectInstance | undefined {
+    const p = this.state.player;
+    let best: WorldObjectInstance | undefined;
+    let bestD = 1.7;
+    for (const object of this.state.world.objects ?? []) {
+      if (object.dismantled) continue;
+      const d = Math.hypot(p.x - object.x, p.z - object.z);
+      if (d < bestD) { best = object; bestD = d; }
+    }
+    return best;
+  }
+
   /** Nearest uncollected resource pile within arm's reach. */
   private nearestSalvage() {
     const p = this.state.player;
@@ -746,6 +777,13 @@ export class Sim {
     const out: Hint[] = [];
     const p = this.state.player;
     if (!p.inVehicle) {
+      const object = this.nearestWorldObject();
+      if (object) {
+        const next = object.components.find((part) => !part.recovered);
+        out.push({ control: 'interact', text: object.opened ? `Close ${object.name}` : `Open ${object.name} for inspection` });
+        if (object.opened) out.push({ control: 'inspect', text: next ? `Recover ${next.name} (${Math.round(next.condition * 100)}% condition)` : `${object.name} is fully dismantled` });
+        return out;
+      }
       const pile = this.nearestSalvage();
       if (pile) {
         out.push({
