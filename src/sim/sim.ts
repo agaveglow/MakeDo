@@ -70,14 +70,14 @@ export class Sim {
   private time = 0;
 
   /** Make a new game from a seed. Async because the physics engine has to load. */
-  static async create(seed: number): Promise<Sim> {
+  static async create(seed: number, savedState?: GameState): Promise<Sim> {
     await initPhysics();
-    return new Sim(seed);
+    return new Sim(seed, savedState);
   }
 
-  private constructor(seed: number) {
-    const world = generateWorld(seed);
-    this.state = {
+  private constructor(seed: number, savedState?: GameState) {
+    const world = savedState?.world ?? generateWorld(seed);
+    this.state = savedState ?? {
       world,
       player: { x: world.spawn.x, z: world.spawn.z, rot: world.spawn.rot, speed: 0 },
       clock: RULES.startHour,
