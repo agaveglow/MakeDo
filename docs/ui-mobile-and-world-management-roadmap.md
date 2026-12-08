@@ -1,0 +1,91 @@
+# MakeDo UI, mobile and world-management roadmap
+
+This is a planned feature list, not a claim that these systems are already implemented. Keep it aligned with the playable milestone and update it as features land.
+
+## Current verified position
+
+- The current client is a Vite/Three.js browser game.
+- The active development branch has keyboard and mouse input in `src/client/input.ts`.
+- The current menu is an in-game world-management panel in `src/client/main.ts`, with Continue, Save current world, New world, Open workbench and named save-slot actions.
+- The README documents keyboard/mouse controls. The active branch's input handler does not currently implement touch events, a virtual joystick, touch camera gestures or on-screen gameplay buttons. Do not describe mobile controls as available until verified on a real phone.
+- Named saves and the automatic recovery save use browser local storage on the current device/browser. They do not sync between devices.
+- There is no verified main title/loading flow, PWA install flow or mod manager yet.
+
+## Target experience
+
+Build one coherent interface system shared by the title screen, loading flow, pause menu and in-game world menu. It should work with mouse/keyboard, touch and eventually gamepad, while keeping simulation rules out of the UI layer.
+
+### 1. Main title and loading flow
+
+- Branded MakeDo title screen.
+- New Game, Continue, Load Game, Mods, Settings and Credits/Exit entries as appropriate to platform.
+- Clear loading state with progress stages, status text and recovery from load errors.
+- New Game flow: world name, world seed, map/world-generation options and starting scenario when those systems exist.
+- Confirm destructive actions and warn before replacing or deleting saves.
+- Return to title without accidentally overwriting the active world.
+
+### 2. Shared in-game and pause menu
+
+- Reuse the same visual language, navigation components, buttons, panels and modal patterns across title and in-game screens.
+- In-game menu opens with Escape on desktop and a dedicated touch/menu button on mobile.
+- Pause simulation while the pause menu is open in single-player. Make the pause policy explicit if multiplayer is introduced.
+- Resume, Save, Load, New World, Mods, Settings, Controls and Return to Title.
+- Save/load screens show world name, seed, play time, last saved time and version/migration status where available.
+- Ask for confirmation before loading another world or returning to title with unsaved progress.
+- Keep the existing workbench accessible without making it part of the global pause/menu navigation.
+
+### 3. World and save management
+
+- New world creation with deterministic seed and configurable generation options.
+- Multiple named save slots, duplicate, rename, delete and load.
+- Clear distinction between automatic recovery and named saves.
+- Import/export world saves so players can move worlds between PC and phone.
+- Validate save version and mod dependencies before loading; provide useful migration and missing-content messages.
+- Cloud or account-based sync is a later feature, not assumed by browser local storage.
+
+### 4. Mod browser and loader
+
+- Mod library screen with installed, available, enabled and disabled states.
+- Load, enable, disable and unload mods; show dependencies, conflicts, version compatibility and load order.
+- Mod metadata: unique ID, name, author, version, description, supported game version and dependencies.
+- Per-world mod list, so loading a world restores the mod set it was created with.
+- Warn when a save needs a missing or incompatible mod; never silently discard unknown mod data.
+- Start with a safe, documented data/content mod format. Do not execute arbitrary downloaded JavaScript as a mod.
+- Add curated local mod installation/import first; online discovery and distribution can follow once security and compatibility rules are defined.
+
+### 5. Mobile controls and installability
+
+- First verify the current build on an actual Android/iOS browser; do not assume mobile controls exist based on responsive layout alone.
+- Touch movement joystick with dead-zone and adjustable size/position.
+- Touch-drag camera look, with a separate look region so movement and camera input do not fight.
+- Context-sensitive Interact, Inspect, Survey, Build and Menu buttons.
+- Driving mode controls: throttle, brake/reverse, steering and handbrake, with a layout that does not obscure the vehicle or HUD.
+- Construction controls adapted for touch: select piece, rotate, place, inspect, repair and dismantle.
+- Prevent browser gestures/scrolling from stealing active game input while retaining accessible menu scrolling.
+- Settings for left/right-handed layout, control opacity/size, sensitivity and button placement.
+- PWA manifest, icons, install prompt guidance, offline asset caching and an update flow. Clearly explain that local saves are browser/device-specific unless export/sync is added.
+
+### 6. Accessibility and input parity
+
+- Shared action mapping so keyboard, touch and gamepad call the same game actions.
+- Remappable controls and configurable touch layouts.
+- Scalable UI, readable contrast, focus states, subtitles/text options and non-colour-only status indicators.
+- Ensure menu navigation works without a mouse.
+
+## Suggested implementation order
+
+1. Audit the actual phone experience and input path; implement missing touch controls rather than duplicating controls that may already exist elsewhere.
+2. Extract shared UI primitives and a central screen/state controller.
+3. Add title screen, loading state and New Game / Continue / Load Game flows.
+4. Make the in-game menu a true pause menu with safe save/load/new-world transitions.
+5. Add world export/import and robust save compatibility messaging.
+6. Design and implement the safe mod manifest/content format, then the mod manager and per-world mod dependencies.
+7. Add PWA install/offline support after touch interaction and save behaviour are stable.
+
+## Acceptance criteria for the mobile playtest
+
+- A player can start a new world, continue or load a named save using touch only.
+- Player can walk, look, interact, inspect, drive and use basic construction without a keyboard or mouse.
+- Menu opens reliably, pauses the single-player simulation, and resumes without losing input focus.
+- Save/load/new-world actions clearly identify the target world and require confirmation when progress could be lost.
+- Game can be installed from the browser as a PWA once that phase is complete, and its save limitations are explained.
