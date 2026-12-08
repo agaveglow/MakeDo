@@ -34,3 +34,8 @@ Until the repair is built, you can fix the van from the browser console (F12) to
 - `src/client/`: the 3D view, controls and HUD. `rigView.ts` draws a rig from its parts; `palette.ts` holds the Clear Line colours and time of day.
 
 For testing in the browser console: `__makedo.sim.state` shows the game state, `__makedo.look(yaw, pitch)` turns the camera.
+
+
+### Wreck salvage
+
+Stand beside a wreck and press **F** to strip one recoverable small part. Batteries, exhaust sections, brake pads and calipers are recovered with their condition data intact and added to the parts count in the HUD. Each part can only be removed once; stripped wrecks retain their missing-part state in the version 3 local save. Recovered parts are groundwork for the later workbench fitting system.
