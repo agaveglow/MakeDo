@@ -1,5 +1,8 @@
 # MakeDo 0.4 — Functional Devices & Physical Deployment
 
+> **Current status: catch-up milestone in progress.** Functional devices and network infrastructure have expanded, but the project is not yet declared ready for its next major playtest. The authoritative gap analysis and priorities are in [the whole-project review](whole-project-review-and-catch-up-plan.md). The playtest checklist is a test plan, not a completion certificate.
+
+
 ## Goal
 
 Move recovered-component assemblies from saved workshop drafts into working, deployable world objects. Preserve the simulation/rendering boundary: device behaviour belongs in `src/sim/`; the client presents controls, feedback and world interaction.
