@@ -144,3 +144,18 @@ The mesh traversal is now isolated from the recorder implementation. A source ad
 
 
 Switch playtest: approach the starter-yard switch and confirm the eight-port hardware and bridge antenna are visible. Interact once to power it down, then again to open its housing. Inspect recovers one component at a time; the bridge stays offline while open or incomplete. Interact again to close and test the switch. With a camera outside recorder range but within 18 m of the switch, verify that the remote recorder sees it only while the switch bridge is online. Save and reload to confirm the switch power state persists.
+
+
+### Physical Ethernet patch leads
+
+Both map presets now contain recoverable Ethernet cable coils. Each pickup adds one 25 m patch lead to the player's inventory. The shared world-management menu includes a physical network panel: select two deployed network devices, choose a free port on each, and install a cable. The simulation validates device types, port ranges, occupied ports and cable length. Unplugging a lead returns it to inventory. Cable runs are rendered between their endpoint devices and persist in save version 10.
+
+The recorder's network graph now combines wireless reachability with explicit cable adjacency. A powered switch can forward traffic between wired ports and its experimental wireless bridge; cameras can be wired directly to a switch or recorder. A cable with condition below 20% is treated as disconnected by the topology resolver. The current UI supports installation and removal; automated wear, deliberate cable damage and repair tools remain future work.
+
+Playtest: collect Ethernet coils near the starter-yard switch, open MENU → Physical network, and connect the recorder to the switch and a remote camera to a second switch port. Check that the selected ports become occupied, the cable appears in the world, and remote CCTV can reach the camera even when the recorder and camera are outside direct wireless range. Unplug the camera lead and confirm the feed disappears; reconnect it and confirm the route returns. Save and reload to verify the cable topology and remaining lead count persist.
+
+### Shared world menu and new-world flow
+
+The title screen and in-game pause menu use the same world-management panel. It contains named save slots, import/export, the local JSON mod library and the network manager. The title screen retains Continue, Load game and New game entry points; Escape opens the same panel during play. The boot screen remains the initial loading state.
+
+New world creation now uses an in-menu generator panel rather than sequential browser prompts. Choose Garage Street or Moorland Service Depot, enter a reproducible seed or randomise one, and confirm generation. Named save slots remain intact while the automatic recovery world is replaced. Existing touch controls and their action mappings are retained; no duplicate mobile control layer was added.
