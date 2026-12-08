@@ -43,7 +43,7 @@ Walk to the separate **device assembly workbench** near the tool wall and press 
 5. Walk to the separate device assembly workbench near the tool wall and press E.
 6. Add the radio receiver board, speaker, aerial, controls, battery contacts and casing to one assembly.
 7. Connect the radio parts using the guide below.
-8. Run component diagnostics and validate the assembly. A clean structural result is not an operational test.
+8. Run component diagnostics, then run structural bench tests and validate the assembly. A clean structural/continuity result is not an operational test.
 9. Return one component to inventory. Confirm its connections are removed and it can be added to another project.
 10. Create a second build, switch between projects, then delete the second build. Confirm its parts return to inventory.
 11. Save the world in a named slot, reload it, and confirm assemblies, component identities, connections and loose inventory are preserved.
@@ -97,6 +97,7 @@ npm.cmd run check
 npm.cmd run test:electronics
 npm.cmd run test:item-creator
 npm.cmd run test:device-assembly
+npm.cmd run test:assembly-bench
 npm.cmd run test:component-diagnostics
 npm.cmd run test:component-repair
 npm.cmd run test:world-objects
@@ -114,6 +115,7 @@ npm.cmd run build
 - [ ] The radio component topology validates as one connected assembly.
 - [ ] An incompatible interface pair is rejected.
 - [ ] A faulty component is identified by diagnostics and is not treated as functional.
+- [ ] Structural bench tests report connection integrity and available power/RF/audio paths without claiming operational performance.
 - [ ] Service a corroded contact using one components stock unit; confirm the fault clears and condition increases.
 - [ ] Confirm a burnt trace or unknown fault cannot be cleared by routine bench service.
 - [ ] Multiple projects survive save/load with their identities and connections intact.
