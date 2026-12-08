@@ -386,6 +386,6 @@ export type Action =
 /** What a key would do right now, for the HUD prompts. */
 export interface Hint {
   control: 'interact' | 'inspect' | 'tow' | 'circuitSource' | 'circuitTarget' | 'circuitConnect'
-    | 'radioTuneDown' | 'radioTuneUp' | 'radioVolumeDown' | 'radioVolumeUp';
+    | 'radioTuneDown' | 'radioTuneUp' | 'radioVolumeDown' | 'radioVolumeUp' | 'cameraView';
   text: string;
 }

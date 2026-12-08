@@ -1211,7 +1211,13 @@ export class Sim {
     const p = this.state.player;
     if (!p.inVehicle) {
       const object = this.nearestWorldObject();
-      if(object?.deployedCamera){const c=object.deployedCamera,b=Math.round(c.battery.charge*100),targets=c.detectedTargets.length?c.detectedTargets.join(', '):'no targets in view';out.push({control:'interact',text:(c.powered?'Switch camera off':'Switch camera on')+' · '+c.state.toUpperCase()+' · battery '+b+'% · '+targets});out.push({control:'inspect',text:'Pick up camera and recover its components and battery'});return out;}
+      if(object?.deployedCamera){
+        const c=object.deployedCamera,b=Math.round(c.battery.charge*100),targets=c.detectedTargets.length?c.detectedTargets.join(', '):'no targets in view';
+        out.push({control:'interact',text:(c.powered?'Switch camera off':'Switch camera on')+' · '+c.state.toUpperCase()+' · battery '+b+'% · '+targets});
+        out.push({control:'inspect',text:'Pick up camera and recover its components and battery'});
+        if(c.powered&&c.state==='online')out.push({control:'cameraView',text:'Open live camera feed'});
+        return out;
+      }
       if (object?.deployedRadio) {
         const radio = object.deployedRadio;
         const battery = Math.round(radio.battery.charge * 100);
