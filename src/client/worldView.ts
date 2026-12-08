@@ -133,26 +133,27 @@ function stationObject(s: Station): THREE.Object3D {
   return g;
 }
 
-/** A simple standing person: body, head, legs. Faces +Z. */
+/** A modular field-worker silhouette: layered workwear, hard-wearing boots and a visor. */
 export function personObject(jacket: PaletteKey | string): THREE.Group {
   const g = new THREE.Group();
-  const legs = box(0.42, 0.85, 0.26, 'ink');
-  g.add(legs);
-  const torsoGeo = new THREE.CylinderGeometry(0.24, 0.27, 0.7, 6);
-  torsoGeo.translate(0, 0.35, 0);
-  const torso = outlined(torsoGeo, jacket);
-  torso.position.y = 0.85;
-  g.add(torso);
-  const head = outlined(new THREE.IcosahedronGeometry(0.17, 0), 'sand');
-  head.position.y = 1.72;
-  g.add(head);
-  // A nose-ish marker so you can tell which way someone faces.
-  const peak = box(0.18, 0.05, 0.14, 'ink');
-  peak.position.set(0, 1.8, 0.14);
-  g.add(peak);
+  const add = (o: THREE.Object3D, x: number, y: number, z: number) => { o.position.set(x,y,z); g.add(o); };
+  add(box(0.22,0.18,0.34,'ink'),0,0.09,0);
+  for(const side of [-1,1]) {
+    add(box(0.18,0.68,0.22,'slate'),side*0.13,0.43,0);
+    add(box(0.2,0.12,0.28,'ink'),side*0.13,0.08,0.02);
+    add(box(0.13,0.2,0.13,'terracotta'),side*0.22,1.12,0);
+  }
+  add(box(0.42,0.64,0.27,jacket),0,1.08,0);
+  add(box(0.46,0.12,0.3,'ink'),0,0.82,0);
+  add(box(0.48,0.08,0.31,'teal'),0,1.31,0.02);
+  add(box(0.18,0.28,0.16,'slate'),0.29,1.02,-0.04);
+  add(box(0.18,0.32,0.16,'slate'),-0.29,1.02,-0.04);
+  add(outlined(new THREE.IcosahedronGeometry(0.17,0),'sand'),0,1.58,0);
+  add(box(0.28,0.09,0.22,'ink'),0,1.61,0.08);
+  add(box(0.22,0.055,0.04,'teal'),0,1.62,0.2);
+  add(box(0.16,0.05,0.1,'ink'),0,1.77,-0.01);
   return g;
 }
-
 function signObject(p: Place): THREE.Object3D {
   const s = p.sign!;
   const h = Math.max(0.6, Math.min(1.2, s.w * 0.14));
@@ -168,29 +169,15 @@ function signObject(p: Place): THREE.Object3D {
 }
 
 function signTexture(text: string, aspect: number): THREE.CanvasTexture {
-  const H = 128;
-  const W = Math.round(H * aspect);
-  const c = document.createElement('canvas');
-  c.width = W;
-  c.height = H;
-  const ctx = c.getContext('2d')!;
-  ctx.fillStyle = PALETTE.sand;
-  ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = PALETTE.ink;
-  ctx.lineWidth = 4;
-  ctx.strokeRect(8, 8, W - 16, H - 16);
-  ctx.fillStyle = PALETTE.ink;
-  let size = 64;
-  ctx.font = `700 ${size}px "Josefin Sans", sans-serif`;
-  while (ctx.measureText(text).width > W - 40 && size > 20) {
-    size -= 2;
-    ctx.font = `700 ${size}px "Josefin Sans", sans-serif`;
-  }
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, W / 2, H / 2 + size * 0.08);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
+  const H=128, W=Math.round(H*aspect);
+  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext('2d')!;
+  ctx.fillStyle='#171923';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#39A9B5';ctx.lineWidth=4;ctx.strokeRect(7,7,W-14,H-14);
+  ctx.fillStyle='#D5D0C1';
+  let size=64;ctx.font=`700 ${size}px "Josefin Sans", sans-serif`;
+  while(ctx.measureText(text).width>W-40&&size>20){size-=2;ctx.font=`700 ${size}px "Josefin Sans", sans-serif`;}
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,W/2,H/2-size*0.02);
+  ctx.fillStyle='#B76550';ctx.fillRect(14,H-20,W-28,5);
+  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;return tex;
 }
