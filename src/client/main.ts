@@ -149,7 +149,7 @@ async function start() {
     </div>
     <div class="help panel walk-help">
       ${k('forward')}${k('left')}${k('back')}${k('right')} walk &nbsp; ${k('run')} run &nbsp;
-      <kbd>V</kbd> survey area &nbsp; mouse or <kbd>←</kbd><kbd>→</kbd> look &nbsp; <kbd>Esc</kbd> free the mouse
+      <kbd>V</kbd> survey area &nbsp; mouse or <kbd>←</kbd><kbd>→</kbd> look &nbsp; <kbd>Esc</kbd> world menu
     </div>
     <div class="help panel drive-help hidden">
       ${k('forward')} accelerate &nbsp; ${k('back')} brake / reverse &nbsp; ${k('left')}${k('right')} steer &nbsp;
