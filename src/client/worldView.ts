@@ -85,7 +85,6 @@ function worldObjectVisual(instance: WorldObjectInstance): THREE.Group {
   const group = new THREE.Group();
   group.position.set(instance.x, instance.y, instance.z);
   const addBox = (w: number, h: number, d: number, color: PaletteKey, x: number, y: number, z: number) => {
-    if (!installed(id)) return null;
     const mesh = box(w, h, d, color);
     mesh.position.set(x, y, z);
     group.add(mesh);
