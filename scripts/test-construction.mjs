@@ -60,6 +60,22 @@ const world = {
   assert.equal(upper.construction?.supported, true);
   assert.equal(floating.construction?.supported, false);
 
+  // Attachment requires real connection members and fasteners, not just nearby footprints.
+  const jointBase = createConstructionBlock('player-build:timber-wall:1:20', 'timber-wall', -8, 8, 0);
+  const jointUpper = createConstructionBlock('player-build:timber-wall:1:21', 'timber-wall', -5.42, 8, 0);
+  jointUpper.y = 1.2;
+  const jointTest = [jointBase, jointUpper];
+  refreshConstructionConnections(jointTest);
+  assert.equal(jointUpper.construction?.supported, true, 'an intact fastened wall joint should transfer support');
+  assert.ok(jointBase.construction?.connections.includes(jointUpper.id));
+  removeConstructionComponent(jointBase, 'fixings');
+  refreshConstructionConnections(jointTest);
+  assert.ok(!jointBase.construction?.connections.includes(jointUpper.id), 'missing fixings should break the structural joint');
+  assert.equal(jointUpper.construction?.supported, false, 'an elevated piece must lose support when its only joint is unfastened');
+  replaceConstructionComponent(jointBase, 'fixings');
+  refreshConstructionConnections(jointTest);
+  assert.equal(jointUpper.construction?.supported, true, 'replacing the fixings should restore the load path');
+
   // A badly damaged foundation stops carrying support; repair restores the support chain.
   assert.equal(damageConstruction(base, 90), 10);
   refreshConstructionConnections(structure);
