@@ -398,6 +398,7 @@ export function buildGarageStreet(seed: number, modArchetypes: WorldObjectArchet
 
   return {
     seed,
+    mapId: 'graft',
     name: 'Garage Street, Graft',
     bounds: { minX: -TOWN_END_X + 1, maxX: AROAD_END_X, minZ: -61, maxZ: 30 },
     ground,
