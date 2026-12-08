@@ -409,7 +409,7 @@ async function start() {
       const title = document.createElement('strong');
       title.textContent = slot.name;
       const meta = document.createElement('small');
-      meta.textContent = `${slot.worldName} · Seed ${slot.seed} · Mods: ${slot.modIds.length ? slot.modIds.join(', ') : 'none'} · ${new Date(slot.savedAt).toLocaleString()}`;
+      meta.textContent = `${slot.worldName} · ${slot.mapId === 'moorland-depot' ? 'Moorland Service Depot' : 'Garage Street, Graft'} · Seed ${slot.seed} · Mods: ${slot.modIds.length ? slot.modIds.join(', ') : 'none'} · ${new Date(slot.savedAt).toLocaleString()}`;
       details.append(title, meta);
       const actions = document.createElement('div');
       actions.className = 'save-slot-actions';
