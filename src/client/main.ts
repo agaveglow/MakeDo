@@ -180,6 +180,12 @@ async function start() {
   let camYaw = sim.state.player.rot; // camera sits behind the player to start
   let camPitch = 0.32;
   let camDist = 6;
+  let zoomDistance = 6;
+  // Mouse wheel provides a deliberate inspection zoom without changing movement speed.
+  renderer.domElement.addEventListener('wheel', (event) => {
+    event.preventDefault();
+    zoomDistance = THREE.MathUtils.clamp(zoomDistance + Math.sign(event.deltaY) * 0.8, 1.15, 14);
+  }, { passive: false });
   let lastMouseLook = -1e9; // when the player last looked around with the mouse
   const MOUSE_SENS = 0.0028;
   const raycaster = new THREE.Raycaster();
@@ -290,7 +296,7 @@ async function start() {
 
     // Camera. Driving: further back, and swings in behind the vehicle
     // unless you've just looked around with the mouse.
-    const camMax = inCab ? 9.5 : 6;
+    const camMax = inCab ? 9.5 : zoomDistance;
     if (driving && now - lastMouseLook > 1200) {
       const behind = (driving.speed ?? 0) < -0.5 ? driving.rot + Math.PI : driving.rot;
       const diff = Math.atan2(Math.sin(behind - camYaw), Math.cos(behind - camYaw));
