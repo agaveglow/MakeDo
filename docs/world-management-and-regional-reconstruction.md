@@ -257,7 +257,7 @@ The planner is deliberately non-mutating. It does not yet execute jobs, alter te
 
 | Workstream | Current status | Current boundary |
 |---|---|---|
-| WM0 — Save-slot foundation | Implemented | Named local slots, load/duplicate/rename/delete, JSON import/export and v10 migration; storage remains browser/device-local |
+| WM0 — Save-slot foundation | Implemented | Named local slots, load/duplicate/rename/delete, JSON import/export and v11 migration; storage remains browser/device-local |
 | WM1 — Main menu | First pass implemented | Branded loading/title flow and shared world-management/pause menu; settings and full accessibility pass remain |
 | WM2 — Seeded world variation | Partial | Two authored map presets with deterministic dressing and object/component variation; seeds do not generate new regional geography |
 | WM3 — Region/chunk identity | Not implemented | No chunk identity/delta persistence or independent local regeneration store |
@@ -270,7 +270,7 @@ The planner is deliberately non-mutating. It does not yet execute jobs, alter te
 
 The starter yard now contains individually instantiated radio, cordless drill, desktop computer and security camera objects. Each instance has its own component identities, materials, condition and faults. The first-pass world view renders distinct props, and inspection prompts expose component material, condition, faults and functional interfaces before recovery.
 
-Survey targets are projected from the current world snapshot: terrain patches, solid blocks, workshop stations, componentised objects, vehicles and available salvage. Findings include a readable label, detail notes, material families, confidence and distance. Survey history is part of the current save format (v10); legacy save versions v3–v9 migrate through the current validator.
+Survey targets are projected from the current world snapshot: terrain patches, solid blocks, workshop stations, componentised objects, vehicles and available salvage. Findings include a readable label, detail notes, material families, confidence and distance. Survey history is part of the current save format (v11); legacy save versions v3–v10 migrate through the current validator.
 
 ### Playtest reference
 
