@@ -7,6 +7,7 @@ import { RULES, Sim, clockParts } from '../sim/sim';
 import { createSave, LEGACY_SAVE_KEYS, parseSave, SAVE_KEY } from '../sim/save';
 import { deleteSaveSlot, listSaveSlots, readSaveSlot, renameSaveSlot, writeSaveSlot } from '../sim/saveSlots';
 import type { GameState } from '../sim/types';
+import { addAssemblyComponent, connectAssemblyComponents, createDeviceAssembly, toBuildInstance, validateDeviceAssembly, type DeviceAssembly } from '../sim/deviceAssembly';
 import { shared } from './clearLine';
 import { Input } from './input';
 import { lightingAt } from './palette';
@@ -143,8 +144,28 @@ async function start() {
         <button class="menu-resume" type="button">Continue</button>
         <button class="menu-save" type="button">Save current world</button>
         <button class="menu-new" type="button">New world</button>
+        <button class="menu-workbench" type="button">Open workbench</button>
       </div>
       <h3>Saved worlds</h3>
+      <section class="assembly-workbench hidden">
+        <h3>Recovered-component workbench</h3>
+        <p class="menu-subtitle">Assemble recovered parts by matching their actual interface identifiers. This is a structural prototype, not an electrical operating test.</p>
+        <div class="assembly-controls">
+          <input class="assembly-name" type="text" maxlength="48" value="Workshop prototype" aria-label="Device name">
+          <select class="assembly-inventory" aria-label="Recovered component"></select>
+          <button class="assembly-add" type="button">Add component</button>
+        </div>
+        <div class="assembly-controls">
+          <select class="assembly-left" aria-label="First component"></select>
+          <select class="assembly-right" aria-label="Second component"></select>
+          <select class="assembly-interface" aria-label="Compatible interface"></select>
+          <button class="assembly-connect" type="button">Connect</button>
+        </div>
+        <div class="assembly-status" aria-live="polite"></div>
+        <div class="assembly-parts"></div>
+        <button class="assembly-validate" type="button">Validate assembly</button>
+        <button class="assembly-reset" type="button">Clear draft</button>
+      </section>
       <div class="save-slots"></div>
     </div>
     <div class="help panel walk-help">
@@ -311,6 +332,106 @@ async function start() {
       window.alert('Browser storage is unavailable; a new seeded world could not be started.');
     }
   });
+
+  // ── Recovered-component workbench (first playable slice) ──
+  let deviceAssembly: DeviceAssembly = createDeviceAssembly('workbench-draft', 'Workshop prototype');
+  const elWorkbench = q('.assembly-workbench');
+  const elAssemblyStatus = q('.assembly-status');
+  const elAssemblyParts = q('.assembly-parts');
+  const elAssemblyInventory = q('.assembly-inventory') as HTMLSelectElement;
+  const elAssemblyLeft = q('.assembly-left') as HTMLSelectElement;
+  const elAssemblyRight = q('.assembly-right') as HTMLSelectElement;
+  const elAssemblyInterface = q('.assembly-interface') as HTMLSelectElement;
+  const elAssemblyName = q('.assembly-name') as HTMLInputElement;
+  const makeOption = (label: string, value: string) => {
+    const option = document.createElement('option');
+    option.textContent = label;
+    option.value = value;
+    return option;
+  };
+  function refreshAssemblyControls() {
+    const inventory = sim.state.player.inventory.recoveredComponents;
+    elAssemblyInventory.replaceChildren();
+    for (const component of inventory) {
+      const used = deviceAssembly.components.some((item) => item.id === component.id);
+      elAssemblyInventory.appendChild(makeOption(
+        component.name + (used ? ' · added' : '') + ' · ' + Math.round(component.condition * 100) + '%',
+        component.id,
+      ));
+      if (used) elAssemblyInventory.lastElementChild?.setAttribute('disabled', 'true');
+    }
+    elAssemblyInventory.disabled = inventory.every((component) => deviceAssembly.components.some((item) => item.id === component.id));
+    const selected = deviceAssembly.components;
+    for (const select of [elAssemblyLeft, elAssemblyRight]) {
+      const previous = select.value;
+      select.replaceChildren(...selected.map((component) => makeOption(component.name, component.id)));
+      if (selected.some((component) => component.id === previous)) select.value = previous;
+    }
+    elAssemblyInterface.replaceChildren();
+    const left = selected.find((component) => component.id === elAssemblyLeft.value);
+    const right = selected.find((component) => component.id === elAssemblyRight.value);
+    const common = left && right ? left.interfaces.filter((value) => right.interfaces.includes(value)) : [];
+    for (const value of common) elAssemblyInterface.appendChild(makeOption(value, value));
+    elAssemblyInterface.disabled = common.length === 0;
+    elWorkbench.querySelector('.assembly-connect')!.toggleAttribute('disabled', common.length === 0);
+    elAssemblyParts.replaceChildren();
+    for (const component of selected) {
+      const row = document.createElement('p');
+      row.className = 'assembly-part';
+      row.textContent = component.name + ' · ' + component.material + ' · ' + Math.round(component.condition * 100) + '% condition · ' + component.interfaces.join(', ') + (component.faults.length ? ' · faults: ' + component.faults.join(', ') : '');
+      elAssemblyParts.appendChild(row);
+    }
+    if (!selected.length) {
+      const empty = document.createElement('p');
+      empty.textContent = 'No components installed in this draft. Recover parts from the portable radio, drill, computer or security camera first.';
+      elAssemblyParts.appendChild(empty);
+    }
+    elAssemblyStatus.textContent = selected.length + ' component(s) · ' + deviceAssembly.connections.length + ' connection(s) · ' + validateDeviceAssembly(deviceAssembly).length + ' structural issue(s)';
+  }
+  q('.menu-workbench').addEventListener('click', () => {
+    elWorkbench.classList.toggle('hidden');
+    if (!elWorkbench.classList.contains('hidden')) {
+      closeWorldMenu();
+      openWorldMenu();
+      elWorkbench.classList.remove('hidden');
+      refreshAssemblyControls();
+    }
+  });
+  q('.assembly-add').addEventListener('click', () => {
+    const component = sim.state.player.inventory.recoveredComponents.find((item) => item.id === elAssemblyInventory.value);
+    if (!component) { elAssemblyStatus.textContent = 'No recovered component selected.'; return; }
+    const result = addAssemblyComponent(deviceAssembly, component);
+    if (result.issues.length) { elAssemblyStatus.textContent = result.issues.join(' '); return; }
+    deviceAssembly = result.assembly;
+    deviceAssembly.name = elAssemblyName.value.trim() || 'Unnamed prototype';
+    refreshAssemblyControls();
+  });
+  const refreshInterfaceOptions = () => refreshAssemblyControls();
+  elAssemblyLeft.addEventListener('change', refreshInterfaceOptions);
+  elAssemblyRight.addEventListener('change', refreshInterfaceOptions);
+  q('.assembly-connect').addEventListener('click', () => {
+    const result = connectAssemblyComponents(deviceAssembly,
+      { componentId: elAssemblyLeft.value, interfaceId: elAssemblyInterface.value },
+      { componentId: elAssemblyRight.value, interfaceId: elAssemblyInterface.value });
+    if (result.issues.length) { elAssemblyStatus.textContent = result.issues.join(' '); return; }
+    deviceAssembly = result.assembly;
+    refreshAssemblyControls();
+  });
+  q('.assembly-validate').addEventListener('click', () => {
+    deviceAssembly.name = elAssemblyName.value.trim() || 'Unnamed prototype';
+    const structural = validateDeviceAssembly(deviceAssembly);
+    const build = toBuildInstance(deviceAssembly);
+    const unavailable = build.capabilities.filter((capability) => !capability.available);
+    const lines = structural.concat(unavailable.map((capability) => capability.capability + ' is unavailable because its component is faulty or below the condition threshold.'));
+    elAssemblyStatus.textContent = lines.length ? 'NOT READY · ' + lines.join(' ') : 'STRUCTURALLY VALID · All installed components are recovered, connected and free of reported faults. Operating tests are still required.';
+  });
+  q('.assembly-reset').addEventListener('click', () => {
+    deviceAssembly = createDeviceAssembly('workbench-draft', elAssemblyName.value.trim() || 'Workshop prototype');
+    refreshAssemblyControls();
+  });
+  q('.menu-workbench').addEventListener('click', () => { /* menu remains the pause surface */ });
+  refreshAssemblyControls();
+
   const rope = new RopeView(scene);
 
   // Name labels over people, shown when you're close.
