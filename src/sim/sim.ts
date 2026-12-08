@@ -807,8 +807,12 @@ export class Sim {
       const object = this.nearestWorldObject();
       if (object) {
         const next = object.components.find((part) => !part.recovered);
-        out.push({ control: 'interact', text: object.opened ? `Close ${object.name}` : `Open ${object.name} for inspection` });
-        if (object.opened) out.push({ control: 'inspect', text: next ? `Recover ${next.name} (${Math.round(next.condition * 100)}% condition)` : `${object.name} is fully dismantled` });
+        out.push({ control: 'interact', text: object.opened ? `Close ${object.name}` : `Open ${object.name} for inspection (${Math.round(object.condition * 100)}% condition)` });
+        if (object.opened) {
+          const faults = next?.faults.length ? ` · faults: ${next.faults.join(', ')}` : ' · no detected fault';
+          const interfaces = next?.interfaces.length ? ` · interfaces: ${next.interfaces.join(', ')}` : '';
+          out.push({ control: 'inspect', text: next ? `Recover ${next.name} · ${next.material} · ${Math.round(next.condition * 100)}%${faults}${interfaces}` : `${object.name} is fully dismantled` });
+        }
         return out;
       }
       const pile = this.nearestSalvage();
