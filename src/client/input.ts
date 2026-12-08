@@ -19,7 +19,16 @@ export type Control =
   | 'menu'
   | 'circuitSource'
   | 'circuitTarget'
-  | 'circuitConnect';
+  | 'circuitConnect'
+  | 'buildMode'
+  | 'buildPlace'
+  | 'buildDismantle'
+  | 'buildRotateLeft'
+  | 'buildRotateRight'
+  | 'buildPiece1'
+  | 'buildPiece2'
+  | 'buildPiece3'
+  | 'buildPiece4';
 
 export const DEFAULT_KEYMAP: Record<Control, string[]> = {
   forward: ['KeyW', 'ArrowUp'],
@@ -40,6 +49,15 @@ export const DEFAULT_KEYMAP: Record<Control, string[]> = {
   circuitSource: ['KeyQ'],
   circuitTarget: ['KeyG'],
   circuitConnect: ['KeyH'],
+  buildMode: ['KeyB'],
+  buildPlace: ['KeyP'],
+  buildDismantle: ['KeyX'],
+  buildRotateLeft: ['KeyZ'],
+  buildRotateRight: ['KeyC'],
+  buildPiece1: ['Digit1'],
+  buildPiece2: ['Digit2'],
+  buildPiece3: ['Digit3'],
+  buildPiece4: ['Digit4'],
 };
 
 const STORAGE_KEY = 'makedo.keymap.v1';
