@@ -106,7 +106,15 @@ export class Input {
       this.down.add(e.code);
     });
     window.addEventListener('keyup', (e) => this.down.delete(e.code));
-    window.addEventListener('blur', () => this.down.clear());
+    window.addEventListener('blur', () => {
+      this.down.clear();
+      this.clearTouch();
+      this.mouseDX = 0;
+      this.mouseDY = 0;
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.clearTouch();
+    });
 
     canvas.style.touchAction = 'none';
     canvas.style.userSelect = 'none';
