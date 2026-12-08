@@ -106,11 +106,13 @@ const world = {
   refreshConstructionConnections(bearingTest);
   const weakBearing = bearingBase.construction?.joints?.find((joint) => joint.otherId === bearingUpper.id);
   assert.equal(weakBearing?.strength, 18);
+  assert.equal(weakBearing?.loadBearing, false);
   assert.ok(bearingBase.construction?.connections.includes(bearingUpper.id), 'a weak but intact joint remains physically connected');
   assert.equal(bearingUpper.construction?.supported, false, 'a joint below the carrying threshold must stop transferring support');
   repairConstructionComponent(bearingBase, 'fixings');
   refreshConstructionConnections(bearingTest);
   assert.equal(bearingBase.construction?.joints?.[0]?.strength, 26);
+  assert.equal(bearingBase.construction?.joints?.[0]?.loadBearing, true);
   assert.equal(bearingUpper.construction?.supported, true, 'repairing the joint above its carrying threshold restores support');
 
   // A badly damaged foundation stops carrying support; repair restores the support chain.
