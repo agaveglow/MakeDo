@@ -667,7 +667,7 @@ async function start() {
   function renderConstructionInspection(message?: string) {
     const selected = inspectedConstructionComponents[inspectedConstructionIndex];
     const selectionLine = selected
-      ? '\\nSelected: ' + selected.label + ' · ' + selected.condition + '% · repair: ' + selected.material
+      ? '\nSelected: ' + selected.label + ' · ' + selected.condition + '% · repair: ' + selected.material
       : '';
     elConstructionFeedback.textContent = (message ?? '') + selectionLine;
   }
@@ -845,8 +845,7 @@ async function start() {
     if (input.pressed('interact')) sim.send({ type: 'interact' });
     if (input.pressed('inspect')) {
       if (constructionMode && !driving) {
-        const result = sim.inspectNearestConstruction();
-        elConstructionFeedback.textContent = result.message;
+        inspectConstruction();
       } else {
         sim.send({ type: 'inspect' });
       }
@@ -869,7 +868,10 @@ async function start() {
       if (input.pressed('buildRotateRight')) constructionRotation += Math.PI / 4;
       if (input.pressed('buildPlace')) placeSelectedConstruction();
       if (input.pressed('buildDismantle')) dismantleNearestConstruction();
-      if (input.pressed('buildRepair')) repairNearestConstruction();\n      if (input.pressed('buildPartNext')) moveConstructionPart(1);\n      if (input.pressed('buildPartPrevious')) moveConstructionPart(-1);\n      if (input.pressed('buildRepairPart')) repairSelectedConstructionPart();
+      if (input.pressed('buildRepair')) repairNearestConstruction();
+      if (input.pressed('buildPartNext')) moveConstructionPart(1);
+      if (input.pressed('buildPartPrevious')) moveConstructionPart(-1);
+      if (input.pressed('buildRepairPart')) repairSelectedConstructionPart();\n      if (input.pressed('buildPartNext')) moveConstructionPart(1);\n      if (input.pressed('buildPartPrevious')) moveConstructionPart(-1);\n      if (input.pressed('buildRepairPart')) repairSelectedConstructionPart();
     }
     input.endFrame();
 
@@ -920,8 +922,8 @@ async function start() {
       const details = latestSurvey.findings.slice(0, 3).map((finding) => {
         const materials = finding.materials.length ? ` · ${finding.materials.slice(0, 2).join(', ')}` : '';
         return `${finding.label} · ${Math.round(finding.confidence * 100)}%${materials}`;
-      }).join('\\n');
-      elSurvey.textContent = `SURVEY COMPLETE · ${latestSurvey.findings.length} RETURNS\\n${summary || 'No detectable signatures in range'}${details ? `\\n${details}` : ''}`;
+      }).join('\n');
+      elSurvey.textContent = `SURVEY COMPLETE · ${latestSurvey.findings.length} RETURNS\n${summary || 'No detectable signatures in range'}${details ? `\n${details}` : ''}`;
       elSurvey.classList.remove('hidden');
     }
     // Salvageable props disappear only after every component has been recovered.
