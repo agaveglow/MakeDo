@@ -1,5 +1,8 @@
 # MakeDo 0.3 Playtest Candidate
 
+> **Historical milestone record.** This document describes an earlier development snapshot and its controls, save version and known limitations may be obsolete. Use [the current whole-project review](whole-project-review-and-catch-up-plan.md) and [0.4 major playtest checklist](playtest-0.4.md) for the current branch status. Do not use this historical checklist as evidence that the current build has passed a playtest.
+
+
 ## Purpose
 
 This milestone extends the 0.2 world-management and salvage prototype with a persistent, multi-project recovered-component workbench. Players can move recovered components into device assemblies, connect compatible interfaces, inspect diagnostic findings, and save multiple build drafts as part of a world.
