@@ -308,6 +308,18 @@ h2,
 .world-menu button:hover, .menu-button:hover {
   background: #33414b;
 }
+.save-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 10px 0 14px;
+}
+.save-tools span {
+  color: var(--sky);
+  font-size: .8em;
+  line-height: 1.35;
+}
 .save-slots {
   display: grid;
   gap: 8px;
@@ -333,6 +345,9 @@ h2,
   overflow-wrap: anywhere;
 }
 .save-slot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   flex-shrink: 0;
 }
 @media (max-width: 560px) {
@@ -554,7 +569,9 @@ h2,
 @media (pointer: coarse) {
   .click-to-play { width: min(90vw, 420px); }
   .menu-button { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
-  .world-menu { width: calc(100vw - 20px); max-height: 86dvh; padding: 16px; }
+  .world-menu { width: calc(100vw - 20px); max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 16px; }
+  .save-slot-actions { width: 100%; }
+  .save-slot-actions button { flex: 1 1 70px; }
   .save-slot-actions button, .world-menu button { min-height: 40px; }
   .help { display: none !important; }
 }
