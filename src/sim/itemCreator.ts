@@ -7,6 +7,8 @@
  * speculative devices can use the same validation contract.
  */
 
+import type { ObjectComponentInstance } from './data/worldObjects';
+
 export type CapabilityKind =
   | 'structure'
   | 'power'
@@ -35,6 +37,9 @@ export interface CapabilityEvidence {
   available: boolean;
   /** Human-readable source/component explanation for diagnostics. */
   providedBy?: string;
+  /** Source component state retained for diagnosis; condition is not a capacity value. */
+  condition?: number;
+  faults?: string[];
 }
 
 export interface FunctionalRequirement {
@@ -111,6 +116,21 @@ export interface ItemValidationReport {
   tests: AcceptanceTest[];
   missingAcceptanceTests: string[];
   summary: string;
+}
+
+
+/** Convert recovered component interfaces into build evidence without inventing capacities.
+ * Components with reported faults remain visible to the builder but are not assumed functional.
+ */
+export function capabilitiesFromRecoveredComponents(components: readonly ObjectComponentInstance[]): CapabilityEvidence[] {
+  return components.flatMap((component) => component.interfaces.map((interfaceId) => ({
+    capability: interfaceId,
+    interface: interfaceId,
+    available: component.condition > 0.05 && component.faults.length === 0,
+    condition: component.condition,
+    faults: [...component.faults],
+    providedBy: `${component.name} (${component.id})`,
+  })));
 }
 
 function findProvider(
