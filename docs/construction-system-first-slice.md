@@ -143,3 +143,8 @@ The support graph now builds a deterministic support forest from ground-contact 
 Each joint compares the load carried by its dependent branch with its condition-adjusted strength rating. When demand exceeds capacity, the joint is marked overloaded and the dependent branch loses support; descendants of that branch also become unsupported. Removing excess construction or repairing the connection can restore the support path on the next graph refresh.
 
 The inspection readout now shows capacity, load demand and overload state. These are gameplay units, not kilograms, newtons or certified structural capacities. The current solver uses a deterministic spanning forest and does not yet model alternate load sharing between multiple supports, bending, wind, impact forces or material-specific stress.
+
+
+## Multiple foundation load sharing
+
+The support calculation now recognises more than one stacked bearing support beneath a piece. Its accumulated gameplay load is shared evenly across available sound joints; if one joint reaches its rating, the remaining share is redistributed across the others. When the combined support capacity is insufficient, the dependent piece is marked unsupported and the joints are marked overloaded. This is still a simplified vertical bearing model: it does not calculate eccentric loading, beam bending, lateral bracing, or continuous force redistribution through complex frames.
