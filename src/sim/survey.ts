@@ -33,6 +33,9 @@ export interface SurveyFinding {
   distance: number;
   confidence: number;
   detailLevel: 'trace' | 'outline' | 'identified' | 'detailed';
+  label: string;
+  details: string[];
+  materials: string[];
 }
 
 export interface SurveyRecord {
@@ -49,12 +52,12 @@ export interface SurveyRecord {
 /** Convert the current world snapshot into stable scan targets. */
 export function createSurveyTargets(world: World): RegionEntity[] {
   const targets: RegionEntity[] = [];
-  for (const ground of world.ground) targets.push({ id: ground.id, kind: 'terrain', x: ground.x, z: ground.z, provenance: 'generated' });
-  for (const block of world.blocks) if (block.solid !== false) targets.push({ id: block.id, kind: 'building', x: block.x, z: block.z, provenance: 'generated' });
-  for (const station of world.stations) targets.push({ id: station.id, kind: 'utility', x: station.x, z: station.z, provenance: 'generated' });
-  for (const object of world.objects ?? []) targets.push({ id: object.id, kind: 'object', x: object.x, z: object.z, provenance: 'generated' });
-  for (const vehicle of world.vehicles) targets.push({ id: vehicle.id, kind: 'object', x: vehicle.x, z: vehicle.z, provenance: vehicle.owner === 'player' ? 'player' : 'generated' });
-  for (const pile of world.salvage) if (!pile.depleted && pile.amount > 0) targets.push({ id: pile.id, kind: 'resource', x: pile.x, z: pile.z, provenance: 'generated' });
+  for (const ground of world.ground) targets.push({ id: ground.id, kind: 'terrain', x: ground.x, z: ground.z, provenance: 'generated', label: ground.id, details: [`Surface colour: ${ground.color}`, `Area: ${ground.w} × ${ground.d} m`] });
+  for (const block of world.blocks) if (block.solid !== false) targets.push({ id: block.id, kind: 'building', x: block.x, z: block.z, provenance: 'generated', label: block.id, details: [`Dimensions: ${block.w} × ${block.h} × ${block.d} m`, `Surface colour: ${block.color}`] });
+  for (const station of world.stations) targets.push({ id: station.id, kind: 'utility', x: station.x, z: station.z, provenance: 'generated', label: station.kind, details: [`Workshop station: ${station.kind}`] });
+  for (const object of world.objects ?? []) targets.push({ id: object.id, kind: 'object', x: object.x, z: object.z, provenance: 'generated', label: object.name, details: [object.family, `Condition: ${Math.round(object.condition * 100)}%`, ...object.damage, `${object.components.length} component instances`], materials: [...new Set(object.components.map((part) => part.material))] });
+  for (const vehicle of world.vehicles) targets.push({ id: vehicle.id, kind: 'object', x: vehicle.x, z: vehicle.z, provenance: vehicle.owner === 'player' ? 'player' : 'generated', label: vehicle.name, details: [vehicle.wreck ? 'Wreck' : 'Vehicle', `Owner: ${vehicle.owner}`, `Fuel: ${vehicle.fuel.toFixed(1)} cans`] });
+  for (const pile of world.salvage) if (!pile.depleted && pile.amount > 0) targets.push({ id: pile.id, kind: 'resource', x: pile.x, z: pile.z, provenance: 'generated', label: `${pile.kind} salvage`, details: [`${pile.amount} units remaining`] });
   return targets;
 }
 
@@ -100,7 +103,7 @@ export function performSurvey(
       if (confidence < 0.15) continue;
       const detailLevel: SurveyFinding['detailLevel'] =
         confidence >= 0.85 ? 'detailed' : confidence >= 0.6 ? 'identified' : confidence >= 0.35 ? 'outline' : 'trace';
-      findings.push({ entityId: entity.id, kind, distance: Math.round(distance * 100) / 100, confidence, detailLevel });
+      findings.push({ entityId: entity.id, kind, distance: Math.round(distance * 100) / 100, confidence, detailLevel, label: entity.label ?? entity.id, details: entity.details ?? [], materials: entity.materials ?? [] });
     }
     findings.sort((a, b) => a.distance - b.distance || a.entityId.localeCompare(b.entityId));
   }
