@@ -1,8 +1,7 @@
 # Make Do (prototype 0.1: "Get it running")
 
 You start in an empty yard on the edge of Graft with a dead box-van rig and a wreck field behind it.
-For now you can walk around, sit in the van (it won't start: the dash tells you why) and explore Graft.
-Scavenging, building stations and the hands-on repair come in the next steps.
+You can walk around, explore Graft, collect loose salvage from the yard and wreck field, and inspect the dead box-van rig (the dash tells you why it won't start).
 
 ## Run it
 
@@ -19,10 +18,10 @@ npm run dev
 Then open http://localhost:5173 in your browser and click the page to start. Progress is saved in this browser automatically every 10 seconds and when the page is closed; reopening the game restores the saved world.
 
 - **W A S D** walk, **Shift** run, **mouse** or **← →** look, **Esc** frees the mouse.
-- **E** next to your van gets you in (and out). Driving: **W** accelerate, **S** brake then reverse, **A D** steer, **Space** handbrake.
+- **E** collects a nearby salvage pile, or gets you in (and out of) your van when no pile is in reach. Scrap, timber and components are tracked in the top-left inventory. Driving: **W** accelerate, **S** brake then reverse, **A D** steer, **Space** handbrake.
 - Towing: back the van up to the front of a stranded rig (within 4.5 m), get out, stand by the van's back or the rig's front and press **R** to hook up the rope. **R** again unhooks it. Towing caps you at 27 mph and doubles fuel use.
 - `npm run check` checks the code for type errors.
-- Browser saves use local storage on this device and browser. Clearing site data removes the save; saves do not yet sync between devices.
+- Browser saves use local storage on this device and browser. Clearing site data removes the save; saves do not yet sync between devices. Save format v2 includes collected salvage and inventory.
 
 ## Testing shortcut
 
