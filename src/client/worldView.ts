@@ -42,7 +42,12 @@ export function buildWorldView(world: World): WorldView {
     else if (b.solid !== false && b.shape !== 'hill' && b.h > 1.6) occluders.push(obj);
   }
 
-  for (const s of world.stations) root.add(stationObject(s));
+  for (const s of world.stations) {
+    const object = stationObject(s);
+    root.add(object);
+    // Workshop equipment is solid in the scene and should also keep the camera out.
+    occluders.push(object);
+  }
   for (const pile of world.salvage) {
     const object = salvageObject(pile);
     root.add(object);
