@@ -5,7 +5,8 @@ const server = await createServer({ configFile: false, logLevel: 'error', server
 try {
   const {
     createDeviceAssembly, addAssemblyComponent, connectAssemblyComponents,
-    removeAssemblyComponent, validateDeviceAssembly, toBuildInstance,
+    removeAssemblyComponent, installRecoveredComponent, returnAssemblyComponent,
+    validateDeviceAssembly, toBuildInstance,
   } = await server.ssrLoadModule('/src/sim/deviceAssembly.ts');
 
   const recovered = (id, interfaces, overrides = {}) => ({
@@ -62,6 +63,23 @@ try {
   assert.equal(assembly.components.some((component) => component.id === 'speaker'), false);
   assert.equal(assembly.connections.some((connection) => connection.a.componentId === 'speaker' || connection.b.componentId === 'speaker'), false);
 
+
+  const loose = [board, powerModule];
+  const transferDraft = createDeviceAssembly('transfer-test', 'Inventory transfer');
+  const installed = installRecoveredComponent(transferDraft, loose, board.id);
+  assert.deepEqual(installed.issues, []);
+  assert.equal(installed.inventory.length, 1, 'installed part must leave loose inventory');
+  assert.equal(installed.assembly.components[0].id, board.id, 'assembly must retain the original component identity');
+  const missing = installRecoveredComponent(installed.assembly, installed.inventory, board.id);
+  assert.match(missing.issues.join(' '), /not in loose inventory/);
+  const returned = returnAssemblyComponent(installed.assembly, installed.inventory, board.id);
+  assert.deepEqual(returned.issues, []);
+  assert.equal(returned.inventory.length, 2, 'returned part must re-enter inventory');
+  assert.equal(returned.inventory[1].id, board.id, 'returned part keeps its original identity');
+  assert.equal(returned.assembly.components.length, 0);
+  const duplicateReturn = returnAssemblyComponent(installed.assembly, [board], board.id);
+  assert.match(duplicateReturn.issues.join(' '), /already exists in loose inventory/);
+
   const connectedPair = createDeviceAssembly('connected-pair', 'Connected pair');
   let pair = addAssemblyComponent(connectedPair, board).assembly;
   pair = addAssemblyComponent(pair, powerModule).assembly;
@@ -77,7 +95,7 @@ try {
   const badBoard = recovered('bad-board', ['signal.receive'], { faults: ['burnt trace'] });
   const bad = addAssemblyComponent(faulty, badBoard).assembly;
   assert.equal(toBuildInstance(bad).capabilities[0].available, false);
-  console.log('Device assembly checks passed: recovered inventory, duplicate prevention, interface matching, connectivity, removal and build validation.');
+  console.log('Device assembly checks passed: inventory ownership transfers, duplicate prevention, interface matching, connectivity, removal and build validation.');
 } finally {
   await server.close();
 }
