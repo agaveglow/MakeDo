@@ -63,6 +63,16 @@ try {
   const migratedV6 = parseSave(JSON.stringify(legacyV6));
   assert.ok(migratedV6, 'version 6 saves should remain loadable');
   assert.deepEqual(migratedV6.state.surveys, [], 'version 6 saves should migrate with an empty survey history');
+  const benchSim = await Sim.create(78);
+  const deviceBench = benchSim.state.world.stations.find((station) => station.kind === 'deviceWorkbench');
+  assert.ok(deviceBench, 'yard should contain a dedicated physical device assembly station');
+  benchSim.state.player.x = deviceBench.x;
+  benchSim.state.player.z = deviceBench.z;
+  assert.ok(benchSim.hints().some((hint) => hint.text.includes('recovered-device assembly workbench')));
+  benchSim.send({ type: 'interact' });
+  benchSim.step();
+  assert.equal(benchSim.consumeAssemblyWorkbenchRequest(), true, 'interacting at the physical station should request the assembly UI');
+  assert.equal(benchSim.consumeAssemblyWorkbenchRequest(), false, 'the station UI request should be consumed only once');
   console.log('Survey checks passed: world indexing, range, detection, confidence, sorting, diagnostics, simulation action and save persistence.');
 } finally {
   await server.close();
