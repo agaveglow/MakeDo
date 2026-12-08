@@ -90,12 +90,14 @@ const world = {
   assert.equal(removeConstructionComponent(detailedWall, 'cladding').ok, false);
   assert.deepEqual(replaceConstructionComponent(detailedWall, 'cladding'), { ok: true, material: 'timber' });
   const fullWallCollision = constructionCollisionParts(detailedWall);
+  assert.equal(buildStaticColliders({ blocks: [detailedWall], stations: [] }).length, fullWallCollision.length, 'walking collision should use the same installed-member profile');
   assert.ok(fullWallCollision.some((part) => part.componentId === 'cladding'), 'installed cladding should contribute collision geometry');
   assert.ok(fullWallCollision.some((part) => part.componentId === 'frame'), 'installed frame should contribute collision geometry');
   removeConstructionComponent(detailedWall, 'cladding');
   const strippedWallCollision = constructionCollisionParts(detailedWall);
   assert.ok(!strippedWallCollision.some((part) => part.componentId === 'cladding'), 'removed cladding must no longer collide');
   assert.ok(strippedWallCollision.some((part) => part.componentId === 'frame'), 'the remaining frame should still collide');
+  assert.equal(buildStaticColliders({ blocks: [detailedWall], stations: [] }).length, strippedWallCollision.length, 'stripping cladding should immediately open the walking collision profile');
   removeConstructionComponent(detailedWall, 'frame');
   assert.equal(constructionCollisionParts(detailedWall).length, 0, 'removing the frame and cladding should leave no solid wall members');
   replaceConstructionComponent(detailedWall, 'frame');
