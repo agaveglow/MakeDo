@@ -343,3 +343,137 @@ The initial playable resource loop should support:
 8. Discover that better tools and careful recovery preserve more valuable components.
 
 This gives the player a reason to explore, salvage, craft, maintain tools and improve their workshop before expanding into larger machines and advanced engineering.
+
+## Speculative and science-fiction engineering
+
+### Design direction
+
+MakeDo should eventually let players move beyond present-day engineering into experimental and science-fiction technology. Real engineering remains the foundation: materials have properties, systems need energy, structures need support, signals need interfaces and devices must be tested. The game can then introduce fictional discoveries that extend those rules in consistent, learnable ways.
+
+The goal is not a conventional technology tree that awards finished futuristic gadgets. Players should discover unfamiliar phenomena, build instruments to investigate them, develop processes to manipulate them and construct devices from the parts they understand.
+
+**The player invents the machine; the game simulates the consequences.**
+
+### A progression from known engineering to the unknown
+
+1. **Known technology:** hand tools, mechanical assemblies, electronics, motors, sensors, computers and fabrication.
+2. **Experimental engineering:** unusual alloys, high-density energy storage, advanced materials, autonomous control, precision field measurement and unconventional power conversion.
+3. **Breakthrough technology:** discovered materials or phenomena that cannot be explained by ordinary components alone, but can be investigated and reproduced.
+4. **Applied speculative engineering:** devices that use those discoveries for new capabilities, with clear operating limits, failure modes and resource costs.
+5. **Player-led invention:** combine established and experimental subsystems into original machines, tools, vehicles, infrastructure and remote equipment.
+
+These are capability bands, not level gates. A player may discover an advanced component early but lack the tools, knowledge, energy supply or manufacturing capability to use it reliably.
+
+### Fictional technology families
+
+Treat the following as potential design spaces, not promises that every feature must ship.
+
+| Technology family | Possible discoveries | Creation opportunities |
+|---|---|---|
+| Exotic materials | Metamaterials, self-healing composites, programmable matter, unusual conductive or thermal properties | Adaptive casing, resilient structures, tunable components |
+| Field engineering | Electromagnetic shaping, containment fields, directed force and shielding | Manipulators, field tools, protective barriers, contactless couplings |
+| Energy systems | High-density storage, unconventional generation, exotic conversion and containment | Compact power packs, experimental generators, long-duration devices |
+| Photonics and signals | Coherent light, unusual waveguides, high-bandwidth or non-standard signal behaviour | Scanners, optical links, precision sensors and communication devices |
+| Robotics and autonomy | Distributed control, adaptive actuators, swarms and machine perception | Drones, robotic helpers, automated workshop equipment |
+| Spatial engineering | Fictional localised mass, inertia or spatial effects with strict constraints | Experimental lifting, stabilisation, transport and precision positioning |
+| Synthetic biology | Engineered organic materials, bio-electrical systems and grown structures | Living sensors, repairable bio-composites and hybrid devices |
+| Computation | Unconventional processors, neuromorphic systems and novel data substrates | Adaptive controllers, simulation tools and autonomous machines |
+
+Each family needs a distinct set of physical interactions and engineering constraints. Avoid making every futuristic item a reskinned battery, circuit board or generic energy crystal.
+
+### Discovery should be an engineering process
+
+A breakthrough should create a chain of playable problems:
+
+1. **Encounter:** find an unfamiliar device, material, signal, structure or environmental effect.
+2. **Observe:** use ordinary instruments first. Record measurable behaviour, temperature, field strength, mass, emissions, response or instability.
+3. **Contain and handle:** build suitable fixtures, shielding, isolation, cooling or remote manipulation equipment where necessary.
+4. **Experiment:** vary one parameter at a time, compare samples and test hypotheses. Poor experiments can damage samples or equipment.
+5. **Characterise:** establish repeatable properties, operating ranges, compatibility and failure conditions.
+6. **Reproduce:** create a controlled process or component that produces the effect reliably.
+7. **Apply:** design a prototype around the new capability, integrate it with conventional systems and test it under load.
+8. **Industrialise:** build better stations, tooling, supply systems and safety equipment to make the technology practical.
+
+Discovery records should preserve observations and test results. A blueprint may describe a working arrangement, but the player should still understand and construct the physical system.
+
+### Experimental components and interfaces
+
+Speculative components must use the same extensible component architecture as conventional parts. They can introduce new port types and simulation behaviours without bypassing assembly.
+
+Potential interface categories:
+- Conventional electrical power and signal.
+- Optical, radio-frequency or other wave-based interfaces.
+- Thermal transfer and active cooling.
+- Mechanical force, torque and motion.
+- Field generation, sensing and containment.
+- Material feedstock and transformation.
+- Biological, chemical or other specialised exchange.
+- Data, control and synchronisation.
+
+A component should declare what it consumes, produces, senses, stores, transforms and requires to operate. Connections must remain explicit. Two components may physically mount together while remaining incompatible at the functional interface.
+
+### Make futuristic technology powerful but not effortless
+
+Every speculative capability needs constraints that make engineering choices meaningful:
+- Energy demand, storage capacity and conversion losses.
+- Heat generation, cooling requirements and thermal limits.
+- Range, precision, stability and environmental interference.
+- Material scarcity, purity, fatigue and degradation.
+- Calibration, containment and maintenance.
+- Start-up time, control complexity and safe shutdown.
+- Failure states with observable symptoms and recoverable consequences.
+
+For example, a field manipulator should not simply move anything at any distance. Its effect could depend on target mass, distance, geometry, field alignment, available power, stability and interference. A prototype might lift a small object but become unstable when overloaded. Better coils, sensors, cooling and control loops could improve performance through real construction choices.
+
+Fictional physics can break today's limits, but it must not break the game's internal consistency.
+
+### Experimental workshop equipment
+
+Advanced creation should require purpose-built tools and facilities:
+- Material analysers and sample preparation equipment.
+- Field probes, spectrum analysers and environmental sensors.
+- Shielded test enclosures and remote operation fixtures.
+- High-energy power supplies, pulse equipment and containment rigs.
+- Precision deposition, synthesis or programmable fabrication equipment.
+- Thermal management, vacuum or controlled-atmosphere facilities.
+- Simulation and control computers for modelling and tuning experimental systems.
+
+These facilities should themselves be constructed and upgraded from physical modules. A new discovery can therefore create an entire workshop progression rather than a single unlock.
+
+### Example invention path: a field-assisted salvage tool
+
+1. The player discovers a damaged device producing an unusual local force response.
+2. A basic sensor detects a repeatable effect but cannot identify its source.
+3. The player builds a shielded test rig and records the effect under controlled conditions.
+4. Recovered coils, conductors, sensors and an unfamiliar core are assembled into an experimental field generator.
+5. The first prototype can move only small, nearby metal objects and overheats quickly.
+6. The player improves alignment, feedback control, cooling and power delivery.
+7. A refined handheld tool can retrieve heavy objects from awkward spaces, hold components during assembly or manipulate parts without direct contact.
+8. New applications emerge from the same underlying system, including remote fixtures, robotic tools and specialised machinery.
+
+The same principle should support inventions the designers did not explicitly list, provided their components, interfaces and simulated properties make them viable.
+
+### Protect creative freedom
+
+- Do not reserve all futuristic devices for fixed recipes or one-click unlocks.
+- Let players combine conventional and speculative subsystems.
+- Let experimental parts be repurposed outside their original intended use.
+- Allow incomplete, unstable and inefficient prototypes to function partially.
+- Reward measurement, documentation and repeatable experiments.
+- Support player-authored blueprints and shareable designs.
+- Keep the simulation authoritative: the game evaluates the actual construction, not the name the player gives it.
+- Add new technology families through data-driven components, interfaces, operations and simulation modules wherever possible.
+
+### Architecture requirement
+
+The simulation must support extension without turning the core crafting system into a collection of special cases. New technology should be introduced through:
+- New component definitions and properties.
+- New typed ports and connection rules.
+- New operations and workstation capabilities.
+- New material behaviours and processing methods.
+- New simulation systems for the phenomenon being modelled.
+- New diagnostics, instruments and failure modes.
+- Versioned persistence for any new state.
+
+The conventional engineering layer must remain playable and useful throughout the game. Advanced technology should expand what can be built, not make basic tools, mechanics, electronics and fabrication obsolete.
+
