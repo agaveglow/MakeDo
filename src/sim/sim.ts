@@ -1325,7 +1325,6 @@ export class Sim {
     const next=acceptJobState(this.state.jobs??[],jobId,this.state.clock);
     if(!next)return{ok:false as const,message:'That job is no longer available.'};
     this.state.jobs=next;
-    const definition=getJobOffer([], '');
     return{ok:true as const,message:'Job accepted. '+(jobId==='tomasz-recovery'?"Tow Tomasz's cab into your yard to complete the recovery.":'Check your job tracker for the next objective.')};
   }
 
