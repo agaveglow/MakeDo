@@ -383,15 +383,29 @@ export class Sim {
     if (!this.nearestElectronicsBench()) return false;
     const board = this.state.circuit;
     const selected = board.components[board.sourceIndex];
-    if (selected?.kind === 'switch' && board.components.length === CIRCUIT_BUILD_ORDER.length) {
+    if (board.components.length === CIRCUIT_BUILD_ORDER.length && selected?.kind === 'switch') {
       selected.closed = !selected.closed;
+      board.lastTest = undefined;
+      return true;
+    }
+    if (board.components.length === CIRCUIT_BUILD_ORDER.length && selected?.kind === 'fuse' && selected.condition < 0.1) {
+      if (this.state.player.inventory.components < 1) return true;
+      this.state.player.inventory.components--;
+      selected.condition = 1;
+      board.lastTest = undefined;
+      return true;
+    }
+    if (board.components.length === CIRCUIT_BUILD_ORDER.length && selected?.kind === 'resistor') {
+      const values = [47, 470, 1000];
+      const index = values.indexOf(selected.resistanceOhms ?? 470);
+      selected.resistanceOhms = values[(index + 1) % values.length];
       board.lastTest = undefined;
       return true;
     }
     const next = CIRCUIT_BUILD_ORDER.find((kind) => !board.components.some((part) => part.kind === kind));
     if (!next || this.state.player.inventory.components < CIRCUIT_COMPONENTS[next].cost) return true;
     this.state.player.inventory.components -= CIRCUIT_COMPONENTS[next].cost;
-    const item = { id: `circuit-${next}`, kind: next, condition: 1, ...(next === 'battery' ? { charge: 1 } : {}), ...(next === 'switch' ? { closed: false } : {}) };
+    const item = { id: `circuit-${next}`, kind: next, condition: 1, ...(next === 'battery' ? { charge: 1 } : {}), ...(next === 'resistor' ? { resistanceOhms: 470 } : {}), ...(next === 'switch' ? { closed: false } : {}) };
     board.components.push(item);
     board.sourceIndex = board.components.length - 1;
     board.targetIndex = board.components.length > 1 ? board.components.length - 2 : 0;
@@ -431,7 +445,7 @@ export class Sim {
     const source = board.components[board.sourceIndex];
     const target = board.components[board.targetIndex];
     const result: Hint[] = [
-      { control: 'interact', text: board.components.length === CIRCUIT_BUILD_ORDER.length && source?.kind === 'switch' ? `Toggle switch (${source.closed ? 'closed' : 'open'})` : board.components.length < CIRCUIT_BUILD_ORDER.length ? `Fit next component (parts stock: ${this.state.player.inventory.components})` : 'Select the switch with Q to toggle it' },
+      { control: 'interact', text: board.components.length < CIRCUIT_BUILD_ORDER.length ? `Fit next component (parts stock: ${this.state.player.inventory.components})` : source?.kind === 'switch' ? `Toggle switch (${source.closed ? 'closed' : 'open'})` : source?.kind === 'fuse' && source.condition < 0.1 ? `Replace blown fuse (parts stock: ${this.state.player.inventory.components})` : source?.kind === 'resistor' ? `Change resistor value (${source.resistanceOhms ?? 470} Ω)` : 'Select switch, fuse or resistor with Q' },
     ];
     if (board.components.length) {
       result.push({ control: 'circuitSource', text: `Source: ${source?.kind ?? 'none'}` });
