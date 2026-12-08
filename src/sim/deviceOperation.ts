@@ -38,20 +38,13 @@ export interface RadioOperatingResult {
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
 
-function hasConnection(
-  assembly: DeviceAssembly,
-  leftInterface: string,
-  rightInterface: string,
-): boolean {
+function hasConnection(assembly: DeviceAssembly, leftInterface: string, rightInterface: string): boolean {
   return assembly.connections.some((connection) =>
     (connection.a.interfaceId === leftInterface && connection.b.interfaceId === rightInterface)
     || (connection.a.interfaceId === rightInterface && connection.b.interfaceId === leftInterface));
 }
 
-function hasHealthyComponent(
-  assembly: DeviceAssembly,
-  interfaceId: string,
-): boolean {
+function hasHealthyComponent(assembly: DeviceAssembly, interfaceId: string): boolean {
   return assembly.components.some((component) =>
     component.interfaces.includes(interfaceId)
     && component.recovered
@@ -59,15 +52,9 @@ function hasHealthyComponent(
     && component.faults.length === 0);
 }
 
-/**
- * Evaluate one radio tick from the built assembly and current environment.
- * Frequencies are MHz; supply voltage is volts; volume and signal strength are
- * normalised 0..1 values. No station or output is invented when no signal exists.
- */
-export function simulateRadio(
-  assembly: DeviceAssembly,
-  input: RadioOperatingInput,
-): RadioOperatingResult {
+/** Evaluate one radio tick. Frequencies are MHz, supply voltage is volts, and
+ * volume/signal strength are normalised 0..1 values. */
+export function simulateRadio(assembly: DeviceAssembly, input: RadioOperatingInput): RadioOperatingResult {
   const faults: string[] = [];
   const board = assembly.components.find((component) =>
     component.interfaces.includes('signal.receive') && component.interfaces.includes('audio.output'));
@@ -95,25 +82,31 @@ export function simulateRadio(
   }
 
   const supplyVoltage = clamp(input.supplyVoltage, 0, 24);
-  const powered = supplyVoltage >= 3 && !faults.some((fault) =>
+  const frequencyMHz = clamp(input.tunedFrequencyMHz, 87.5, 108);
+  const powerPathFault = faults.some((fault) =>
     fault.includes('Power supply') || fault.includes('power.dc') || fault.includes('power.input'));
+  const powered = supplyVoltage >= 3 && !powerPathFault;
   if (!powered) {
     if (supplyVoltage < 3) faults.push('Supply voltage is below the radio operating threshold (3 V).');
     return {
-      state: faults.some((fault) => fault.includes('connected') || fault.includes('missing') || fault.includes('healthy'))
-        ? 'incomplete' : 'unpowered',
-      powered: false,
-      stationName: null,
-      frequencyMHz: clamp(input.tunedFrequencyMHz, 87.5, 108),
-      signalQuality: 0,
-      audioLevel: 0,
-      powerDrawWatts: 0,
+      state: 'unpowered', powered: false, stationName: null, frequencyMHz,
+      signalQuality: 0, audioLevel: 0, powerDrawWatts: 0,
       faults: [...new Set(faults)],
-      explanation: 'The radio cannot operate until its power and component paths are serviceable.',
+      explanation: 'The radio has no usable power supply.',
     };
   }
 
-  const frequencyMHz = clamp(input.tunedFrequencyMHz, 87.5, 108);
+  // A powered but incomplete device may draw standby power, but must never
+  // report reception or audio until every required signal path is healthy.
+  if (faults.length) {
+    return {
+      state: 'incomplete', powered: true, stationName: null, frequencyMHz,
+      signalQuality: 0, audioLevel: 0, powerDrawWatts: 0.15,
+      faults: [...new Set(faults)],
+      explanation: 'The radio has power, but a component or connection fault prevents operation.',
+    };
+  }
+
   const volume = clamp(input.volume, 0, 1);
   const signal = input.signal;
   const frequencyError = signal ? Math.abs(signal.frequencyMHz - frequencyMHz) : Infinity;
@@ -129,14 +122,8 @@ export function simulateRadio(
   const powerDrawWatts = Math.round((0.35 + volume * 0.45 + signalQuality * 0.2) * 100) / 100;
 
   return {
-    state,
-    powered: true,
-    stationName,
-    frequencyMHz,
-    signalQuality,
-    audioLevel,
-    powerDrawWatts,
-    faults: [...new Set(faults)],
+    state, powered: true, stationName, frequencyMHz, signalQuality,
+    audioLevel, powerDrawWatts, faults: [],
     explanation: state === 'receiving'
       ? `Receiving ${signal!.name} at ${frequencyMHz.toFixed(2)} MHz.`
       : state === 'weak-signal'
