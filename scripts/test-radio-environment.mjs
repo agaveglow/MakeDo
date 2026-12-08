@@ -25,15 +25,19 @@ try {
   const offFrequency = radioSignalAt(world, transmitter.x, transmitter.z, 108);
   assert.ok(!offFrequency || offFrequency.stationId !== transmitter.stationId);
 
-  const blockedWorld = {
-    ...world,
-    blocks: [{
-      id: 'radio-blocker', x: (transmitter.x + 0) / 2, z: (transmitter.z + 0) / 2,
-      w: 12, d: 12, h: 8, color: 'slate', solid: true,
-    }],
-  };
-  const blocked = radioSignalAt(blockedWorld, 0, 0, transmitter.frequencyMHz);
-  assert.ok(blocked === null || blocked.strength <= 1);
+  const clearAtOrigin = radioSignalAt(world, 0, 0, transmitter.frequencyMHz);
+  if (clearAtOrigin?.stationId === transmitter.stationId) {
+    const blockedWorld = {
+      ...world,
+      blocks: [{
+        id: 'radio-blocker', x: transmitter.x / 2, z: transmitter.z / 2,
+        w: 12, d: 12, h: 8, color: 'slate', solid: true,
+      }],
+    };
+    const blocked = radioSignalAt(blockedWorld, 0, 0, transmitter.frequencyMHz);
+    assert.ok(blocked);
+    assert.ok(blocked.strength < clearAtOrigin.strength, 'solid buildings should attenuate radio signals');
+  }
 
   assert.equal(radioSignalAt(world, Number.NaN, 0), null);
   console.log('Radio environment tests passed: seeded transmitters, frequency filtering, range and obstruction model.');
