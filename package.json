@@ -10,6 +10,7 @@
     "check": "tsc --noEmit",
     "test:electronics": "node scripts/test-electronics.mjs",
     "test:item-creator": "node scripts/test-item-creator.mjs",
+    "test:device-assembly": "node scripts/test-device-assembly.mjs",
     "test:world-objects": "node scripts/test-world-objects.mjs",
     "test:save-slots": "node scripts/test-save-slots.mjs",
     "test:regional-reconstruction": "node scripts/test-regional-reconstruction.mjs",
