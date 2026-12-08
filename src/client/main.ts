@@ -95,6 +95,13 @@ async function start() {
   }
   if (bootStatus) bootStatus.textContent = 'Generating the edge of Graft…';
   const sim = await Sim.create(savedState?.world.seed ?? (Number.isInteger(pendingSeed) && pendingSeed > 0 ? pendingSeed : SEED), savedState);
+  if (!savedState) {
+    try {
+      const initialMods = getEnabledModLoadOrder(localStorage);
+      sim.state.world.modIds = initialMods.ok ? initialMods.packs.map((pack) => pack.manifest.id) : [];
+    } catch { sim.state.world.modIds = []; }
+  }
+
   const app = document.getElementById('app')!;
 
   // ── Renderer, scene, camera ───────────────────────────────
@@ -231,8 +238,9 @@ async function start() {
       </section>
       <section class="mod-library">
         <h3>Local mod library</h3>
-        <p class="menu-subtitle">Import validated JSON content packs. Mods are stored in this browser; enabling them currently manages dependencies only and does not yet add content to a world.</p>
+        <p class="menu-subtitle">Import validated JSON content packs. The enabled library is local to this browser. New worlds record the enabled pack IDs; content injection is the next development step.</p>
         <div class="mod-import-tools"><button class="mod-import" type="button">Import mod pack</button><input class="mod-import-file" type="file" accept=".json,application/json" hidden><span class="mod-library-status" aria-live="polite"></span></div>
+        <div class="mod-world-tools"><button class="mod-apply-world" type="button">Apply enabled list to this world</button><span class="mod-world-status" aria-live="polite"></span></div>
         <div class="mod-library-list"></div>
       </section>
       <div class="save-slots"></div>
@@ -489,6 +497,8 @@ async function start() {
   const modImportFile = q('.mod-import-file') as HTMLInputElement;
   const modLibraryList = q('.mod-library-list');
   const modLibraryStatus = q('.mod-library-status');
+  const modWorldStatus = q('.mod-world-status');
+  const applyModsToWorld = q('.mod-apply-world') as HTMLButtonElement;
   function refreshModLibrary(message = '') {
     modLibraryList.replaceChildren();
     modLibraryStatus.textContent = message;
@@ -497,7 +507,15 @@ async function start() {
     const loadOrder = getEnabledModLoadOrder(localStorage);
     if (!loadOrder.ok) modLibraryStatus.textContent = loadOrder.error;
     else if (loadOrder.packs.length) modLibraryStatus.textContent = 'Enabled load order: ' + loadOrder.packs.map((pack) => pack.manifest.id).join(' → ') + '.';
-    else if (!message) modLibraryStatus.textContent = 'No mods installed. Imported packs stay local to this browser.';
+    else if (!message) modLibraryStatus.textContent = 'No mods enabled in this browser.';
+    const worldModIds = sim.state.world.modIds ?? [];
+    const installedIds = new Set(library.entries!.map((entry) => entry.pack.manifest.id));
+    const missingWorldMods = worldModIds.filter((id) => !installedIds.has(id));
+    const disabledWorldMods = worldModIds.filter((id) => installedIds.has(id) && !library.enabledIds!.includes(id));
+    modWorldStatus.textContent = worldModIds.length
+      ? 'This world records: ' + worldModIds.join(', ') + (missingWorldMods.length ? '. Missing packs: ' + missingWorldMods.join(', ') : '') + (disabledWorldMods.length ? '. Installed but disabled: ' + disabledWorldMods.join(', ') : '')
+      : 'This world has no recorded mod dependencies.';
+    applyModsToWorld.disabled = !loadOrder.ok;
     if (!library.entries!.length) { const empty = document.createElement('p'); empty.className = 'empty-slots'; empty.textContent = 'No mod packs installed.'; modLibraryList.appendChild(empty); return; }
     for (const entry of library.entries!) {
       const pack = entry.pack, id = pack.manifest.id;
@@ -516,6 +534,20 @@ async function start() {
       actions.append(toggleLabel, remove); row.append(details, actions); modLibraryList.appendChild(row);
     }
   }
+  applyModsToWorld.addEventListener('click', () => {
+    const loadOrder = getEnabledModLoadOrder(localStorage);
+    if (!loadOrder.ok) { window.alert(loadOrder.error); return; }
+    const nextIds = loadOrder.packs.map((pack) => pack.manifest.id);
+    if (!window.confirm('Set this world\'s mod dependency list to: ' + (nextIds.join(', ') || 'no mods') + '?')) return;
+    sim.state.world.modIds = nextIds;
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(createSave(sim.state)));
+      refreshModLibrary('World mod dependency list updated and recovery save written.');
+    } catch {
+      window.alert('The world list changed in memory, but the recovery save could not be written. Use Save current world to preserve it.');
+      refreshModLibrary();
+    }
+  });
   modImportButton.addEventListener('click', () => modImportFile.click());
   modImportFile.addEventListener('change', async () => {
     const file = modImportFile.files?.[0]; modImportFile.value = ''; if (!file) return;
