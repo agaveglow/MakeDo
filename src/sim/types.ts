@@ -217,6 +217,8 @@ export interface Npc {
   z: number;
   rot: number;
   color: PaletteKey;
+  /** Short authored conversation beats; optional so older saves remain valid. */
+  dialogue?: string[];
 }
 
 export type ResourceKind = 'scrap' | 'timber' | 'components' | 'fuel' | 'cables';
