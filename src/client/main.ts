@@ -10,6 +10,8 @@ import type { GameState } from '../sim/types';
 import { compatibleInterfacePairs, connectAssemblyComponents, createDeviceAssembly, installRecoveredComponent, returnAssemblyComponent, toBuildInstance, validateDeviceAssembly, type DeviceAssembly } from '../sim/deviceAssembly';
 import { diagnoseAssembly } from '../sim/componentDiagnostics';
 import { repairComponent } from '../sim/componentRepair';
+import { simulateRadio } from '../sim/deviceOperation';
+import { radioSignalAt } from '../sim/radioEnvironment';
 import { runAssemblyBenchTests } from '../sim/assemblyBenchTests';
 import { shared } from './clearLine';
 import { Input } from './input';
@@ -176,6 +178,17 @@ async function start() {
         <button class="assembly-validate" type="button">Validate assembly</button>
         <div class="assembly-tests" aria-live="polite"></div>
         <div class="assembly-diagnostics" aria-live="polite"></div>
+        <section class="radio-test">
+          <h3>Portable radio · live receiver test</h3>
+          <p class="menu-subtitle">Uses a 12 V workshop test supply. This validates the assembled receiver against seeded world stations; it does not yet drain a fitted battery or produce audio.</p>
+          <label>FM tuning <output class="radio-frequency-value">99.5 MHz</output>
+            <input class="radio-frequency" type="range" min="87.5" max="108" step="0.1" value="99.5">
+          </label>
+          <label>Volume <output class="radio-volume-value">65%</output>
+            <input class="radio-volume" type="range" min="0" max="100" step="1" value="65">
+          </label>
+          <div class="radio-result" aria-live="polite">Add and connect a complete radio assembly to begin testing.</div>
+        </section>
         <button class="assembly-reset" type="button">Clear draft</button>
       </section>
       <div class="save-slots"></div>
@@ -597,6 +610,41 @@ async function start() {
     q('.assembly-diagnostics').replaceChildren();
     refreshAssemblyControls();
   });
+  const elRadioFrequency = q('.radio-frequency') as HTMLInputElement;
+  const elRadioVolume = q('.radio-volume') as HTMLInputElement;
+  const elRadioResult = q('.radio-result');
+  const elRadioFrequencyValue = q('.radio-frequency-value');
+  const elRadioVolumeValue = q('.radio-volume-value');
+  let lastRadioReadout = '';
+  function refreshRadioReadout() {
+    const frequency = Number(elRadioFrequency.value);
+    const volume = Number(elRadioVolume.value) / 100;
+    elRadioFrequencyValue.textContent = frequency.toFixed(1) + ' MHz';
+    elRadioVolumeValue.textContent = Math.round(volume * 100) + '%';
+    const signal = radioSignalAt(sim.state.world, sim.state.player.x, sim.state.player.z, frequency);
+    const result = simulateRadio(deviceAssembly, {
+      tunedFrequencyMHz: frequency,
+      volume,
+      supplyVoltage: 12,
+      signal,
+    });
+    const detail = [
+      result.state.toUpperCase().replace('-', ' '),
+      result.stationName ? result.stationName + ' · ' + result.frequencyMHz.toFixed(1) + ' MHz' : 'No station locked',
+      'Signal ' + Math.round(result.signalQuality * 100) + '%',
+      'Output ' + Math.round(result.audioLevel * 100) + '%',
+      result.explanation,
+      ...result.faults,
+    ].join(' · ');
+    if (detail !== lastRadioReadout) {
+      elRadioResult.textContent = detail;
+      elRadioResult.dataset.state = result.state;
+      lastRadioReadout = detail;
+    }
+  }
+  elRadioFrequency.addEventListener('input', refreshRadioReadout);
+  elRadioVolume.addEventListener('input', refreshRadioReadout);
+  refreshRadioReadout();
   refreshAssemblyControls();
 
   const rope = new RopeView(scene);
@@ -627,6 +675,7 @@ async function start() {
   // ── Main loop ─────────────────────────────────────────────
   let last = performance.now();
   let lastSave = last;
+  let lastRadioRefresh = last;
   let acc = 0;
   let lastPlace = '';
   let lastPrompt = '';
@@ -649,6 +698,7 @@ async function start() {
       return;
     }
     const driving = p.inVehicle ? sim.vehicle(p.inVehicle) : undefined;
+    if (now - lastRadioRefresh >= 250) { refreshRadioReadout(); lastRadioRefresh = now; }
 
     // Look around.
     const m = input.takeMouse();
