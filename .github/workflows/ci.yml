@@ -32,5 +32,7 @@ jobs:
         run: npm ci
       - name: Type-check
         run: npm run check
+      - name: Test electronics simulation
+        run: npm run test:electronics
       - name: Build production bundle
         run: npm run build
