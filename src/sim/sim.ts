@@ -383,7 +383,7 @@ export class Sim {
     if (!this.nearestElectronicsBench()) return false;
     const board = this.state.circuit;
     const selected = board.components[board.sourceIndex];
-    if (selected?.kind === 'switch') {
+    if (selected?.kind === 'switch' && board.components.length === CIRCUIT_BUILD_ORDER.length) {
       selected.closed = !selected.closed;
       board.lastTest = undefined;
       return true;
@@ -391,7 +391,7 @@ export class Sim {
     const next = CIRCUIT_BUILD_ORDER.find((kind) => !board.components.some((part) => part.kind === kind));
     if (!next || this.state.player.inventory.components < CIRCUIT_COMPONENTS[next].cost) return true;
     this.state.player.inventory.components -= CIRCUIT_COMPONENTS[next].cost;
-    const item = { id: `circuit-${next}`, kind: next, condition: 1, ...(next === 'switch' ? { closed: false } : {}) };
+    const item = { id: `circuit-${next}`, kind: next, condition: 1, ...(next === 'battery' ? { charge: 1 } : {}), ...(next === 'switch' ? { closed: false } : {}) };
     board.components.push(item);
     board.sourceIndex = board.components.length - 1;
     board.targetIndex = board.components.length > 1 ? board.components.length - 2 : 0;
@@ -436,7 +436,7 @@ export class Sim {
     if (board.components.length) {
       result.push({ control: 'circuitSource', text: `Source: ${source?.kind ?? 'none'}` });
       result.push({ control: 'circuitTarget', text: `Target: ${target?.kind ?? 'none'}` });
-      result.push({ control: 'circuitConnect', text: 'Connect free terminals' });
+      result.push({ control: 'circuitConnect', text: 'Connect / disconnect selected pair' });
     }
     result.push({ control: 'inspect', text: board.lastTest?.message ?? 'Test circuit continuity and polarity' });
     return result;
