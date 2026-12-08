@@ -53,6 +53,8 @@ export interface Block {
   pitch?: number;
   /** Place id: hide this block while the player is inside that place (e.g. a roof). */
   hideWhenInside?: string;
+  /** Player-built component state; optional so older saves remain compatible. */
+  construction?: { kind: string; condition: number; connections: string[] };
 }
 
 /** A flat ground area: roads, pavements, yards, fields. Never solid. */
