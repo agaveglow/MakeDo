@@ -65,10 +65,16 @@ function isCircuitBoard(value: unknown): value is CircuitBoard {
     if (part.charge !== undefined && (!Number.isFinite(part.charge) || part.charge < 0 || part.charge > 1)) return false;
     ids.add(part.id);
   }
+  const terminals = new Set<string>();
   for (const wire of board.connections) {
     if (!wire?.a || !wire?.b || !ids.has(wire.a.componentId) || !ids.has(wire.b.componentId)) return false;
     if (![0, 1].includes(wire.a.terminal) || ![0, 1].includes(wire.b.terminal)) return false;
     if (wire.a.componentId === wire.b.componentId) return false;
+    const aKey = `${wire.a.componentId}:${wire.a.terminal}`;
+    const bKey = `${wire.b.componentId}:${wire.b.terminal}`;
+    if (terminals.has(aKey) || terminals.has(bKey)) return false;
+    terminals.add(aKey);
+    terminals.add(bKey);
   }
   if (board.lastTest && (!['incomplete', 'open', 'short', 'reversed', 'powered'].includes(board.lastTest.status) ||
       typeof board.lastTest.message !== 'string' || !Number.isFinite(board.lastTest.voltage) ||
