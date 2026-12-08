@@ -132,7 +132,7 @@ const world = {
   assert.equal(replaceConstructionComponent(coreWall, 'frame').ok, false, 'collapsed structures must be dismantled rather than repaired in place');
   assert.equal(repairConstruction(coreWall).ok, false);
   assert.equal(repairConstructionComponent(coreWall, 'frame').ok, false);
-  assert.equal(advanceConstructionStability(coreChain, 1), [], 'collapsed pieces must not emit repeated collapse events');
+  assert.deepEqual(advanceConstructionStability(coreChain, 1), [], 'collapsed pieces must not emit repeated collapse events');
   const rubbleVisual = buildBlockVisual(coreWall);
   let rubbleMeshes = 0;
   rubbleVisual.traverse((object) => { if (object instanceof Object && object.type === 'Mesh') rubbleMeshes++; });
