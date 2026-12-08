@@ -3,6 +3,7 @@
 // implement the same small interface later.
 
 import { parseSave, type SaveFile } from './save';
+import type { WorldMapId } from './types';
 
 export const SAVE_SLOT_PREFIX = 'makedo.slot.v1.';
 
@@ -24,6 +25,7 @@ export interface SaveSlotMetadata {
   playerZ: number;
   /** Required content packs, stored dependency-first. */
   modIds: string[];
+  mapId: WorldMapId;
 }
 
 interface SaveSlotDocument {
@@ -54,10 +56,11 @@ function readDocument(storage: StorageLike, id: string): SaveSlotDocument | unde
         typeof doc.metadata.name !== 'string' || typeof doc.metadata.savedAt !== 'string' ||
         typeof doc.metadata.worldName !== 'string' || !Number.isFinite(doc.metadata.seed) ||
         !Number.isFinite(doc.metadata.playerX) || !Number.isFinite(doc.metadata.playerZ) ||
-        (doc.metadata.modIds !== undefined && (!Array.isArray(doc.metadata.modIds) || !doc.metadata.modIds.every((id) => typeof id === 'string')))) return undefined;
+        (doc.metadata.modIds !== undefined && (!Array.isArray(doc.metadata.modIds) || !doc.metadata.modIds.every((id) => typeof id === 'string'))) ||
+        (doc.metadata.mapId !== undefined && !['graft', 'moorland-depot'].includes(doc.metadata.mapId))) return undefined;
     const save = parseSave(JSON.stringify(doc.save));
     if (!save) return undefined;
-    const metadata: SaveSlotMetadata = { ...doc.metadata, modIds: doc.metadata.modIds ?? save.state.world.modIds ?? [] };
+    const metadata: SaveSlotMetadata = { ...doc.metadata, modIds: doc.metadata.modIds ?? save.state.world.modIds ?? [], mapId: doc.metadata.mapId ?? save.state.world.mapId ?? 'graft' };
     return { format: 1, metadata, save };
   } catch {
     return undefined;
@@ -97,6 +100,7 @@ export function writeSaveSlot(
     playerX: validated.state.player.x,
     playerZ: validated.state.player.z,
     modIds: [...(validated.state.world.modIds ?? [])],
+    mapId: validated.state.world.mapId ?? 'graft',
   };
   const document: SaveSlotDocument = { format: 1, metadata, save: validated };
   storage.setItem(key, JSON.stringify(document));
