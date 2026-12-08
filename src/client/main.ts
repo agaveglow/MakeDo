@@ -395,6 +395,9 @@ async function start() {
       elSurvey.textContent = `SURVEY COMPLETE · ${latestSurvey.findings.length} RETURNS\\n${summary || 'No detectable signatures in range'}`;
       elSurvey.classList.remove('hidden');
     }
+    // Salvageable props disappear only after every component has been recovered.
+    for (const item of view.worldObjects) item.object.visible = !item.instance.dismantled;
+
     // Collected piles disappear from the world but remain in the save state.
     for (const item of view.salvage) item.object.visible = !item.pile.depleted;
 
