@@ -7,10 +7,11 @@ import type { CircuitBoard, PartRef, RecoveredModule, GameState } from './types'
 import type { ObjectComponentInstance, WorldObjectInstance } from './data/worldObjects';
 import type { SurveyRecord } from './survey';
 import type { DeviceAssembly, AssemblyConnection } from './deviceAssembly';
+import { createInitialJobs } from './jobs';
 
-export const SAVE_VERSION = 10;
-export const SAVE_KEY = 'makedo.save.v10';
-export const LEGACY_SAVE_KEYS = ['makedo.save.v9', 'makedo.save.v8', 'makedo.save.v7', 'makedo.save.v6', 'makedo.save.v5', 'makedo.save.v4', 'makedo.save.v3'] as const;
+export const SAVE_VERSION = 11;
+export const SAVE_KEY = 'makedo.save.v11';
+export const LEGACY_SAVE_KEYS = ['makedo.save.v10', 'makedo.save.v9', 'makedo.save.v8', 'makedo.save.v7', 'makedo.save.v6', 'makedo.save.v5', 'makedo.save.v4', 'makedo.save.v3'] as const;
 
 export interface SaveFile {
   version: typeof SAVE_VERSION;
@@ -222,7 +223,7 @@ export function parseSave(raw: string): SaveFile | undefined {
     const save = value as { version?: number; savedAt?: unknown; state?: unknown };
     const version = save.version;
     const state = save.state;
-    if (version === undefined || ![3, 4, 5, 6, 7, 8, 9, SAVE_VERSION].includes(version) || !state || typeof state !== 'object') return undefined;
+    if (version === undefined || ![3, 4, 5, 6, 7, 8, 9, 10, SAVE_VERSION].includes(version) || !state || typeof state !== 'object') return undefined;
     if (typeof save.savedAt !== 'string') return undefined;
 
     const candidate = state as GameState;
@@ -277,6 +278,18 @@ export function parseSave(raw: string): SaveFile | undefined {
     if (version < 5) candidate.circuit = newCircuitBoard();
     candidate.surveys ??= [];
     candidate.deviceAssemblies ??= [];
+    candidate.jobs ??= createInitialJobs(candidate.world);
+    if (!Array.isArray(candidate.jobs) || candidate.jobs.length > 64) return undefined;
+    const jobIds = new Set<string>();
+    for (const job of candidate.jobs) {
+      if (!job || typeof job.id !== 'string' || !job.id || jobIds.has(job.id) ||
+          !['available', 'active', 'completed'].includes(job.status) ||
+          (job.acceptedAtHours !== undefined && (!Number.isFinite(job.acceptedAtHours) || job.acceptedAtHours < 0)) ||
+          (job.completedAtHours !== undefined && (!Number.isFinite(job.completedAtHours) || job.completedAtHours < 0)) ||
+          (job.status === 'active' && job.acceptedAtHours === undefined) ||
+          (job.status === 'completed' && (job.acceptedAtHours === undefined || job.completedAtHours === undefined))) return undefined;
+      jobIds.add(job.id);
+    }
     if (!Array.isArray(candidate.deviceAssemblies) || candidate.deviceAssemblies.length > 100 || !candidate.deviceAssemblies.every(isDeviceAssembly)) return undefined;
     if (!Array.isArray(candidate.surveys) || candidate.surveys.length > 20 || !candidate.surveys.every(isSurveyRecord)) return undefined;
     // A physical component may exist in exactly one place: loose inventory or one assembly.
