@@ -55,13 +55,14 @@ The MENU button opens world management and pauses the single-player simulation. 
 - [ ] Driving controls steer, accelerate, reverse and handbrake.
 - [ ] Build mode can select, rotate, place, inspect, repair and dismantle pieces.
 - [ ] Buttons remain usable in portrait and landscape.
+- [ ] Walking, driving and construction actions appear only in their relevant modes.
 - [ ] No browser page scroll, text selection or accidental zoom interrupts play.
 - [ ] Controls do not stick after lifting a finger or changing focus.
 
 ## Known limitations
 
 - This is an early touch-control pass and still requires physical-device verification.
-- The touch layout is fixed; player-customisable button placement and handedness are not implemented.
+- The touch layout is fixed; controls appear contextually for walking, driving and construction. Player-customisable button placement and handedness are not implemented.
 - The current map is the authored Graft prototype, not a full procedural region.
 - The game is not yet an installable PWA.
 - Save data is stored in the current browser on the current device. It does not automatically sync to another device.
