@@ -192,6 +192,7 @@ const world = {
   assert.equal(constructionCollisionParts(detailedWall).length, 0, 'removing the frame and cladding should leave no solid wall members');
   replaceConstructionComponent(detailedWall, 'frame');
   assert.ok(constructionCollisionParts(detailedWall).some((part) => part.componentId === 'frame'), 'replacing the frame should restore its collision geometry');
+  assert.deepEqual(replaceConstructionComponent(detailedWall, 'cladding'), { ok: true, material: 'timber' });
   damageConstruction(detailedWall, 100, 'cladding');
   assert.ok(!constructionCollisionParts(detailedWall).some((part) => part.componentId === 'cladding'), 'a completely failed member should lose its collision geometry');
   assert.ok(constructionCollisionParts(detailedWall).some((part) => part.componentId === 'frame'), 'failure of cladding should leave the frame collision intact');
