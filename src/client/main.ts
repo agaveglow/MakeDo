@@ -274,6 +274,8 @@ async function start() {
             <input class="radio-volume" type="range" min="0" max="100" step="1" value="65">
           </label>
           <div class="radio-result" aria-live="polite">Add and connect a complete radio assembly to begin testing.</div>
+          <button class="radio-deploy" type="button">Deploy assembled radio into world</button>
+          <p class="menu-subtitle">Deployment consumes one recovered car/truck battery. The radio becomes a physical world object, can be switched on/off with Interact, and drains charge using in-game time.</p>
         </section>
         <button class="assembly-reset" type="button">Clear draft</button>
       </section>
@@ -1017,6 +1019,21 @@ async function start() {
       lastRadioReadout = detail;
     }
   }
+  q('.radio-deploy').addEventListener('click', () => {
+    persistDeviceAssembly();
+    const result = sim.deployRadio(deviceAssembly.id);
+    if (!result.ok) {
+      elRadioResult.textContent = result.message;
+      return;
+    }
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(createSave(sim.state)));
+      window.alert(result.message + '\\nThe world will reload to place the radio in the scene.');
+      window.location.reload();
+    } catch {
+      elRadioResult.textContent = result.message + ' The radio exists in memory, but the recovery save could not be written. Save the world before leaving.';
+    }
+  });
   elRadioFrequency.addEventListener('input', refreshRadioReadout);
   elRadioVolume.addEventListener('input', refreshRadioReadout);
   refreshRadioReadout();

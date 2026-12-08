@@ -6,6 +6,10 @@ import { buildStaticColliders, distanceToBox, resolveCircle, vehicleBox, type Bo
 import { canDrive, canRoll, canStart, frameDef, rigProblems, rigStats, wheelDef } from './rig';
 import { MODULES, PARTS } from './data/modules';
 import type { WorldObjectArchetype, WorldObjectInstance } from './data/worldObjects';
+import { simulateRadio } from './deviceOperation';
+import { radioSignalAt } from './radioEnvironment';
+import { applyBatteryLoad } from './devicePower';
+import type { DeviceAssembly } from './deviceAssembly';
 import { CIRCUIT_BUILD_ORDER, CIRCUIT_COMPONENTS, connectCircuitComponents, newCircuitBoard, testCircuit } from './data/electronics';
 import { advanceGenerator } from './data/generator';
 import { Physics, bodyYaw, initPhysics } from './physics';
@@ -81,6 +85,7 @@ export class Sim {
   /** Seconds since the game started; drives the towed car's sway. */
   private time = 0;
   private constructionCheckTime = 0;
+  private devicePowerTime = 0;
   private constructionCollapseEvents: string[] = [];
 
   /** Make a new game from a seed. Async because the physics engine has to load. */
@@ -127,6 +132,71 @@ export class Sim {
       } else {
         this.state.tow = undefined;
       }
+    }
+  }
+
+  /** Deploy a complete recovered radio using a real battery from loose inventory. */
+  deployRadio(assemblyId: string) {
+    const assembly = this.state.deviceAssemblies.find((item) => item.id === assemblyId);
+    if (!assembly) return { ok: false as const, message: 'That assembly draft no longer exists.' };
+    const batteryIndex = this.state.player.inventory.parts.findIndex((part) => PARTS[part.def].slot === 'battery');
+    if (batteryIndex < 0) return { ok: false as const, message: 'A recovered car or truck battery is required to deploy the radio.' };
+    const check = simulateRadio(assembly, { tunedFrequencyMHz: 99.5, volume: 0.65, supplyVoltage: 12, signal: null });
+    if (check.state !== 'searching' || check.faults.length) {
+      return { ok: false as const, message: 'Radio deployment blocked: ' + (check.faults.join(' ') || 'the receiver assembly is not operational.') };
+    }
+    if (this.state.world.objects.length >= 500) return { ok: false as const, message: 'The world has reached its deployed-object limit.' };
+    const battery = this.state.player.inventory.parts[batteryIndex];
+    let sequence = 1;
+    let id = '';
+    do { id = 'deployed-radio:' + this.state.world.seed + ':' + sequence++; }
+    while (this.state.world.objects.some((object) => object.id === id));
+    const player = this.state.player;
+    const x = player.x + Math.sin(player.rot) * 0.9;
+    const z = player.z + Math.cos(player.rot) * 0.9;
+    const components = assembly.components.map((component) => ({
+      ...structuredClone(component), interfaces: [...component.interfaces], faults: [...component.faults],
+    }));
+    const condition = components.reduce((sum, component) => sum + component.condition, 0) / Math.max(1, components.length);
+    const object: WorldObjectInstance = {
+      id, x, z, y: 0, archetypeId: 'portableRadio', name: assembly.name || 'Portable radio',
+      family: 'gadget', dimensions: { width: 0.25, height: 0.2, depth: 0.12 },
+      condition, damage: [], components, opened: false, dismantled: false,
+      deployedRadio: {
+        frequencyMHz: 99.5, volume: 0.65, powered: true,
+        battery: { def: battery.def, condition: battery.condition, charge: battery.charge ?? 1 },
+        connections: structuredClone(assembly.connections),
+        state: 'searching', stationName: null, signalQuality: 0, audioLevel: 0,
+      },
+    };
+    this.state.world.objects.push(object);
+    this.state.player.inventory.parts.splice(batteryIndex, 1);
+    this.state.deviceAssemblies = this.state.deviceAssemblies.filter((item) => item.id !== assemblyId);
+    return { ok: true as const, object, message: 'Radio deployed with ' + PARTS[battery.def].name + '. Its battery will drain in game time while switched on.' };
+  }
+
+  /** Update deployed radios at a fixed one-second cadence, independent of render frame rate. */
+  private updateDeployedRadios(elapsedSeconds: number) {
+    const gameHours = elapsedSeconds * RULES.gameHoursPerSecond;
+    for (const object of this.state.world.objects) {
+      const radio = object.deployedRadio;
+      if (!radio || !radio.powered) continue;
+      const assembly: DeviceAssembly = {
+        id: object.id, name: object.name, components: object.components, connections: radio.connections, tests: [],
+      };
+      const supplyVoltage = radio.battery.charge > 0.001 && radio.battery.condition >= 0.2 ? 12 : 0;
+      const signal = radioSignalAt(this.state.world, object.x, object.z, radio.frequencyMHz);
+      const result = simulateRadio(assembly, {
+        tunedFrequencyMHz: radio.frequencyMHz, volume: radio.volume, supplyVoltage, signal,
+      });
+      const load = applyBatteryLoad({
+        id: object.id + ':battery', kind: 'battery', condition: radio.battery.condition, charge: radio.battery.charge,
+      }, result.powerDrawWatts, gameHours);
+      radio.battery.charge = load.remainingCharge;
+      radio.state = result.state;
+      radio.stationName = result.stationName;
+      radio.signalQuality = result.signalQuality;
+      radio.audioLevel = result.audioLevel;
     }
   }
 
@@ -373,6 +443,12 @@ export class Sim {
       }
     }
     this.updateGenerator(dt);
+    this.devicePowerTime += dt;
+    if (this.devicePowerTime >= 1) {
+      const elapsed = this.devicePowerTime;
+      this.devicePowerTime = 0;
+      this.updateDeployedRadios(elapsed);
+    }
 
     if (this.wantInteract) {
       this.wantInteract = false;
@@ -580,6 +656,10 @@ export class Sim {
     if (!p.inVehicle) {
       const object = this.nearestWorldObject();
       if (object) {
+        if (object.deployedRadio) {
+          object.deployedRadio.powered = !object.deployedRadio.powered;
+          return;
+        }
         object.opened = !object.opened;
         return;
       }

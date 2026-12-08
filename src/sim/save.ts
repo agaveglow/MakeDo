@@ -8,9 +8,9 @@ import type { ObjectComponentInstance, WorldObjectInstance } from './data/worldO
 import type { SurveyRecord } from './survey';
 import type { DeviceAssembly, AssemblyConnection } from './deviceAssembly';
 
-export const SAVE_VERSION = 8;
-export const SAVE_KEY = 'makedo.save.v8';
-export const LEGACY_SAVE_KEYS = ['makedo.save.v7', 'makedo.save.v6', 'makedo.save.v5', 'makedo.save.v4', 'makedo.save.v3'] as const;
+export const SAVE_VERSION = 9;
+export const SAVE_KEY = 'makedo.save.v9';
+export const LEGACY_SAVE_KEYS = ['makedo.save.v8', 'makedo.save.v7', 'makedo.save.v6', 'makedo.save.v5', 'makedo.save.v4', 'makedo.save.v3'] as const;
 
 export interface SaveFile {
   version: typeof SAVE_VERSION;
@@ -99,7 +99,22 @@ function isWorldObject(value: unknown): value is WorldObjectInstance {
     Number.isFinite(object.condition) && object.condition! >= 0 && object.condition! <= 1 &&
     Array.isArray(object.damage) && object.damage.every((item) => typeof item === 'string') &&
     Array.isArray(object.components) && object.components.every(isObjectComponent) &&
-    typeof object.opened === 'boolean' && typeof object.dismantled === 'boolean';
+    typeof object.opened === 'boolean' && typeof object.dismantled === 'boolean' &&
+    (object.deployedRadio === undefined || (() => {
+      const radio = object.deployedRadio;
+      return !!radio && typeof radio === 'object' &&
+        Number.isFinite(radio.frequencyMHz) && radio.frequencyMHz >= 87.5 && radio.frequencyMHz <= 108 &&
+        Number.isFinite(radio.volume) && radio.volume >= 0 && radio.volume <= 1 &&
+        typeof radio.powered === 'boolean' &&
+        !!radio.battery && typeof radio.battery.def === 'string' &&
+        Number.isFinite(radio.battery.condition) && radio.battery.condition >= 0 && radio.battery.condition <= 1 &&
+        Number.isFinite(radio.battery.charge) && radio.battery.charge >= 0 && radio.battery.charge <= 1 &&
+        Array.isArray(radio.connections) && radio.connections.every(isAssemblyConnection) &&
+        ['unpowered', 'incomplete', 'searching', 'weak-signal', 'receiving'].includes(radio.state) &&
+        (radio.stationName === null || typeof radio.stationName === 'string') &&
+        Number.isFinite(radio.signalQuality) && radio.signalQuality >= 0 && radio.signalQuality <= 1 &&
+        Number.isFinite(radio.audioLevel) && radio.audioLevel >= 0 && radio.audioLevel <= 1;
+    })());
 }
 
 /** Validate the small, self-contained electronics project before loading it. */
@@ -170,7 +185,7 @@ export function parseSave(raw: string): SaveFile | undefined {
     const save = value as { version?: number; savedAt?: unknown; state?: unknown };
     const version = save.version;
     const state = save.state;
-    if (version === undefined || ![3, 4, 5, 6, 7, SAVE_VERSION].includes(version) || !state || typeof state !== 'object') return undefined;
+    if (version === undefined || ![3, 4, 5, 6, 7, 8, SAVE_VERSION].includes(version) || !state || typeof state !== 'object') return undefined;
     if (typeof save.savedAt !== 'string') return undefined;
 
     const candidate = state as GameState;

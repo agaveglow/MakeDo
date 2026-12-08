@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'vite';
+
+const server = await createServer({ configFile: false, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
+try {
+  const { Sim } = await server.ssrLoadModule('/src/sim/sim.ts');
+  const { createDeviceAssembly, addAssemblyComponent, connectAssemblyComponents } =
+    await server.ssrLoadModule('/src/sim/deviceAssembly.ts');
+  const { createSave, parseSave } = await server.ssrLoadModule('/src/sim/save.ts');
+  const sim = await Sim.create(77123);
+  const part = (id, slot, interfaces) => ({
+    id, slot, def: id, name: id, material: 'circuit-board',
+    interfaces, condition: 0.95, faults: [], recovered: true,
+  });
+  let assembly = createDeviceAssembly('radio-deploy-test', 'Field radio');
+  const components = [
+    part('receiver', 'receiver-board', ['power.dc', 'signal.receive', 'audio.output', 'input.analog']),
+    part('battery-contacts', 'battery-contacts', ['power.input']),
+    part('aerial', 'aerial', ['rf.receive']),
+    part('speaker', 'speaker', ['audio.input']),
+    part('controls', 'controls', ['input.analog']),
+  ];
+  for (const component of components) assembly = addAssemblyComponent(assembly, component).assembly;
+  const link = (a, ai, b, bi) => {
+    const result = connectAssemblyComponents(assembly,
+      { componentId: a, interfaceId: ai }, { componentId: b, interfaceId: bi });
+    assert.deepEqual(result.issues, []);
+    assembly = result.assembly;
+  };
+  link('receiver', 'power.dc', 'battery-contacts', 'power.input');
+  link('receiver', 'signal.receive', 'aerial', 'rf.receive');
+  link('receiver', 'audio.output', 'speaker', 'audio.input');
+  link('receiver', 'input.analog', 'controls', 'input.analog');
+  sim.state.deviceAssemblies.push(assembly);
+  sim.state.player.inventory.parts.push({ def: 'carBattery', condition: 0.9, charge: 1 });
+
+  const denied = sim.deployRadio(assembly.id);
+  assert.equal(denied.ok, true);
+  const radio = denied.object;
+  assert.equal(sim.state.deviceAssemblies.some((item) => item.id === assembly.id), false);
+  assert.equal(sim.state.player.inventory.parts.length, 0);
+  assert.equal(radio.deployedRadio.powered, true);
+  assert.equal(radio.components.length, 5);
+  assert.equal(radio.deployedRadio.connections.length, 4);
+  assert.equal(radio.components[0].id, 'receiver');
+
+  const initialCharge = radio.deployedRadio.battery.charge;
+  for (let i = 0; i < 60; i++) sim.step();
+  assert.ok(radio.deployedRadio.battery.charge < initialCharge, 'radio battery should drain from simulation time');
+  assert.ok(['searching', 'weak-signal', 'receiving'].includes(radio.deployedRadio.state));
+
+  sim.send({ type: 'interact' });
+  sim.step();
+  assert.equal(radio.deployedRadio.powered, false, 'Interact should switch a deployed radio off');
+  const pausedCharge = radio.deployedRadio.battery.charge;
+  for (let i = 0; i < 120; i++) sim.step();
+  assert.equal(radio.deployedRadio.battery.charge, pausedCharge, 'powered-off radio should not drain');
+
+  const parsed = parseSave(JSON.stringify(createSave(sim.state)));
+  assert.ok(parsed, 'deployed radio should survive strict save parsing');
+  assert.equal(parsed.state.world.objects.find((item) => item.id === radio.id).deployedRadio.battery.charge, pausedCharge);
+  console.log('Device deployment tests passed: assembly validation, battery consumption, power toggle and save/load validation.');
+} finally {
+  await server.close();
+}

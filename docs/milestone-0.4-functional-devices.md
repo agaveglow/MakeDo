@@ -25,7 +25,7 @@ Outputs:
 - Signal quality, audio level and estimated power draw.
 - Explicit faults and a player-readable explanation.
 
-The function now drives a live receiver test in the recovered-component workbench. The client supplies the player's current position and a seeded signal sample from `src/sim/radioEnvironment.ts`; tuning and volume update the receiver result. The current test uses a clearly labelled 12 V workshop supply. It does not yet drain a fitted device battery, deploy a radio into the world or produce audible playback.
+The function now drives a live receiver test in the recovered-component workbench. The client supplies the player's current position and a seeded signal sample from `src/sim/radioEnvironment.ts`; tuning and volume update the receiver result. The workbench still uses a clearly labelled 12 V test supply. A complete radio can now be deployed into the world by consuming a recovered car/truck battery; the deployed object retains its component identities and wiring, can be switched on/off with Interact, receives seeded local stations and drains its battery on a fixed simulation-time cadence. Audio remains represented as a signal/output level rather than audible playback.
 
 ### Required component paths
 
@@ -41,9 +41,9 @@ A missing or faulty path must prevent the corresponding behaviour. A connected b
 ## Implementation sequence
 
 1. **Simulation foundation** — radio operation contract, deterministic reception/tuning model, fault gating and regression tests. (Started.)
-2. **World power integration** — battery charge, voltage under load, consumption over simulation time, charging from the existing generator.
+2. **World power integration** — battery charge and consumption over simulation time. (Deployed-radio battery consumption implemented; generator charging integration remains outstanding.)
 3. **Signal environment** — seeded radio stations/transmitters with range, obstruction and signal strength; no global always-on reception. (Implemented as a deterministic world query and connected to the workbench receiver test.)
-4. **Player interaction** — recoverable radio can be reassembled, deployed, switched on, tuned and adjusted in the world. (Tuning and volume controls now work in the live workbench test; physical deployment remains outstanding.)
+4. **Player interaction** — recoverable radio can be reassembled, deployed and switched on/off in the world. (Deployment and power toggle implemented; in-world tuning/volume controls remain outstanding.)
 5. **Feedback** — readable state, station, signal quality, power draw and faults; audio presentation can follow later without coupling audio playback to simulation rules.
 6. **Deployment lifecycle** — place, pick up, move, save/load and repair deployed devices without duplicating component ownership.
 7. **Second device** — apply the same contract to a security camera (sensor → processor → network/power) after radio deployment is stable.
@@ -59,7 +59,7 @@ A missing or faulty path must prevent the corresponding behaviour. A connected b
 - A powered but incomplete device reports its faults and never claims to be receiving.
 - Device state is deterministic for identical assembly and environment inputs.
 - Battery consumption and generator charging are driven by simulation time, not UI frame rate.
-- Deploying, picking up and saving a device preserves component identity and ownership.
+- Deploying and saving a device preserves component identity and ownership. (Pickup/recovery of deployed devices remains outstanding.)
 - Existing vehicle, salvage, electronics, survey, save-slot and workbench regression tests remain green.
 
 ## Design constraints

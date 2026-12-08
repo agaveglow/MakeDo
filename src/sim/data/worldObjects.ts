@@ -84,6 +84,22 @@ export interface WorldObjectInstance {
   components: ObjectComponentInstance[];
   opened: boolean;
   dismantled: boolean;
+  /** Operational state exists only after a recovered radio is physically deployed. */
+  deployedRadio?: {
+    frequencyMHz: number;
+    volume: number;
+    powered: boolean;
+    battery: { def: string; condition: number; charge: number };
+    connections: Array<{
+      id: string;
+      a: { componentId: string; interfaceId: string };
+      b: { componentId: string; interfaceId: string };
+    }>;
+    state: 'unpowered' | 'incomplete' | 'searching' | 'weak-signal' | 'receiving';
+    stationName: string | null;
+    signalQuality: number;
+    audioLevel: number;
+  };
 }
 
 const component = (
