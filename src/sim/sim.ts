@@ -149,7 +149,7 @@ export class Sim {
     refreshConstructionConnections(this.state.world.blocks);
     this.statics = buildStaticColliders(this.state.world);
     if (block.solid !== false) this.physics.addConstructionBlock(id, { x, z, hw: block.w / 2, hd: block.d / 2, rot }, block.h);
-    return { ok: true as const, message: spec.label + ' placed · ' + spec.cost + ' ' + spec.material + ' used.', block };
+    return { ok: true as const, message: spec.label + ' placed · ' + spec.cost + ' ' + spec.material + ' used · ' + (block.construction?.connections.length ?? 0) + ' structural connection(s).', block };
   }
 
   /** Dismantle the closest player-built piece and recover part of its material cost. */
