@@ -854,3 +854,8 @@ Save format v8 stores workbench assemblies in the world state. Adding a recovere
 
 
 The workbench supports multiple named assembly projects in one world. Use **New build** to create another draft, the project selector to switch between them, and **Delete build** to remove a draft and return its installed components to inventory. Deleting a project does not destroy its parts. The save validator enforces unique component ownership across loose inventory and all saved assemblies.
+
+
+### Explicit interface compatibility
+
+Connections now support a small, explicit compatibility registry rather than requiring every endpoint to have identical labels. Current pairs include DC power to a power input, receiver signal to an RF aerial, and audio output to speaker input. All other pairs still require an exact shared interface identifier; the system does not infer compatibility from vague labels. The starter radio component definitions expose the interfaces needed to create a connected structural radio assembly. This validates topology only: it does not yet simulate reception, amplification, audio output, voltage drop or power draw.
