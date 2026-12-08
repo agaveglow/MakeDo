@@ -3,7 +3,7 @@ import type { CircuitBoard, CircuitComponent, CircuitConnection, CircuitTestResu
 export const CIRCUIT_COMPONENTS = {
   battery: { name: '12 V battery', cost: 1, voltage: 12 },
   switch: { name: 'Toggle switch', cost: 1, voltage: 0 },
-  resistor: { name: 'Current-limiting resistor', cost: 1, resistance: 220 },
+  resistor: { name: 'Current-limiting resistor', cost: 1, resistance: 470 },
   led: { name: 'Indicator LED', cost: 1, voltage: 2 },
 } as const;
 
@@ -29,13 +29,17 @@ export function connectCircuitComponents(board: CircuitBoard): boolean {
   const a = board.components[board.sourceIndex];
   const b = board.components[board.targetIndex];
   if (!a || !b || a.id === b.id) return false;
+  const duplicateIndex = board.connections.findIndex((wire) =>
+    (wire.a.componentId === a.id && wire.b.componentId === b.id) ||
+    (wire.a.componentId === b.id && wire.b.componentId === a.id));
+  if (duplicateIndex >= 0) {
+    board.connections.splice(duplicateIndex, 1);
+    board.lastTest = undefined;
+    return true;
+  }
   const aTerminal = freeTerminal(board, a.id);
   const bTerminal = freeTerminal(board, b.id);
   if (aTerminal === undefined || bTerminal === undefined) return false;
-  const duplicate = board.connections.some((wire) =>
-    (wire.a.componentId === a.id && wire.b.componentId === b.id) ||
-    (wire.a.componentId === b.id && wire.b.componentId === a.id));
-  if (duplicate) return false;
   board.connections.push({
     a: { componentId: a.id, terminal: aTerminal },
     b: { componentId: b.id, terminal: bTerminal },
@@ -102,9 +106,13 @@ export function testCircuit(board: CircuitBoard, testedAt: number): CircuitTestR
   if (visited.size !== 3 || !visited.has(toggle.id) || !visited.has(resistor.id) || !visited.has(led.id)) {
     return { status: 'short', message: 'Circuit path bypasses a component or returns to the wrong terminal', voltage: 0, testedAt };
   }
-  const voltage = Math.max(0, (CIRCUIT_COMPONENTS.battery.voltage - CIRCUIT_COMPONENTS.led.voltage) * battery.condition);
-  const result: CircuitTestResult = voltage > 0.5
-    ? { status: 'powered', message: `Circuit live: LED powered at approximately ${voltage.toFixed(1)} V`, voltage, testedAt }
-    : { status: 'open', message: 'Battery has insufficient charge', voltage, testedAt };
+  if (led.condition < 0.1) return { status: 'open', message: 'LED has failed open: replace the indicator', voltage: 0, testedAt };
+  const voltage = Math.max(0, (CIRCUIT_COMPONENTS.battery.voltage - CIRCUIT_COMPONENTS.led.voltage) * (battery.charge ?? 1) * battery.condition);
+  const current = voltage / CIRCUIT_COMPONENTS.resistor.resistance;
+  if ((battery.charge ?? 1) < 0.05) return { status: 'open', message: 'Battery is discharged: recharge or replace it', voltage: 0, testedAt };
+  if (current > 0.05) return { status: 'short', message: 'Overcurrent detected: resistance is too low for the LED', voltage: 0, testedAt };
+  const result: CircuitTestResult = current >= 0.001
+    ? { status: 'powered', message: `Circuit live: ${voltage.toFixed(1)} V, ${(current * 1000).toFixed(1)} mA through the LED`, voltage, testedAt }
+    : { status: 'open', message: 'Current is too low to illuminate the LED', voltage, testedAt };
   return result;
 }
