@@ -151,7 +151,8 @@ Catch-up work:
 ### C3 — Give the world people and purpose
 - [x] Add a small authored conversation layer to named NPCs on both starter maps.
 - [ ] Implement persistent NPC schedules, movement and service interactions.
-- [x] Add a persistent first recovery contract with an NPC offer, tow objective, destination validation and one-time material reward.\n- [ ] Implement diagnosis, quotation, repair handover and a basic trade economy.
+- [x] Add a persistent first recovery contract with an NPC offer, tow objective, destination validation and one-time material reward.
+- [ ] Implement diagnosis, quotation, repair handover and a basic trade economy.
 - [ ] Add a parts supplier/market interaction and a working rival/other workshop presence.
 - [ ] Add a small objective/tutorial sequence that teaches the game's core loops.
 - [ ] Add meaningful rewards and reputation/knowledge progression.
