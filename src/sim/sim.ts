@@ -216,7 +216,7 @@ export class Sim {
     const candidates=this.state.world.objects.filter(o=>o.deployedCamera?.powered&&o.deployedCamera.state==='online');
     const relayNodes=this.state.world.objects.flatMap(node=>{
       if(node.deployedCamera)return[{id:node.id,x:node.x,z:node.z,online:node.deployedCamera.powered&&node.deployedCamera.state==='online',relayRangeMetres:24}];
-      if(node.deployedSwitch)return[{id:node.id,x:node.x,z:node.z,online:node.deployedSwitch.powered&&node.deployedSwitch.state==='online',relayRangeMetres:node.deployedSwitch.relayRangeMetres}];
+      if(node.deployedSwitch)return[{id:node.id,x:node.x,z:node.z,online:!node.dismantled&&!node.opened&&node.deployedSwitch.powered&&node.deployedSwitch.state==='online',relayRangeMetres:node.deployedSwitch.relayRangeMetres}];
       return[];
     });
     const reachable=resolveNetworkReachability(
@@ -794,7 +794,15 @@ export class Sim {
       const object = this.nearestWorldObject();
       if (object) {
         if(object.deployedRecorder){object.deployedRecorder.powered=!object.deployedRecorder.powered;object.deployedRecorder.state=object.deployedRecorder.powered?'online':'offline';return;}
-        if(object.deployedSwitch){object.deployedSwitch.powered=!object.deployedSwitch.powered;object.deployedSwitch.state=object.deployedSwitch.powered?(object.components.every(part=>part.condition>=0.2&&part.faults.length===0)?'online':'fault'):'offline';return;}
+        if(object.deployedSwitch){
+          const sw=object.deployedSwitch;
+          if(sw.powered){sw.powered=false;sw.state='offline';return;}
+          if(!object.opened){object.opened=true;return;}
+          object.opened=false;
+          sw.powered=object.components.length===5&&object.components.every(part=>!part.recovered&&part.condition>=0.2&&part.faults.length===0);
+          sw.state=sw.powered?'online':'fault';
+          return;
+        }
         if(object.deployedCamera){object.deployedCamera.powered=!object.deployedCamera.powered;if(!object.deployedCamera.powered){object.deployedCamera.state='offline';object.deployedCamera.detectedTargets=[];object.deployedCamera.detectionCount=0;}return;}
         if (object.deployedRadio) {
           object.deployedRadio.powered = !object.deployedRadio.powered;
@@ -1299,8 +1307,11 @@ export class Sim {
       const object = this.nearestWorldObject();
       if(object?.deployedSwitch){
         const sw=object.deployedSwitch;
-        out.push({control:'interact',text:(sw.powered?'Switch network bridge off':'Switch network bridge on')+' · '+sw.state.toUpperCase()+' · '+sw.portCount+' ports · '+sw.relayRangeMetres+' m bridge range'});
-        out.push({control:'inspect',text:'Open switch housing to recover its network components'});
+        out.push({control:'interact',text:(sw.powered?'Switch network bridge off':object.opened?'Close housing and test bridge':'Open switch housing')+' · '+sw.state.toUpperCase()+' · '+sw.portCount+' ports · '+sw.relayRangeMetres+' m bridge range'});
+        if(object.opened){
+          const next=object.components.find(part=>!part.recovered);
+          out.push({control:'inspect',text:next?'Recover '+next.name+' · '+Math.round(next.condition*100)+'% condition'+(next.faults.length?' · faults: '+next.faults.join(', '):''):'Switch fully dismantled'});
+        }else out.push({control:'inspect',text:'Switch the bridge off and open its housing before recovering components'});
         return out;
       }
       if(object?.deployedRecorder){
