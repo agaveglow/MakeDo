@@ -706,6 +706,10 @@ async function start() {
       constructionVisuals.set(result.block.id, visual);
     }
   }
+  function repairNearestConstruction() {
+    const result = sim.repairNearestConstruction();
+    elConstructionFeedback.textContent = result.message;
+  }
   function dismantleNearestConstruction() {
     const result = sim.dismantleNearestConstruction();
     elConstructionFeedback.textContent = result.message;
@@ -813,6 +817,7 @@ async function start() {
       if (input.pressed('buildRotateRight')) constructionRotation += Math.PI / 4;
       if (input.pressed('buildPlace')) placeSelectedConstruction();
       if (input.pressed('buildDismantle')) dismantleNearestConstruction();
+      if (input.pressed('buildRepair')) repairNearestConstruction();
     }
     input.endFrame();
 
