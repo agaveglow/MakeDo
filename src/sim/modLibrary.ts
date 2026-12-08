@@ -8,12 +8,9 @@ export interface ModLibraryEntry {
   installedAt: string;
 }
 
-export interface ModLibraryResult {
-  ok: boolean;
-  error?: string;
-  entries?: ModLibraryEntry[];
-  enabledIds?: string[];
-}
+export type ModLibraryResult =
+  | { ok: true; entries: ModLibraryEntry[]; enabledIds: string[] }
+  | { ok: false; error: string };
 
 /** Read locally installed JSON packs. Invalid/corrupt entries are reported, never executed. */
 export function readModLibrary(storage: Pick<Storage, 'getItem'>): ModLibraryResult {
