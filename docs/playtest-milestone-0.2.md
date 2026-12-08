@@ -42,7 +42,7 @@ The MENU button in the top-right also opens world management.
 4. Press V in different parts of the yard and check the survey summary.
 5. Open MENU and save the world under a new name.
 6. Move or recover another component, then load the named save and confirm the earlier state returns.
-7. Rename the save, create a second slot, and delete a disposable slot.
+7. Rename the save, duplicate it, create a second slot, and delete a disposable slot.
 8. Start a new world with a chosen seed, then confirm the named save slots remain available.
 9. Start another world with the same seed and check that its generated dressing and object variants are identical.
 
@@ -76,7 +76,7 @@ The MENU button in the top-right also opens world management.
 - [ ] Existing save loads without losing vehicles, inventory, circuits or world-object state.
 - [ ] New named save appears in the menu after saving.
 - [ ] Loading a named save does not get overwritten by the shutdown autosave.
-- [ ] Rename and delete affect only the selected slot.
+- [ ] Rename, duplicate and delete affect only the selected slot and its copy.
 - [ ] New World does not delete named save slots.
 - [ ] Recovered components remain recovered after saving and loading.
 - [ ] Survey records survive saving and loading.
