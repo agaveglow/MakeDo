@@ -387,15 +387,16 @@ async function start() {
     }
     elAssemblyInventory.disabled = inventory.every((component) => deviceAssembly.components.some((item) => item.id === component.id));
     const selected = deviceAssembly.components;
-    for (const select of [elAssemblyLeft, elAssemblyRight]) {
+    for (const [index, select] of [elAssemblyLeft, elAssemblyRight].entries()) {
       const previous = select.value;
       select.replaceChildren(...selected.map((component) => makeOption(component.name, component.id)));
       if (selected.some((component) => component.id === previous)) select.value = previous;
+      else if (index === 1 && selected.length > 1) select.value = selected[1].id;
     }
     elAssemblyInterface.replaceChildren();
     const left = selected.find((component) => component.id === elAssemblyLeft.value);
     const right = selected.find((component) => component.id === elAssemblyRight.value);
-    const pairs = left && right ? compatibleInterfacePairs(left.interfaces, right.interfaces) : [];
+    const pairs = left && right && left.id !== right.id ? compatibleInterfacePairs(left.interfaces, right.interfaces) : [];
     for (const pair of pairs) {
       elAssemblyInterface.appendChild(makeOption(pair.label, pair.aInterface + '::' + pair.bInterface));
     }
