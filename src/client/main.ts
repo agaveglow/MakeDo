@@ -16,6 +16,23 @@ import { buildWorldView, personObject } from './worldView';
 
 const SEED = 1;
 const MPH = 2.237; // m/s to miles per hour
+function circuitVisualSignature(board: GameState['circuit']): string {
+  return JSON.stringify({
+    components: board.components.map((part) => ({
+      id: part.id,
+      kind: part.kind,
+      condition: part.condition,
+      chargePercent: Math.round((part.charge ?? 0) * 100),
+      resistanceOhms: part.resistanceOhms,
+      closed: part.closed,
+    })),
+    connections: board.connections,
+    sourceIndex: board.sourceIndex,
+    targetIndex: board.targetIndex,
+    test: board.lastTest ? { status: board.lastTest.status, message: board.lastTest.message } : null,
+  });
+}
+
 
 /** What the dashboard says about each problem the sim reports. Order: most serious first. */
 const PROBLEM_TEXT: Record<RigProblem, string> = {
@@ -80,7 +97,7 @@ async function start() {
   scene.add(view.root);
   let circuitView = buildCircuitView(sim.state.circuit);
   scene.add(circuitView);
-  let circuitSignature = JSON.stringify(sim.state.circuit);
+  let circuitSignature = circuitVisualSignature(sim.state.circuit);
 
   // Sign boards are plain textured planes; collect their materials to tint at night.
   const signMats: THREE.MeshBasicMaterial[] = [];
@@ -212,7 +229,7 @@ async function start() {
       sim.step();
       acc -= RULES.dt;
     }
-    const nextCircuitSignature = JSON.stringify(sim.state.circuit);
+    const nextCircuitSignature = circuitVisualSignature(sim.state.circuit);
     if (nextCircuitSignature !== circuitSignature) {
       scene.remove(circuitView);
       disposeCircuitView(circuitView);
