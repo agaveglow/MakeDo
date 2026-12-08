@@ -168,7 +168,7 @@ export const WORLD_OBJECTS: Record<string, WorldObjectArchetype> = {
     family: 'weapon',
     description: 'A fictional, worn sidearm recovered as a complete object for inspection and repair gameplay.',
     dimensions: { width: 0.19, height: 0.14, depth: 0.035 },
-    materials: ['steel', 'aluminium', 'polymer', 'rubber'],
+    materials: ['steel', 'aluminium', 'plastic', 'rubber'],
     possibleDamage: ['corroded finish', 'cracked grip panel', 'missing sight', 'damaged retention catch'],
     components: [
       { slot: 'frame', required: true, options: [component('sidearm-frame-a', 'Sidearm frame', 'steel', ['mounting.frame'], [0.2, 1], ['corrosion', 'bent frame'])] },
