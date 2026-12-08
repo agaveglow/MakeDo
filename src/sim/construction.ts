@@ -241,6 +241,7 @@ export function refreshConstructionConnections(blocks: Block[]): void {
         id: jointId, otherId, type, condition: jointCondition,
         strength: Math.round(baseStrength * jointCondition / 100),
         loadBearing: Math.round(baseStrength * jointCondition / 100) >= minimumLoadBearingStrength,
+        loadDemand: 0, overloaded: false,
         contact, members,
       });
       joints.get(block.id)!.push(jointData(other.id, pairs.map(([local, remote]) => ({ local, remote }))));
@@ -259,35 +260,83 @@ export function refreshConstructionConnections(blocks: Block[]): void {
   }
 
   const supported = new Set<string>();
-  // Below the gameplay rating a joint remains inspectable but cannot carry a load path.
   const isSound = (block: Block) => {
     const kind = constructionKindFromId(block.id);
     if (!kind || block.construction?.collapsed || (block.construction?.condition ?? 100) < 20) return false;
     return memberReady(block, structuralCore[kind]);
   };
-  const queue = built.filter((block) => (block.y ?? 0) <= 0.05 && isSound(block)).map((block) => block.id);
-  for (const id of queue) supported.add(id);
+  // Each catalogue assembly contributes abstract load points to its support path.
+  const loadPoints: Record<ConstructionPieceKind, number> = {
+    'timber-wall': 2,
+    'timber-floor': 3,
+    'timber-post': 1,
+    'scrap-panel': 1,
+  };
+  const roots = built.filter((block) => (block.y ?? 0) <= 0.05 && isSound(block));
+  const queue = roots.map((block) => block.id);
+  const order = [...queue];
+  const parent = new Map<string, string>();
+  const parentJoint = new Map<string, ConstructionJoint>();
+  const children = new Map<string, string[]>();
+  for (const block of roots) supported.add(block.id);
+
+  // Build a deterministic support forest from ground-contact assemblies.
   while (queue.length) {
     const currentId = queue.shift()!;
     const current = built.find((block) => block.id === currentId);
     const currentKind = current ? constructionKindFromId(current.id) : undefined;
     if (!current || !currentKind) continue;
-    const core = structuralCore[currentKind];
-    // A load path can leave this assembly only through its structural core member.
-    const corePeers = memberConnections.get(currentId)?.[core] ?? [];
+    const corePeers = memberConnections.get(currentId)?.[structuralCore[currentKind]] ?? [];
     for (const peer of corePeers) {
-      const split = peer.lastIndexOf(':');
-      const nextId = peer.slice(0, split);
+      const nextId = peer.slice(0, peer.lastIndexOf(':'));
       const joint = (joints.get(currentId) ?? []).find((candidate) => candidate.otherId === nextId);
-      // Geometric/member contact is not enough: the joint must retain minimum carrying strength.
-      if (!joint?.loadBearing) continue;
+      if (!joint?.loadBearing || supported.has(nextId)) continue;
       const nextBlock = built.find((block) => block.id === nextId);
-      if (nextBlock && isSound(nextBlock) && !supported.has(nextId)) {
-        supported.add(nextId);
-        queue.push(nextId);
-      }
+      if (!nextBlock || !isSound(nextBlock)) continue;
+      supported.add(nextId);
+      parent.set(nextId, currentId);
+      parentJoint.set(nextId, joint);
+      children.set(currentId, [...(children.get(currentId) ?? []), nextId]);
+      queue.push(nextId);
+      order.push(nextId);
     }
   }
+
+  // Accumulate each branch's weight from its leaves back towards the ground.
+  const subtreeLoad = new Map<string, number>();
+  for (const id of order) {
+    const block = built.find((candidate) => candidate.id === id)!;
+    const kind = constructionKindFromId(block.id)!;
+    subtreeLoad.set(id, loadPoints[kind]);
+  }
+  for (const id of [...order].reverse()) {
+    const parentId = parent.get(id);
+    if (!parentId) continue;
+    const demand = subtreeLoad.get(id) ?? 0;
+    const joint = parentJoint.get(id)!;
+    joint.loadDemand = demand;
+    joint.overloaded = demand > joint.strength;
+    const reciprocal = (joints.get(id) ?? []).find((candidate) => candidate.otherId === parentId);
+    if (reciprocal) {
+      reciprocal.loadDemand = demand;
+      reciprocal.overloaded = joint.overloaded;
+    }
+    subtreeLoad.set(parentId, (subtreeLoad.get(parentId) ?? 0) + demand);
+  }
+
+  // An overloaded connection loses its entire dependent branch, including descendants.
+  const failed = [...parent.entries()]
+    .filter(([childId]) => parentJoint.get(childId)?.overloaded)
+    .map(([childId]) => childId);
+  const unsupported = new Set<string>();
+  const failureQueue = [...failed];
+  while (failureQueue.length) {
+    const id = failureQueue.shift()!;
+    if (unsupported.has(id)) continue;
+    unsupported.add(id);
+    for (const childId of children.get(id) ?? []) failureQueue.push(childId);
+  }
+  for (const id of unsupported) supported.delete(id);
 
   for (const block of built) {
     const linked = [...new Set(connections.get(block.id) ?? [])].sort();
