@@ -431,3 +431,30 @@ h2,
   font-size: 0.82em;
   line-height: 1.45;
 }
+
+
+.assembly-tests {
+  display: grid;
+  gap: 7px;
+  margin: 10px 0;
+}
+.assembly-tests > p {
+  margin: 0;
+  color: var(--sky);
+  font-size: 0.82em;
+  line-height: 1.4;
+}
+.assembly-bench-result {
+  padding: 8px 9px;
+  border: 1px solid rgba(130, 151, 160, 0.35);
+  background: rgba(23, 25, 35, 0.65);
+}
+.assembly-bench-result strong {
+  color: var(--teal);
+  font-size: 0.86em;
+}
+.assembly-bench-result p {
+  margin: 4px 0 0;
+  font-size: 0.82em;
+  line-height: 1.4;
+}
