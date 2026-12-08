@@ -415,7 +415,7 @@ async function start() {
   const elTouchControls = q('.touch-controls');
   const elTouchStick = q('.touch-stick');
   const elTouchKnob = q('.touch-stick-knob');
-  const touchControlNames = ['interact', 'inspect', 'survey', 'cameraView', 'cameraHistory', 'cameraNext', 'handbrake', 'run', 'tow', 'buildMode', 'buildPlace', 'buildDismantle', 'buildPieceNext', 'buildRotateRight', 'buildPartNext', 'buildRepair', 'buildRepairPart', 'buildReplacePart'] as const;
+  const touchControlNames = ['interact', 'inspect', 'survey', 'cameraView', 'cameraHistory', 'cameraNext', 'radioTuneDown', 'radioTuneUp', 'radioVolumeDown', 'radioVolumeUp', 'handbrake', 'run', 'tow', 'buildMode', 'buildPlace', 'buildDismantle', 'buildPieceNext', 'buildRotateRight', 'buildPartNext', 'buildRepair', 'buildRepairPart', 'buildReplacePart'] as const;
   for (const control of touchControlNames) {
     const button = hud.querySelector(`[data-touch-control="${control}"]`);
     if (!button) continue;
