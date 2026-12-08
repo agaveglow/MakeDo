@@ -85,6 +85,14 @@ const world = {
   replaceConstructionComponent(jointBase, 'fixings');
   refreshConstructionConnections(jointTest);
   assert.equal(jointUpper.construction?.supported, true, 'replacing the fixings should restore the load path');
+  damageConstruction(jointBase, 50, 'fixings');
+  refreshConstructionConnections(jointTest);
+  const wornJoint = jointBase.construction?.joints?.find((joint) => joint.otherId === jointUpper.id);
+  assert.equal(wornJoint?.condition, 50, 'joint condition should follow its weakest attached member');
+  assert.equal(wornJoint?.strength, 30, 'joint gameplay rating should scale with fastener condition');
+  damageConstruction(jointBase, 40, 'fixings');
+  refreshConstructionConnections(jointTest);
+  assert.equal(jointBase.construction?.joints?.length, 0, 'a critically degraded fastener should remove the joint');
 
   // A badly damaged foundation stops carrying support; repair restores the support chain.
   assert.equal(damageConstruction(base, 90), 10);
