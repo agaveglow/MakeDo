@@ -234,7 +234,7 @@ This proves the architecture before attempting large-scale terrain or settlement
 
 ## Current implementation boundary
 
-The current prototype has a single authored Garage Street world and a versioned local save snapshot. It does not yet have a world-selection menu, multiple save slots, configurable procedural maps, region/chunk persistence, survey devices or reconstruction technology. This document defines the intended direction; these features must be implemented and tested incrementally rather than represented as already playable.
+The current prototype still uses an authored Garage Street landmark layout and a versioned local save snapshot. It now has named local save slots and an in-game world-management menu, seed-driven district dressing and object variants, and a handheld local survey action. It does not yet have full procedural towns/interiors, region/chunk delta persistence, a deployed survey array or reconstruction execution. This document defines the intended direction; unfinished systems must remain clearly identified as foundations.
 
 
 ## Implemented planning foundation
@@ -251,3 +251,27 @@ It currently provides:
 - Explicit preservation of protected entities, with configurable protection for player-built and authored content.
 
 The planner is deliberately non-mutating. It does not yet execute jobs, alter terrain or structures, consume inventory, or connect to an in-world machine. Those remain later integration stages. Regression tests cover the preview and safety rules in `scripts/test-regional-reconstruction.mjs` and CI runs them through `test:regional-reconstruction`.
+
+
+## Current implementation status (0.2 playtest candidate)
+
+| Workstream | Status | Current boundary |
+|---|---|---|
+| WM0 — Save-slot foundation | Implemented | Storage-agnostic slot manager supports list, write, read, rename and delete; browser local storage is the current adapter |
+| WM1 — Main menu | First pass implemented | In-game menu supports Continue, named save creation, loading, renaming, deleting and New World with a chosen or random seed; no separate title-screen flow or settings screen yet |
+| WM2 — Seeded world variation | Partial | Seed controls district dressing and individual object condition/component variants; major Graft landmarks remain authored |
+| WM3 — Region/chunk identity | Not implemented | No chunk delta store or independently regenerated regions yet |
+| WM4 — Survey technology | First playable slice | V runs a 24 m local scan, displays findings and stores the latest 20 survey records; no deployable scanner item, map overlay or sensor network |
+| WM5 — Programmed machine jobs | Not implemented | No staged job execution runtime yet |
+| WM6 — Small-radius reconstruction | Planning foundation | Pure preview and feasibility planner exists; it does not mutate the world or execute work |
+| WM7 — Scale and specialisation | Not implemented | No distributed anchors or large-scale operation yet |
+
+### Current world and survey data
+
+The starter yard now contains individually instantiated radio, cordless drill, desktop computer and security camera objects. Each instance has its own component identities, materials, condition and faults. The first-pass world view renders distinct props, and inspection prompts expose component material, condition, faults and functional interfaces before recovery.
+
+Survey targets are projected from the current world snapshot: terrain patches, solid blocks, workshop stations, componentised objects, vehicles and available salvage. Findings include a readable label, detail notes, material families, confidence and distance. Survey history is part of save version 7; save versions 3–6 migrate with an empty survey history.
+
+### Playtest reference
+
+The current controls, suggested route, acceptance checks and known limitations are maintained in [the 0.2 playtest guide](playtest-milestone-0.2.md). The branch is still a draft and should not be merged until the playtest is reviewed.
