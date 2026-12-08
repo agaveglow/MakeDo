@@ -79,7 +79,7 @@ export class Sim {
     const world = savedState?.world ?? generateWorld(seed);
     this.state = savedState ?? {
       world,
-      player: { x: world.spawn.x, z: world.spawn.z, rot: world.spawn.rot, speed: 0 },
+      player: { x: world.spawn.x, z: world.spawn.z, rot: world.spawn.rot, speed: 0, inventory: { scrap: 0, timber: 0, components: 0 } },
       clock: RULES.startHour,
     };
     this.statics = buildStaticColliders(world);
@@ -303,6 +303,14 @@ export class Sim {
   // ── Interacting ───────────────────────────────────────────
   private interact() {
     const p = this.state.player;
+    if (!p.inVehicle) {
+      const pile = this.nearestSalvage();
+      if (pile) {
+        p.inventory[pile.kind] += pile.amount;
+        pile.depleted = true;
+        return;
+      }
+    }
     if (p.inVehicle) {
       const v = this.vehicle(p.inVehicle)!;
       if (Math.abs(v.speed ?? 0) > RULES.exitSpeed) return;
@@ -346,6 +354,19 @@ export class Sim {
     return undefined;
   }
 
+  /** Nearest uncollected resource pile within arm's reach. */
+  private nearestSalvage() {
+    const p = this.state.player;
+    let best: (typeof this.state.world.salvage)[number] | undefined;
+    let bestD = 1.8;
+    for (const pile of this.state.world.salvage) {
+      if (pile.depleted || pile.amount <= 0) continue;
+      const d = Math.hypot(p.x - pile.x, p.z - pile.z);
+      if (d < bestD) { best = pile; bestD = d; }
+    }
+    return best;
+  }
+
   private nearestDrivable(): Vehicle | undefined {
     const p = this.state.player;
     let best: Vehicle | undefined;
@@ -369,6 +390,13 @@ export class Sim {
   hints(): Hint[] {
     const out: Hint[] = [];
     const p = this.state.player;
+    if (!p.inVehicle) {
+      const pile = this.nearestSalvage();
+      if (pile) {
+        out.push({ control: 'interact', text: `Collect ${pile.amount} ${pile.kind}` });
+        return out;
+      }
+    }
     if (p.inVehicle) {
       const v = this.vehicle(p.inVehicle)!;
       if (Math.abs(v.speed ?? 0) > RULES.exitSpeed) out.push({ control: 'interact', text: 'Stop to get out' });
