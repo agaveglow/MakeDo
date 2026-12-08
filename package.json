@@ -19,7 +19,8 @@
     "test:survey": "node scripts/test-survey.mjs",
     "test:component-repair": "node scripts/test-component-repair.mjs",
     "test:assembly-bench": "node scripts/test-assembly-bench.mjs",
-    "test:device-power": "node scripts/test-device-power.mjs"
+    "test:device-power": "node scripts/test-device-power.mjs",
+    "test:radio-environment": "node scripts/test-radio-environment.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",
