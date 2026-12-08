@@ -213,3 +213,11 @@ h2,
   color: var(--terracotta);
   max-width: 16em;
 }
+
+.inventory {
+  position: absolute;
+  top: 58px;
+  left: 14px;
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
