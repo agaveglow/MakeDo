@@ -47,7 +47,7 @@ export function buildGarageStreet(seed: number): World {
   // A compact salvage workshop: every station is a distinct physical machine.
   // The layout leaves a clear approach to the van and keeps the lean-to accessible.
   stations.push(
-    { id: 'yard-workbench', kind: 'workbench', plotId: 'player-plot', x: 54.2, z: -28.2, rot: 0 },
+    { id: 'yard-workbench', kind: 'workbench', plotId: 'player-plot', x: 59.2, z: -18.0, rot: 0 },
     { id: 'yard-tool-wall', kind: 'toolWall', plotId: 'player-plot', x: 59.0, z: -29.0, rot: 0 },
     { id: 'yard-parts-shelf', kind: 'partsShelf', plotId: 'player-plot', x: 63.0, z: -28.8, rot: 0 },
     { id: 'yard-generator', kind: 'generator', plotId: 'player-plot', x: 63.0, z: -23.0, rot: 0 },
