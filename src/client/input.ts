@@ -12,6 +12,7 @@ export type Control =
   | 'turnRight'
   | 'interact'
   | 'inspect'
+  | 'survey'
   | 'notebook'
   | 'inventory'
   | 'tow'
@@ -31,6 +32,7 @@ export const DEFAULT_KEYMAP: Record<Control, string[]> = {
   turnRight: ['ArrowRight'],
   interact: ['KeyE'],
   inspect: ['KeyF'],
+  survey: ['KeyV'],
   notebook: ['Tab'],
   inventory: ['KeyI'],
   tow: ['KeyR'],
