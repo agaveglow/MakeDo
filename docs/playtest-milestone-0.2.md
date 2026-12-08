@@ -43,15 +43,15 @@ The MENU button in the top-right also opens world management.
 5. Open MENU and save the world under a new name.
 6. Move or recover another component, then load the named save and confirm the earlier state returns.
 7. Rename the save, create a second slot, and delete a disposable slot.
-8. Start a new world, then confirm the named save slots remain available.
-9. Restart the same seed through a save and check that its generated dressing and object variants remain stable.
+8. Start a new world with a chosen seed, then confirm the named save slots remain available.
+9. Start another world with the same seed and check that its generated dressing and object variants are identical.
 
 ## What should now work
 
 - Named save slots are separate from the automatic recovery save.
 - Save slots can be listed, loaded, renamed and deleted.
 - Loading a named save replaces the automatic recovery snapshot before the page reloads.
-- Starting a new world clears the automatic recovery save but preserves named slots.
+- Starting a new world accepts a chosen seed or generates one at random; it clears the automatic recovery save but preserves named slots.
 - Existing save versions 3–6 migrate to version 7.
 - The hand scanner indexes local terrain, solid structures, stations, objects, vehicles and available salvage.
 - Scan findings include object condition, damage notes, component counts, material families and confidence levels.
@@ -82,4 +82,5 @@ The MENU button in the top-right also opens world management.
 - [ ] Survey records survive saving and loading.
 - [ ] Repeated generation with the same seed is identical.
 - [ ] Different seeds produce visibly different district dressing and object variants.
+- [ ] Re-entering the same custom seed reproduces the same generated dressing and object variants.
 - [ ] No console errors or broken interactions during the route above.
