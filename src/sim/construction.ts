@@ -113,6 +113,42 @@ function edgeDistance(a: Block, b: Block): number {
   return best;
 }
 
+/** Local collision solids for each installed construction subcomponent. Coordinates are relative to the block centre in X/Z and its bottom in Y. */
+export interface ConstructionCollisionPart { componentId: string; x: number; y: number; z: number; w: number; h: number; d: number }
+
+export function constructionCollisionParts(block: Block): ConstructionCollisionPart[] {
+  const kind = constructionKindFromId(block.id);
+  if (!kind || block.construction?.collapsed) return [];
+  const state = block.construction;
+  const installed = (id: string) => state?.components?.find((part) => part.id === id)?.installed !== false;
+  const parts: ConstructionCollisionPart[] = [];
+  const add = (componentId: string, x: number, y: number, z: number, w: number, h: number, d: number) => {
+    if (installed(componentId)) parts.push({ componentId, x, y, z, w, h, d });
+  };
+  const hw = block.w / 2, hd = block.d / 2;
+  switch (kind) {
+    case 'timber-wall': {
+      // Cladding boards are individually collidable; the frame remains as narrow members when boards are stripped.
+      for (const x of [-hw + 0.09, 0, hw - 0.09]) add('frame', x, block.h / 2, 0, 0.12, block.h, 0.12);
+      add('frame', 0, 0.06, 0, block.w, 0.12, 0.14);
+      add('frame', 0, block.h - 0.06, 0, block.w, 0.12, 0.14);
+      for (let i = 0; i < 6; i++) add('cladding', 0, 0.2 + i * ((block.h - 0.4) / 5), 0, block.w - 0.08, 0.16, block.d);
+      break;
+    }
+    case 'timber-floor':
+      // Floors remain walkable surface geometry, not a ground-plane movement obstacle.
+      break;
+    case 'timber-post':
+      add('post', 0, block.h / 2, 0, block.w * 0.72, block.h - 0.12, block.d * 0.72);
+      break;
+    case 'scrap-panel':
+      add('sheet', 0, block.h / 2, 0, block.w, block.h, block.d * 0.65);
+      for (const x of [-hw + 0.09, hw - 0.09]) add('mounts', x, block.h / 2, 0, 0.11, block.h, block.d);
+      break;
+  }
+  return parts;
+}
+
 /** Rebuild physical attachments and propagate support from ground-contact foundations. */
 export function refreshConstructionConnections(blocks: Block[]): void {
   const built = blocks.filter((block) => constructionKindFromId(block.id));
