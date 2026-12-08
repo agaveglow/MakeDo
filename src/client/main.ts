@@ -43,8 +43,15 @@ async function start() {
 
   let savedState: GameState | undefined;
   try {
-    const raw = localStorage.getItem(SAVE_KEY) ?? LEGACY_SAVE_KEYS.map((key) => localStorage.getItem(key)).find((value) => !!value);
-    savedState = raw ? parseSave(raw)?.state : undefined;
+    const current = localStorage.getItem(SAVE_KEY);
+    savedState = current ? parseSave(current)?.state : undefined;
+    if (!savedState) {
+      for (const key of LEGACY_SAVE_KEYS) {
+        const legacy = localStorage.getItem(key);
+        savedState = legacy ? parseSave(legacy)?.state : undefined;
+        if (savedState) break;
+      }
+    }
   } catch {
     // Storage can be disabled or full; the game remains playable without it.
   }
