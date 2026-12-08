@@ -188,6 +188,13 @@ export class Sim {
     const object:WorldObjectInstance={id,x,z,y:1.8,archetypeId:'securityCamera',name:a.name||'Security camera',family:'security',dimensions:{width:0.13,height:0.12,depth:0.2},condition,damage:[],components,opened:false,dismantled:false,deployedCamera:{yaw:p.rot,pitch:-0.08,powered:true,battery:{def:battery.def,condition:battery.condition,charge:battery.charge??1},connections:structuredClone(a.connections),state:'online',detectedTargets:[],detectionCount:0,rangeMetres:18,fieldOfViewDegrees:90}};
     this.state.world.objects.push(object);this.state.player.inventory.parts.splice(bi,1);this.state.deviceAssemblies=this.state.deviceAssemblies.filter(v=>v.id!==assemblyId);return{ok:true as const,object,message:'Security camera deployed · PoE supplied by the recovered battery · 18 m range · 90° field of view.'};
   }
+  adjustCameraFov(objectId:string,deltaDegrees:number):boolean {
+    const camera=this.state.world.objects.find(object=>object.id===objectId)?.deployedCamera;
+    if(!camera||!camera.powered)return false;
+    camera.fieldOfViewDegrees=Math.max(35,Math.min(120,camera.fieldOfViewDegrees+deltaDegrees));
+    return true;
+  }
+
   adjustCameraAim(objectId:string,yawDelta:number,pitchDelta:number):boolean {
     const camera=this.state.world.objects.find(object=>object.id===objectId)?.deployedCamera;
     if(!camera||!camera.powered)return false;

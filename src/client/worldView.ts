@@ -130,6 +130,7 @@ function worldObjectVisual(instance: WorldObjectInstance): THREE.Group {
       sector.rotation.x = Math.PI / 2 - (instance.deployedCamera.pitch ?? -0.08);
       sector.position.set(0, -instance.y + 0.035, 0);
       sector.userData.cameraCoverage = true;
+      sector.userData.coverageFov = instance.deployedCamera.fieldOfViewDegrees;
       sector.visible = false;
       group.add(sector);
     }

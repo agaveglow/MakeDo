@@ -135,6 +135,7 @@ async function start() {
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xdceff0, shared.uFogNear.value, shared.uFogFar.value);
   const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 600);
+  let monitoredCameraId: string | null = null;
   const feedCamera = new THREE.PerspectiveCamera(90, window.innerWidth / window.innerHeight, 0.1, 120);
 
   window.addEventListener('resize', () => {
@@ -1234,7 +1235,6 @@ async function start() {
   });
 
   // ── Camera ────────────────────────────────────────────────
-  let monitoredCameraId: string | null = null;
   let camYaw = sim.state.player.rot; // camera sits behind the player to start
   let camPitch = 0.32;
   let camDist = 6;
@@ -1242,7 +1242,8 @@ async function start() {
   // Mouse wheel provides a deliberate inspection zoom without changing movement speed.
   renderer.domElement.addEventListener('wheel', (event) => {
     event.preventDefault();
-    zoomDistance = THREE.MathUtils.clamp(zoomDistance + Math.sign(event.deltaY) * 0.8, 1.15, 14);
+    if(monitoredCameraId)sim.adjustCameraFov(monitoredCameraId,Math.sign(event.deltaY)*4);
+    else zoomDistance = THREE.MathUtils.clamp(zoomDistance + Math.sign(event.deltaY) * 0.8, 1.15, 14);
   }, { passive: false });
   let lastMouseLook = -1e9; // when the player last looked around with the mouse
   const MOUSE_SENS = 0.0028;
@@ -1428,8 +1429,14 @@ async function start() {
       item.object.visible = !item.instance.dismantled;
       const coverage = item.object.children.find((child) => child.userData.cameraCoverage);
       if (coverage && item.instance.deployedCamera) {
-        coverage.visible = item.instance.deployedCamera.powered &&
-          Math.hypot(p.x - item.instance.x, p.z - item.instance.z) <= item.instance.deployedCamera.rangeMetres + 4;
+        const device=item.instance.deployedCamera;
+        if(coverage.userData.coverageFov!==device.fieldOfViewDegrees){
+          const half=device.fieldOfViewDegrees*Math.PI/360,shape=new THREE.Shape();
+          shape.moveTo(0,0);shape.absarc(0,0,device.rangeMetres,Math.PI/2-half,Math.PI/2+half,false);shape.lineTo(0,0);
+          const mesh=coverage as THREE.Mesh;mesh.geometry.dispose();mesh.geometry=new THREE.ShapeGeometry(shape,32);
+          coverage.userData.coverageFov=device.fieldOfViewDegrees;
+        }
+        coverage.visible = device.powered && Math.hypot(p.x - item.instance.x, p.z - item.instance.z) <= device.rangeMetres + 4;
       }
     }
 
@@ -1575,10 +1582,10 @@ async function start() {
       if(!source||!device||!device.powered||device.state!=='online')monitoredCameraId=null;
       else{
         feedCamera.position.set(source.x,source.y,source.z);
-        const pitch=device.pitch??-0.08,horizontal=12*Math.cos(pitch);feedCamera.lookAt(source.x+Math.sin(device.yaw)*horizontal,source.y+Math.sin(pitch)*12,source.z+Math.cos(device.yaw)*horizontal);
+        const pitch=device.pitch??-0.08,horizontal=12*Math.cos(pitch);feedCamera.fov=device.fieldOfViewDegrees;feedCamera.updateProjectionMatrix();feedCamera.lookAt(source.x+Math.sin(device.yaw)*horizontal,source.y+Math.sin(pitch)*12,source.z+Math.cos(device.yaw)*horizontal);
         activeCamera=feedCamera;
         const detections=device.detectedTargets.length?device.detectedTargets.join(', '):'NO MOTION IN VIEW';
-        cameraFeedLabel.textContent='LIVE CCTV · '+source.name+' · '+detections+' · O / CCTV TO EXIT';
+        cameraFeedLabel.textContent='LIVE CCTV · '+source.name+' · '+Math.round(device.fieldOfViewDegrees)+'° · '+detections+' · SCROLL TO ZOOM · O / CCTV TO EXIT';
       }
     }
     cameraFeedLabel.classList.toggle('hidden',!monitoredCameraId);
