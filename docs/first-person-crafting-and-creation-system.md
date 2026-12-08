@@ -782,3 +782,27 @@ The object catalogue already defines several object families, but only the porta
 - Save validation accepts the opened object and recovered inventory state.
 - Older saves without object/component fields load with empty defaults.
 
+
+
+## Current implementation status (0.2 playtest candidate)
+
+The prototype has the first data and salvage foundations, not the full hands-on construction workflow.
+
+Implemented:
+- Data-driven archetypes for a portable radio, cordless drill, desktop computer, security camera and fictional field sidearm.
+- Seeded object instances with individual component IDs, materials, interfaces, condition and possible faults.
+- Four componentised objects placed in the starter yard and rendered as distinct first-pass props.
+- Open an object, inspect its next recoverable component and recover one component at a time.
+- Recovered components are stored in player inventory and persist through save/load.
+- Inspection exposes component material, condition, reported faults and functional interfaces.
+- Capability-based item specifications and validation, including a bridge that converts recovered component interfaces into build evidence. A component with reported faults is not assumed functional.
+
+Not yet implemented:
+- A first-person assembly/workpiece mode, component placement or physical fastening.
+- A player-facing project/blueprint UI.
+- Repair, cleaning, calibration or bench testing of generic recovered components.
+- Arbitrary assembly of recovered components into a new device.
+- Physical dismantling operations with tool requirements, fasteners and access order.
+- A functional test harness that measures real behaviour of a player-built generic device.
+
+The next meaningful integration step is to let the player select recovered components at a specialist bench, connect compatible interfaces in a build instance, and run a diagnostic/acceptance test. The capability validator should evaluate that actual assembly rather than a preset recipe.
