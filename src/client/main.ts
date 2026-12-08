@@ -1419,7 +1419,14 @@ async function start() {
       elSurvey.classList.remove('hidden');
     }
     // Salvageable props disappear only after every component has been recovered.
-    for (const item of view.worldObjects) item.object.visible = !item.instance.dismantled;
+    for (const item of view.worldObjects) {
+      item.object.visible = !item.instance.dismantled;
+      const coverage = item.object.children.find((child) => child.userData.cameraCoverage);
+      if (coverage && item.instance.deployedCamera) {
+        coverage.visible = item.instance.deployedCamera.powered &&
+          Math.hypot(p.x - item.instance.x, p.z - item.instance.z) <= item.instance.deployedCamera.rangeMetres + 4;
+      }
+    }
 
     // Collected piles disappear from the world but remain in the save state.
     for (const item of view.salvage) item.object.visible = !item.pile.depleted;

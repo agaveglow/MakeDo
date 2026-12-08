@@ -117,6 +117,21 @@ function worldObjectVisual(instance: WorldObjectInstance): THREE.Group {
     lens.rotation.x = Math.PI / 2; lens.position.set(0, 0, 0.12); group.add(lens);
     addBox(0.09, 0.025, 0.07, 'teal', 0, -0.08, -0.025);
     addBox(0.035, 0.09, 0.035, 'gritstone', 0, -0.13, -0.025);
+    if (instance.deployedCamera) {
+      const coverage = new THREE.Shape();
+      coverage.moveTo(0, 0);
+      coverage.absarc(0, 0, instance.deployedCamera.rangeMetres, Math.PI / 4, Math.PI * 3 / 4, false);
+      coverage.lineTo(0, 0);
+      const sector = new THREE.Mesh(
+        new THREE.ShapeGeometry(coverage, 32),
+        new THREE.MeshBasicMaterial({ color: PALETTE.teal, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false }),
+      );
+      sector.rotation.x = Math.PI / 2;
+      sector.position.set(0, -instance.y + 0.035, 0);
+      sector.userData.cameraCoverage = true;
+      sector.visible = false;
+      group.add(sector);
+    }
   } else {
     addBox(instance.dimensions.width, instance.dimensions.height, instance.dimensions.depth, 'slate', 0, 0, 0);
   }
