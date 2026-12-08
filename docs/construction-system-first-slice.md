@@ -55,8 +55,14 @@ Dismantling returns 60% of the material cost, rounded down with a minimum refund
 - [x] Visual placement preview with valid/invalid state.
 - [x] Structural attachment graph and support propagation from ground-contact foundations.
 - [x] Persistent component condition, repair costs and support failure below 20% condition.
-- [ ] Section/part hierarchy and per-part condition (catalogue blocks have persistent condition and repair, but sub-parts are not yet modelled).
+- [x] Logical subcomponent hierarchy with independent condition and material-specific repair rules.\n- [ ] Rendered sub-parts, close-up inspection and targeted repair UI.
 
 ## Structural engineering follow-on
 
 Each player-built block now stores a condition value, a list of physical connections and a support state. Components start at 100 condition. The simulation exposes a damage operation for future impact, weather and wear systems; condition below 20 no longer transmits structural support. Press U in build mode to repair the nearest damaged component by 25 condition, consuming one unit of its original material. Repairing a failed support recalculates the connected structure. The attachment graph is rebuilt when a piece is placed or dismantled and when a saved world is loaded. Side-by-side pieces connect when their edges are within 0.24 m and their vertical spans overlap; stacked pieces connect when their footprints overlap and their vertical gap is at most 0.16 m. Support propagates from pieces whose base touches ground. Elevated pieces without a connection path to a foundation are marked unsupported. This is a first deterministic structural model; load ratings, material-specific strength, stress, weathering, automatic damage sources and collapse simulation are not implemented yet.
+
+## Construction subcomponent model
+
+Each catalogue piece now carries a typed, save-persistent list of repairable subcomponents. Timber walls contain a frame, cladding and fixings; floors contain joists, boards and fixings; posts contain the post and base fixing; salvaged panels contain the sheet and mounting brackets. Each subcomponent has its own 0–100 condition and repair material. The piece's overall condition is derived from the average of its subcomponents and remains the value used by the current support threshold.
+
+The simulation exposes component-targeted damage and repair operations. Repairing a subcomponent restores 25 condition and consumes one unit of that subcomponent's material (for example, scrap fixings on a timber wall need scrap, not timber). The current HUD still repairs the whole nearest piece as a convenience action; targeted selection and close-up inspection are the next client interaction layer. These are logical subcomponents at present, not separately rendered 3D meshes or independent collision bodies.
