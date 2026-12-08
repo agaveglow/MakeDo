@@ -3,8 +3,8 @@
 
 import type { GameState } from './types';
 
-export const SAVE_VERSION = 2;
-export const SAVE_KEY = 'makedo.save.v2';
+export const SAVE_VERSION = 3;
+export const SAVE_KEY = 'makedo.save.v3';
 
 export interface SaveFile {
   version: typeof SAVE_VERSION;
@@ -42,7 +42,8 @@ export function parseSave(raw: string): SaveFile | undefined {
     if (!candidate.world.bounds || !candidate.world.spawn) return undefined;
     if (!candidate.player || !Number.isFinite(candidate.player.x) || !Number.isFinite(candidate.player.z)) return undefined;
     const inventory = candidate.player.inventory;
-    if (!inventory || !Number.isFinite(inventory.scrap) || !Number.isFinite(inventory.timber) || !Number.isFinite(inventory.components)) return undefined;
+    if (!inventory || !Number.isFinite(inventory.scrap) || !Number.isFinite(inventory.timber) || !Number.isFinite(inventory.components) || !Array.isArray(inventory.parts)) return undefined;
+    if (!inventory.parts.every((part) => part && typeof part.def === 'string' && Number.isFinite(part.condition))) return undefined;
     if (!Number.isFinite(candidate.clock)) return undefined;
 
     return { version: SAVE_VERSION, savedAt: save.savedAt, state: candidate };
