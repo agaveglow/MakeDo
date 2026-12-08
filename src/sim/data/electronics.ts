@@ -82,7 +82,7 @@ export function testCircuit(board: CircuitBoard, testedAt: number): CircuitTestR
     if (!wire) return { status: 'open', message: 'Open circuit: current cannot leave the battery', voltage: 0, testedAt };
     const next = otherEnd(wire, currentId, terminal);
     if (next.componentId === battery.id) {
-      if (next.terminal !== 1 || visited.size !== 3) {
+      if (next.terminal !== 1 || visited.size !== 4) {
         return { status: 'short', message: 'Short circuit: battery terminals are bridged incorrectly', voltage: 0, testedAt };
       }
       break;
@@ -110,10 +110,13 @@ export function testCircuit(board: CircuitBoard, testedAt: number): CircuitTestR
   }
   if (led.condition < 0.1) return { status: 'open', message: 'LED has failed open: replace the indicator', voltage: 0, testedAt };
   const voltage = Math.max(0, (CIRCUIT_COMPONENTS.battery.voltage - CIRCUIT_COMPONENTS.led.voltage) * (battery.charge ?? 1) * battery.condition);
-  const effectiveResistance = CIRCUIT_COMPONENTS.resistor.resistance / Math.max(0.1, resistor.condition);
+  const effectiveResistance = (resistor.resistanceOhms ?? CIRCUIT_COMPONENTS.resistor.resistance) / Math.max(0.1, resistor.condition);
   const current = voltage / effectiveResistance;
   if ((battery.charge ?? 1) < 0.05) return { status: 'open', message: 'Battery is discharged: recharge or replace it', voltage: 0, testedAt };
-  if (current > CIRCUIT_COMPONENTS.fuse.rating) return { status: 'short', message: 'Overcurrent detected: the 50 mA fuse rating is exceeded', voltage: 0, testedAt };
+  if (current > CIRCUIT_COMPONENTS.fuse.rating) {
+    fuse.condition = 0;
+    return { status: 'open', message: 'Overcurrent: the 50 mA fuse has blown. Replace it before testing again', voltage: 0, testedAt };
+  }
   const result: CircuitTestResult = current >= 0.001
     ? { status: 'powered', message: `Circuit live: ${voltage.toFixed(1)} V, ${(current * 1000).toFixed(1)} mA through the LED`, voltage, testedAt }
     : { status: 'open', message: 'Current is too low to illuminate the LED', voltage, testedAt };
