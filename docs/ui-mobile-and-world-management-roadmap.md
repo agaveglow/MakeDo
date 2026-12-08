@@ -11,7 +11,8 @@ This is a planned feature list, not a claim that these systems are already imple
 - Named save slots can be exported as portable JSON files and imported after save-version validation. Import creates a new independent slot; it does not overwrite the active recovery save.
 - Keyboard/mouse and an initial touch action layer use the same input action map. Coarse-pointer devices receive a virtual joystick, touch-drag camera look and buttons for movement-related actions, driving and construction. This implementation still needs physical Android/iOS testing; do not claim device compatibility until tested.
 - Automatic recovery and named saves remain local to the current browser/device unless manually exported. There is no cloud sync.
-- A mod manager/content-pack loader and PWA installation/offline flow are not implemented yet.
+- A strict JSON-only mod-pack validator and dependency/conflict/load-order resolver now exist in `src/sim/mods.ts`; the in-game mod library, install/enable UI, per-world mod list and world-generation integration are not implemented yet.
+- PWA installation/offline flow is not implemented yet.
 
 ## Target experience
 
@@ -81,7 +82,7 @@ Build one coherent interface system shared by the title screen, loading flow, pa
 3. Add title screen, loading state and New Game / Continue / Load Game flows.
 4. Make the in-game menu a true pause menu with safe save/load/new-world transitions.
 5. Complete save import/export verification and add clearer save compatibility/overwrite messaging.
-6. Design and implement a strict data-only mod manifest/content format, then a local mod library, dependency checks and per-world mod dependencies. Never execute arbitrary downloaded JavaScript.
+6. Build the local mod library and import/enable UI on top of the validated JSON format, then connect enabled packs to world generation and per-world save dependencies. Never execute arbitrary downloaded JavaScript.
 7. Add PWA install/offline support after touch interaction and save behaviour are stable.
 
 ## Acceptance criteria for the mobile playtest
