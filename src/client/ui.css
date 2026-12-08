@@ -701,3 +701,20 @@ h2,
 @media (max-width: 560px) {
   .mod-entry { align-items: flex-start; flex-direction: column; }
 }
+
+
+.mod-world-tools {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 10px 0 14px;
+}
+.mod-world-status {
+  flex: 1 1 240px;
+  color: var(--sand);
+  font-size: .82em;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.mod-apply-world:disabled { opacity: .45; cursor: not-allowed; }
