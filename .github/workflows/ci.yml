@@ -74,5 +74,7 @@ jobs:
         run: npm run test:world-maps
       - name: Test survey instrument
         run: npm run test:survey
+      - name: Test NPC conversations
+        run: npm run test:npc-dialogue
       - name: Build production bundle
         run: npm run build
