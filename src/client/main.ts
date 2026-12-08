@@ -12,7 +12,7 @@ import { diagnoseAssembly } from '../sim/componentDiagnostics';
 import { repairComponent } from '../sim/componentRepair';
 import { simulateRadio } from '../sim/deviceOperation';
 import { radioSignalAt } from '../sim/radioEnvironment';
-import { CONSTRUCTION_PIECES } from '../sim/construction';
+import { checkConstructionPlacement, CONSTRUCTION_PIECES, createConstructionBlock } from '../sim/construction';
 import { runAssemblyBenchTests } from '../sim/assemblyBenchTests';
 import { shared } from './clearLine';
 import { Input } from './input';
@@ -685,7 +685,12 @@ async function start() {
     if (constructionMode) {
       const spec = CONSTRUCTION_PIECES[kind];
       const stock = sim.state.player.inventory[spec.material];
-      elConstructionStatus.textContent = spec.label + ' · cost ' + spec.cost + ' ' + spec.material + ' · carried ' + stock + ' · position ' + x.toFixed(1) + ', ' + z.toFixed(1);
+      const candidate = createConstructionBlock('preview', kind, x, z, constructionRotation);
+      const placement = checkConstructionPlacement(sim.state.world, candidate, p);
+      const valid = placement.ok && stock >= spec.cost;
+      constructionGhostMaterial.color.set(valid ? 0x39a9b5 : 0xb76550);
+      const issue = stock < spec.cost ? 'Need more ' + spec.material : placement.reason ?? '';
+      elConstructionStatus.textContent = spec.label + ' · cost ' + spec.cost + ' ' + spec.material + ' · carried ' + stock + ' · ' + (valid ? 'READY TO PLACE' : issue);
     }
   }
   function placeSelectedConstruction() {
