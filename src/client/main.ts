@@ -943,6 +943,7 @@ async function start() {
     acc += dt;
     while (acc >= RULES.dt) {
       sim.step();
+      for (const collapsedId of sim.consumeConstructionCollapseEvents()) refreshConstructionVisual(collapsedId);
       if (sim.consumeAssemblyWorkbenchRequest()) {
         if (!menuOpen) openWorldMenu();
         if (elWorkbench.classList.contains('hidden')) q('.menu-workbench').click();
