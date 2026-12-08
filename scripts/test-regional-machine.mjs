@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'vite';
+
+const server = await createServer({ configFile: false, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
+try {
+  const { instantiateWorldObject } = await server.ssrLoadModule('/src/sim/data/worldObjects.ts');
+  const { createDeviceAssembly, addAssemblyComponent, connectAssemblyComponents } = await server.ssrLoadModule('/src/sim/deviceAssembly.ts');
+  const { validateRegionalMachineAssembly } = await server.ssrLoadModule('/src/sim/regionalReconstruction.ts');
+
+  const computer = instantiateWorldObject('desktopComputer', 'machine-computer', { next: () => 0.99, range: (a) => a } );
+  const radio = instantiateWorldObject('portableRadio', 'machine-radio', { next: () => 0.99, range: (a) => a } );
+  const part = (object, slot) => {
+    const found = object.components.find((item) => item.slot === slot);
+    assert.ok(found, `Expected source object component slot: ${slot}`);
+    return { ...found, recovered: true, condition: 0.9, faults: [] };
+  };
+  const parts = [
+    part(computer, 'motherboard'),
+    part(computer, 'processor'),
+    part(radio, 'receiver-board'),
+    part(radio, 'battery-contacts'),
+    part(radio, 'aerial'),
+  ];
+  let assembly = createDeviceAssembly('regional-controller-test', 'Regional reconstruction controller');
+  for (const component of parts) {
+    const added = addAssemblyComponent(assembly, component);
+    assert.deepEqual(added.issues, []);
+    assembly = added.assembly;
+  }
+  const link = (aId, aInterface, bId, bInterface) => {
+    const connected = connectAssemblyComponents(assembly,
+      { componentId: aId, interfaceId: aInterface },
+      { componentId: bId, interfaceId: bInterface });
+    assert.deepEqual(connected.issues, []);
+    assembly = connected.assembly;
+  };
+  link(parts[0].id, 'compute.socket', parts[1].id, 'compute.socket');
+  link(parts[0].id, 'power.dc', parts[3].id, 'power.input');
+  link(parts[2].id, 'power.dc', parts[3].id, 'power.input');
+  link(parts[2].id, 'signal.receive', parts[4].id, 'rf.receive');
+
+  const report = validateRegionalMachineAssembly(assembly);
+  assert.equal(report.readyForPrototype, true, report.issues.join(' '));
+  assert.deepEqual(report.issues, []);
+  assert.ok(report.availableInterfaces.includes('compute.socket'));
+  assert.ok(report.availableInterfaces.includes('power.dc'));
+  assert.ok(report.availableInterfaces.includes('signal.receive'));
+
+  const damaged = {
+    ...assembly,
+    components: assembly.components.map((item) => item.id === parts[0].id ? { ...item, faults: ['burnt VRM'] } : item),
+  };
+  const damagedReport = validateRegionalMachineAssembly(damaged);
+  assert.equal(damagedReport.readyForPrototype, false);
+  assert.ok(damagedReport.issues.some((issue) => issue.includes('Component condition and fault inspection')));
+
+  const disconnected = { ...assembly, connections: assembly.connections.slice(1) };
+  assert.equal(validateRegionalMachineAssembly(disconnected).readyForPrototype, false);
+  console.log('Regional machine checks passed: recovered PC/radio interfaces, connected topology, component inspection and fault rejection.');
+} finally {
+  await server.close();
+}
