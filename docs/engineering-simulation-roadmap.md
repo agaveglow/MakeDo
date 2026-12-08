@@ -290,3 +290,7 @@ GitHub Actions run #115 passed on the electronics implementation, including the 
 ### Generator-powered battery charging
 
 The yard generator now consumes salvaged fuel cans. Each can provides two in-game hours; the running generator charges the electronics-board battery, while a powered circuit slowly drains it. The generator stops when its fuel runs out or the battery reaches full charge, and a physical indicator lamp changes state. Fuel inventory and generator runtime persist in save format v6, with v3–v5 migration.
+
+### Generator regression verification
+
+GitHub Actions run #144 passed after the v6 generator implementation. The same CI job passed TypeScript checking, the circuit/generator regression suite and the production build. The regression suite checks fuel consumption, charging rate, powered-load drain and automatic stop at full charge in addition to circuit continuity and fault cases.
