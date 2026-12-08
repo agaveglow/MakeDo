@@ -9,7 +9,7 @@ const server = await createServer({
 });
 
 try {
-  const { validateItemBuild } = await server.ssrLoadModule('/src/sim/itemCreator.ts');
+  const { validateItemBuild, capabilitiesFromRecoveredComponents } = await server.ssrLoadModule('/src/sim/itemCreator.ts');
 
   const remote = {
     id: 'handheld-remote',
@@ -73,6 +73,23 @@ try {
   structurallyInvalidBuild.structuralIssues = ['A mounting bracket intersects the battery enclosure.'];
   assert.equal(validateItemBuild(remote, structurallyInvalidBuild).state, 'invalid-construction');
 
+
+  const recoveredReceiver = {
+    id: 'radio-a:receiver', slot: 'receiver-board', def: 'radio-rx-board-a', name: 'Analogue receiver board',
+    material: 'circuit-board', interfaces: ['power.dc', 'signal.receive'], condition: 0.82, faults: [], recovered: true,
+  };
+  const recoveredEvidence = capabilitiesFromRecoveredComponents([recoveredReceiver]);
+  assert.equal(recoveredEvidence.length, 2);
+  const receiverSpec = {
+    id: 'receiver-test', name: 'Signal receiver', purpose: 'Receive a compatible signal.',
+    requirements: [{ id: 'receive', label: 'Signal input', description: 'Receive RF signal.', kind: 'sensing', severity: 'required', capability: 'signal.receive', interface: 'signal.receive' }],
+    acceptanceTestIds: [],
+  };
+  const receiverBuild = { id: 'receiver-prototype', specificationId: receiverSpec.id, capabilities: recoveredEvidence, tests: [], structuralIssues: [] };
+  assert.equal(validateItemBuild(receiverSpec, receiverBuild).state, 'functional', 'recovered interfaces should be usable as build evidence');
+  const faultyReceiver = { ...recoveredReceiver, faults: ['failed tuner'] };
+  const faultyBuild = { ...receiverBuild, capabilities: capabilitiesFromRecoveredComponents([faultyReceiver]) };
+  assert.equal(validateItemBuild(receiverSpec, faultyBuild).requirements[0].status, 'incompatible', 'reported faults should prevent assuming an interface is functional');
   console.log('Item creator checks passed: capability substitution, missing/incompatible/insufficient requirements, prototype, operational failure and structural validation.');
 } finally {
   await server.close();
