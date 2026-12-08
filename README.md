@@ -23,7 +23,11 @@ Then open http://localhost:5173 in your browser. Click the page to start; use ME
 - Towing: back the van up to the front of a stranded rig (within 4.5 m), get out, stand by the van's back or the rig's front and press **R** to hook up the rope. **R** again unhooks it. Towing caps you at 27 mph and doubles fuel use.
 - `npm.cmd run check` checks the code for type errors; regression commands include `test:electronics`, `test:item-creator`, `test:world-objects`, `test:save-slots`, `test:regional-reconstruction`, `test:device-assembly`, `test:device-operation`, `test:assembly-bench`, `test:component-diagnostics`, `test:component-repair`, `test:survey` and `test:construction`; `npm.cmd run build` creates the production bundle.
 - GitHub Actions runs both checks on pushes to the development branch and pull requests to `main`.
-- Saves use browser local storage on this device and browser. Clearing site data removes automatic and named saves; saves do not yet sync between devices. Save format v10 stores salvage, recovered components, survey history, electronics, generator state, device assemblies, deployed-device state and physical network cable links; legacy v3–v9 saves migrate automatically.
+- Saves use browser local storage on this device and browser. Clearing site data removes automatic and named saves; saves do not yet sync between devices. Save format v11 stores salvage, recovered components, survey history, electronics, generator state, device assemblies, deployed-device state and physical network cable links; legacy v3–v10 saves migrate automatically.
+
+## First customer recovery job
+
+Talk to Nell in Graft and accept the Tomasz recovery contract. Repair and drive your van to the stranded lorry cab, attach the tow rope, and bring the cab through the gate into your yard. The job completes only when the correct cab is physically inside your plot while attached to your van; the reward is 4 scrap and 2 components. Job status and completion time persist in save format v11. This is the first job-system slice, not yet a full customer/garage economy.
 
 ## Current project review
 
