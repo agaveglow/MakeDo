@@ -79,7 +79,7 @@ export interface Place {
 }
 
 /** A work station placed on a plot (workbench, trolley jack, generator; later the lift and the rest). */
-export type StationKind = 'workbench' | 'trolleyJack' | 'generator' | 'lift' | 'toolWall' | 'partsShelf';
+export type StationKind = 'workbench' | 'trolleyJack' | 'generator' | 'lift' | 'toolWall' | 'partsShelf' | 'electronicsBench';
 export interface Station {
   id: string;
   kind: StationKind;
