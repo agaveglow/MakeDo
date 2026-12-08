@@ -201,3 +201,18 @@ The visual identity combines Sable's restrained, readable 3D forms and unusual v
 - Visual detail should communicate actual construction wherever practical. A visible component should eventually correspond to a real part, connection, condition or interaction.
 
 The first implementation pass introduces the darker palette, HUD treatment and modular vehicle trim. This is a foundation, not the final art pass; lighting, environmental assets, vehicle silhouettes and functional component visuals should be refined incrementally.
+
+## Implementation update: first cohesive art and handling pass
+
+The prototype now has an initial Sable-meets-cyber-goth implementation rather than only a written art direction:
+
+- Dusky charcoal, weathered stone, rust and blue-violet palette, with cyan reserved for equipment and service accents.
+- Dark industrial HUD panels and revised world signage.
+- Vehicle detailing assembled from separate meshes: guards, lamp units, grille cassette, rails, service markers, access plates and recovery hardware.
+- Building kit details: structural corner piers, plinths, modular wall plates and restrained accent strips.
+- Distinct salvage silhouettes for scrap, timber and electronic components.
+- Worker silhouettes with layered workwear and a small visor accent.
+- Workshop station models for the lift, workbench, trolley jack, generator, tool wall and parts shelf; these are now placed in the player yard.
+- Vehicle handling now derives front/rear axle grip from individual tyre condition and hub fit. Front grip affects steering authority, axle balance influences yaw response, and brake force reflects pad and caliper condition.
+
+This is a first playable foundation, not a final art or engineering simulation. The stations are currently world objects; their dedicated interaction and machine-specific workflows remain to be implemented. The vehicle solver is still planar and does not yet model suspension travel, individual wheel contact patches, drivetrain layout or electrical/fuel circuits.
