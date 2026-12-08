@@ -95,6 +95,7 @@ try {
   }
   assert.equal(compatibleInterfacePairs(['power.dc'], ['power.input']).length, 1);
   assert.deepEqual(validateDeviceAssembly(radio), [], 'a complete radio component set should form one connected structural assembly');
+  assert.ok(toBuildInstance(radio).capabilities.every((capability) => capability.available), 'connected, fault-free radio interfaces should be available to build validation');
 
   const loose = [board, powerModule];
   const transferDraft = createDeviceAssembly('transfer-test', 'Inventory transfer');
@@ -120,7 +121,8 @@ try {
     { componentId: powerModule.id, interfaceId: 'power.dc' }).assembly;
   assert.deepEqual(validateDeviceAssembly(pair), []);
   const build = toBuildInstance(pair);
-  assert.equal(build.capabilities.some((capability) => capability.capability === 'signal.receive'), true);
+  assert.equal(build.capabilities.some((capability) => capability.capability === 'signal.receive' && capability.available), false, 'an unconnected interface must not be advertised as available');
+  assert.equal(build.capabilities.some((capability) => capability.capability === 'power.dc' && capability.available), true);
   assert.deepEqual(build.structuralIssues, []);
 
   const faulty = createDeviceAssembly('faulty', 'Faulty');
