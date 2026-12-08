@@ -212,6 +212,54 @@ h2,
 .prompt div + div {
   margin-top: 4px;
 }
+.npc-dialogue {
+  position: absolute;
+  z-index: 18;
+  left: 50%;
+  bottom: 112px;
+  transform: translateX(-50%);
+  width: min(520px, calc(100vw - 28px));
+  padding: 14px 16px;
+  background: rgba(20, 25, 34, .96);
+  border: 1px solid var(--teal);
+  box-shadow: 0 10px 36px rgba(0, 0, 0, .42);
+  pointer-events: auto;
+}
+.npc-dialogue-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+}
+.npc-dialogue-heading strong {
+  color: var(--teal);
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 1.1em;
+}
+.npc-dialogue-heading span {
+  color: var(--sky);
+  font-size: .82em;
+}
+.npc-dialogue p {
+  margin: 10px 0 12px;
+  color: var(--sand);
+  line-height: 1.5;
+}
+.npc-dialogue-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.npc-dialogue-actions button {
+  min-width: 82px;
+}
+@media (max-width: 560px) {
+  .npc-dialogue {
+    bottom: 150px;
+    max-height: 26vh;
+    overflow-y: auto;
+  }
+}
 .dash .towing {
   margin-top: 4px;
   font-size: 0.85em;
