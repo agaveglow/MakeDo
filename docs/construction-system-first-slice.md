@@ -116,3 +116,14 @@ The attachment graph now records the actual component pairings at each geometric
 A structural connection is admitted only when both a structural member pair and its fastener pair are installed and serviceable. Support propagation leaves an assembly through its structural core member, so the support path can be inspected at member level and failed or removed members no longer appear as connected.
 
 The member graph is derived from the current geometry and component state and rebuilt when construction connections refresh; it is not an independently simulated beam/bolt solver. Current support propagation remains a connectivity approximation, not a calculation of load magnitude, bending, buckling, or joint strength.
+
+## Joint types and condition ratings
+
+Derived connections now carry a joint type, condition, gameplay strength rating and contact mode:
+
+- **Nailed** — side connection between timber wall assemblies (base rating 60/100).
+- **Bolted** — side connection between scrap-panel assemblies (75/100).
+- **Bracketed** — mixed-material side connection (65/100).
+- **Resting** — overlapping stacked bearing contact (35/100); transfers compression without requiring fasteners.
+
+The rating is a deliberately simple gameplay value scaled by the weakest connected member's condition. It is not a real-world load capacity and is not yet used by a force or stress solver. Joint descriptions are derived from component condition and geometry, then exposed in the close-range construction inspection readout. This makes connection failures visible and gives future load, damage and repair systems a concrete joint-level data model.
