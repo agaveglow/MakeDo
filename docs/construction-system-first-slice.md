@@ -12,7 +12,7 @@ Move MakeDo from salvage and workshop prototypes towards a world the player can 
 | 1–4 | Select a construction piece |
 | Z / C | Rotate by 45 degrees |
 | P | Place the selected piece in front of the player |
-| X | Dismantle the nearest player-built piece |
+| U | Repair the nearest damaged player-built piece (one unit of its material per 25 condition) |\n| X | Dismantle the nearest player-built piece |
 
 Placement is snapped to a half-metre grid. It is rejected when outside world bounds, too close to the player, overlapping an existing solid block, or too close to a vehicle.
 
@@ -54,8 +54,8 @@ Dismantling returns 60% of the material cost, rounded down with a minimum refund
 - [x] Full rotated footprint collision validation.
 - [x] Visual placement preview with valid/invalid state.
 - [x] Structural attachment graph and support propagation from ground-contact foundations.
-- [ ] Section/part hierarchy and per-part condition (built blocks now carry a persistent 0–100 condition field as groundwork).
+- [ ] Section/part hierarchy and per-part condition (catalogue blocks have persistent condition and repair, but sub-parts are not yet modelled).
 
 ## Structural engineering follow-on
 
-Each player-built block now stores a condition value, a list of physical connections and a support state. The attachment graph is rebuilt when a piece is placed or dismantled and when a saved world is loaded. Side-by-side pieces connect when their edges are within 0.24 m and their vertical spans overlap; stacked pieces connect when their footprints overlap and their vertical gap is at most 0.16 m. Support propagates from pieces whose base touches ground. Elevated pieces without a connection path to a foundation are marked unsupported. This is a first deterministic structural model; load ratings, material-specific strength, stress, weathering and collapse simulation are not implemented yet.
+Each player-built block now stores a condition value, a list of physical connections and a support state. Components start at 100 condition. The simulation exposes a damage operation for future impact, weather and wear systems; condition below 20 no longer transmits structural support. Press U in build mode to repair the nearest damaged component by 25 condition, consuming one unit of its original material. Repairing a failed support recalculates the connected structure. The attachment graph is rebuilt when a piece is placed or dismantled and when a saved world is loaded. Side-by-side pieces connect when their edges are within 0.24 m and their vertical spans overlap; stacked pieces connect when their footprints overlap and their vertical gap is at most 0.16 m. Support propagates from pieces whose base touches ground. Elevated pieces without a connection path to a foundation are marked unsupported. This is a first deterministic structural model; load ratings, material-specific strength, stress, weathering, automatic damage sources and collapse simulation are not implemented yet.
