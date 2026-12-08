@@ -78,3 +78,9 @@ These meshes are a first visual representation: they are not yet independently r
 Selected subcomponents can now be removed and replaced in build mode. Press K to remove the selected part and recover one unit of its material; press J to replace a removed part, consuming one unit of that material and restoring the replacement to 100% condition. Removed parts are omitted from the 3D assembly and remain listed as REMOVED during inspection. The selected outline refreshes with the assembly.
 
 The first structural-core rules are explicit: timber-wall frame, timber-floor joists, timber-post post, and scrap-panel sheet are required for the piece to count as structurally sound. Removing one marks the piece unsupported and stops it transmitting support through the construction graph. This is still a simplified structural abstraction; it does not yet recalculate physical forces or remove parent collision geometry. Non-core parts can be removed without changing the support graph.
+
+## Structural instability and collapse
+
+A player-built piece that loses structural support begins accumulating unsupported time. If it remains unsupported for three simulated seconds, it collapses: its solid collision body is removed, the world visual becomes a low debris pile, and it no longer transmits support. Regaining support before the threshold resets its instability timer. The timer and collapsed state are saved with the construction metadata, so loading a world does not silently restore a collapsed structure.
+
+This is a first deterministic failure model, not a force or stress solver. It does not yet calculate load distribution, bend individual members, create salvageable debris items, or simulate falling parts.
