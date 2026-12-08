@@ -3,8 +3,9 @@
 // object condition and component variants. Full regional generation is a later phase.
 
 import type { World } from '../types';
+import type { WorldObjectArchetype } from '../data/worldObjects';
 import { buildGarageStreet } from './garageStreet';
 
-export function generateWorld(seed: number): World {
-  return buildGarageStreet(seed);
+export function generateWorld(seed: number, modArchetypes: WorldObjectArchetype[] = []): World {
+  return buildGarageStreet(seed, modArchetypes);
 }
