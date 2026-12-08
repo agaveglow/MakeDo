@@ -5,9 +5,9 @@ import { MODULES, PARTS } from './data/modules';
 import { newCircuitBoard } from './data/electronics';
 import type { CircuitBoard, PartRef, RecoveredModule, GameState } from './types';
 
-export const SAVE_VERSION = 5;
-export const SAVE_KEY = 'makedo.save.v5';
-export const LEGACY_SAVE_KEYS = ['makedo.save.v4', 'makedo.save.v3'] as const;
+export const SAVE_VERSION = 6;
+export const SAVE_KEY = 'makedo.save.v6';
+export const LEGACY_SAVE_KEYS = ['makedo.save.v5', 'makedo.save.v4', 'makedo.save.v3'] as const;
 
 export interface SaveFile {
   version: typeof SAVE_VERSION;
@@ -50,6 +50,12 @@ function isRecoveredModule(value: unknown): value is RecoveredModule {
 }
 
 /** Validate the small, self-contained electronics project before loading it. */
+function isGeneratorState(value: unknown): value is GameState['generator'] {
+  if (!value || typeof value !== 'object') return false;
+  const generator = value as Partial<GameState['generator']>;
+  return typeof generator.running === 'boolean' && Number.isFinite(generator.fuelHours) && generator.fuelHours! >= 0 && generator.fuelHours! <= 100;
+}
+
 function isCircuitBoard(value: unknown): value is CircuitBoard {
   if (!value || typeof value !== 'object') return false;
   const board = value as Partial<CircuitBoard>;
@@ -93,7 +99,7 @@ export function parseSave(raw: string): SaveFile | undefined {
 
     const save = value as { version?: number; savedAt?: unknown; state?: unknown };
     const state = save.state;
-    if (![3, 4, SAVE_VERSION].includes(save.version ?? -1) || !state || typeof state !== 'object') return undefined;
+    if (![3, 4, 5, SAVE_VERSION].includes(save.version ?? -1) || !state || typeof state !== 'object') return undefined;
     if (typeof save.savedAt !== 'string') return undefined;
 
     const candidate = state as GameState;
@@ -106,12 +112,16 @@ export function parseSave(raw: string): SaveFile | undefined {
     if (!candidate.world.bounds || !candidate.world.spawn) return undefined;
     if (!candidate.player || !Number.isFinite(candidate.player.x) || !Number.isFinite(candidate.player.z)) return undefined;
     const inventory = candidate.player.inventory;
-    if (!inventory || !Number.isFinite(inventory.scrap) || inventory.scrap < 0 || !Number.isFinite(inventory.timber) || inventory.timber < 0 || !Number.isFinite(inventory.components) || inventory.components < 0 || !Array.isArray(inventory.parts)) return undefined;
+    if (save.version < 6) {
+      if (inventory) inventory.fuel = 0;
+      candidate.generator = { running: false, fuelHours: 0 };
+    }
+    if (!inventory || !Number.isFinite(inventory.scrap) || inventory.scrap < 0 || !Number.isFinite(inventory.timber) || inventory.timber < 0 || !Number.isFinite(inventory.components) || inventory.components < 0 || !Number.isFinite(inventory.fuel) || inventory.fuel < 0 || !Array.isArray(inventory.parts)) return undefined;
     if (!inventory.parts.every(isPartRef)) return undefined;
     // Version 3 predates recovered major modules; migrate it as an empty module bag.
     if (save.version === 3) inventory.modules = [];
-    if (save.version !== SAVE_VERSION) candidate.circuit = newCircuitBoard();
-    if (!isCircuitBoard(candidate.circuit)) return undefined;
+    if (save.version < 5) candidate.circuit = newCircuitBoard();
+    if (!isCircuitBoard(candidate.circuit) || !isGeneratorState(candidate.generator)) return undefined;
     if (!Array.isArray(inventory.modules) || !inventory.modules.every(isRecoveredModule)) return undefined;
     if (!Number.isFinite(candidate.clock)) return undefined;
 
