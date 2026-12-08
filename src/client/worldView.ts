@@ -259,6 +259,20 @@ export function highlightConstructionComponent(root: THREE.Object3D, componentId
 export function buildBlockVisual(b: Block): THREE.Object3D {
   const g = new THREE.Group(); g.position.set(b.x,b.y??0,b.z); g.rotation.order='YXZ'; g.rotation.y=b.rot??0; g.rotation.x=b.pitch??0;
   if(b.shape==='hill'){g.add(hill(b.w,b.h,b.d,b.color));return g;}
+  if (b.construction?.collapsed) {
+    const rubble = [
+      { w: b.w * 0.82, h: 0.12, d: Math.max(0.12, b.d * 0.34), x: -0.12, y: 0.02, z: -0.18, color: 'moor' as PaletteKey, rz: 0.08 },
+      { w: b.w * 0.68, h: 0.1, d: Math.max(0.12, b.d * 0.3), x: 0.18, y: 0.14, z: 0.16, color: 'sand' as PaletteKey, rz: -0.12 },
+      { w: b.w * 0.48, h: 0.14, d: Math.max(0.12, b.d * 0.4), x: -0.08, y: 0.24, z: 0.02, color: 'rust' as PaletteKey, rz: 0.2 },
+    ];
+    for (const piece of rubble) {
+      const mesh = box(piece.w, piece.h, piece.d, piece.color);
+      mesh.position.set(piece.x, piece.y, piece.z);
+      mesh.rotation.z = piece.rz;
+      g.add(mesh);
+    }
+    return g;
+  }
   if (!constructionPieceVisual(b, g)) g.add(box(b.w,b.h,b.d,b.color));
   if(b.roof==='gable'){const roof=gableRoof(b.w+0.5,Math.min(3,b.d*0.32),b.d+0.6,b.roofColor??'slate');roof.position.y=b.h;g.add(roof);
     const chimney=box(0.55,1.25,0.55,'slate');chimney.position.set(b.w/2-0.85,b.h+0.5,-b.d*0.18);g.add(chimney);
