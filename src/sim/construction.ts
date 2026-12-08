@@ -31,7 +31,7 @@ export function createConstructionBlock(id: string, kind: ConstructionPieceKind,
   return {
     id, x, z, y: 0, w: spec.width, h: spec.height, d: spec.depth,
     rot, color: spec.color, solid: kind !== 'timber-floor', roof: 'none',
-    construction: { kind, condition: 100, connections: [] },
+    construction: { kind, condition: 100, connections: [], supported: true },
   };
 }
 
@@ -92,17 +92,44 @@ function edgeDistance(a: Block, b: Block): number {
   return best;
 }
 
-/** Rebuild the physical attachment graph. Ground-contact pieces are the current foundations. */
+/** Rebuild physical attachments and propagate support from ground-contact foundations. */
 export function refreshConstructionConnections(blocks: Block[]): void {
   const built = blocks.filter((block) => constructionKindFromId(block.id));
+  const connections = new Map<string, string[]>();
   for (const block of built) {
-    const connections = built.filter((other) => other.id !== block.id &&
-      Math.min((block.y ?? 0) + block.h, (other.y ?? 0) + other.h) - Math.max(block.y ?? 0, other.y ?? 0) > 0.05 &&
-      edgeDistance(block, other) <= 0.24).map((other) => other.id);
+    const linked = built.filter((other) => {
+      if (other.id === block.id) return false;
+      const blockBottom = block.y ?? 0;
+      const otherBottom = other.y ?? 0;
+      const verticalOverlap = Math.min(blockBottom + block.h, otherBottom + other.h) -
+        Math.max(blockBottom, otherBottom);
+      const verticalGap = Math.max(otherBottom - (blockBottom + block.h), blockBottom - (otherBottom + other.h), 0);
+      const sideContact = verticalOverlap > 0.05 && edgeDistance(block, other) <= 0.24;
+      const stackedContact = verticalGap <= 0.16 && footprintsOverlap(block, other);
+      return sideContact || stackedContact;
+    }).map((other) => other.id).sort();
+    connections.set(block.id, linked);
+  }
+
+  const supported = new Set<string>();
+  const queue = built.filter((block) => (block.y ?? 0) <= 0.05).map((block) => block.id);
+  for (const id of queue) supported.add(id);
+  while (queue.length) {
+    const current = queue.shift()!;
+    for (const next of connections.get(current) ?? []) {
+      if (!supported.has(next)) {
+        supported.add(next);
+        queue.push(next);
+      }
+    }
+  }
+
+  for (const block of built) {
     block.construction = {
       kind: constructionKindFromId(block.id)!,
       condition: block.construction?.condition ?? 100,
-      connections: connections.sort(),
+      connections: connections.get(block.id) ?? [],
+      supported: supported.has(block.id),
     };
   }
 }
