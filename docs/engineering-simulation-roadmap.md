@@ -278,3 +278,7 @@ This is a first electrical vertical slice, not yet a general-purpose schematic e
 - GitHub Actions run #74 passed dependency installation, TypeScript checking and production bundling for the first complete electronics-bench implementation, including the circuit model, controls, save migration and 3D board view.
 - Follow-up changes add view-resource disposal, component terminal pins, stricter save validation and wear-sensitive electrical behaviour. Those final refinements have not yet received a new workflow result.
 - The CI workflow now includes `workflow_dispatch` so a fresh verification can be started manually from GitHub Actions.
+
+### Fuse protection and resistor tuning
+
+The initial circuit now includes a 50 mA fuse and an adjustable resistor. The player can cycle the resistor between 47 Ω, 470 Ω and 1 kΩ. A 47 Ω setting draws more than the fuse rating and blows the fuse during a test; the damaged fuse is visibly marked and can be replaced at the bench by spending one spare salvaged component. The 470 Ω setting produces a safe LED current in the current simplified DC model. Resistor value, fuse condition and wiring all persist in the v5 board save.
