@@ -3,7 +3,7 @@ import { createServer } from 'vite';
 
 const server = await createServer({ configFile: false, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
 try {
-  const { CONSTRUCTION_PIECES, checkConstructionPlacement, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction } =
+  const { CONSTRUCTION_PIECES, checkConstructionPlacement, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent } =
     await server.ssrLoadModule('/src/sim/construction.ts');
   const world = {
     bounds: { minX: -20, maxX: 20, minZ: -20, maxZ: 20 },
@@ -71,9 +71,21 @@ try {
   assert.equal(upper.construction?.supported, true);
   assert.equal(repairConstruction(base).reason, 'This component is already in good condition.');
 
+  // Subcomponents retain independent condition and their own repair material.
+  const detailedWall = createConstructionBlock('player-build:timber-wall:1:12', 'timber-wall', 12, 8, 0);
+  assert.deepEqual(detailedWall.construction?.components?.map(({ id, condition }) => [id, condition]), [
+    ['frame', 100], ['cladding', 100], ['fixings', 100],
+  ]);
+  assert.equal(damageConstruction(detailedWall, 60, 'fixings'), 40);
+  assert.equal(detailedWall.construction?.components?.find((part) => part.id === 'frame')?.condition, 100);
+  assert.equal(detailedWall.construction?.components?.find((part) => part.id === 'fixings')?.condition, 40);
+  assert.deepEqual(repairConstructionComponent(detailedWall, 'fixings'), { ok: true, material: 'scrap', condition: 65 });
+  assert.equal(repairConstructionComponent(detailedWall, 'missing').ok, false);
 
 
-  console.log('Construction tests passed: catalogue, rotated placement, boundaries, overlap, player clearance, attachment links, condition damage, repair, support propagation, floor collision and dismantle refunds.');
+
+
+  console.log('Construction tests passed: catalogue, rotated placement, boundaries, overlap, player clearance, attachment links, condition damage, subcomponent condition, material-specific repair, support propagation, floor collision and dismantle refunds.');
 } finally {
   await server.close();
 }
