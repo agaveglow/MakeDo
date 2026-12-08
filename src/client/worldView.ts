@@ -104,6 +104,23 @@ function blockObject(b: Block): THREE.Object3D {
     const accent=box(Math.min(b.w*0.72,5.5),0.12,0.12,'teal');accent.position.set(0,b.h-0.42,fz+0.015);g.add(accent);
     for(const side of [-1,1]){const panel=box(0.72,0.48,0.045,'gritstone');panel.position.set(side*Math.min(b.w*0.28,2.2),b.h*0.48,fz+0.02);g.add(panel);}
   }
+  // Small industrial props receive the same service-panel language as the larger machines.
+  if ((b.color === 'ink' || b.color === 'slate' || b.color === 'rust') &&
+      b.w >= 0.7 && b.w <= 3.5 && b.h >= 0.55 && b.h <= 2.2 && b.d >= 0.5 && b.d <= 2.5) {
+    const panelW = Math.min(0.38, b.w * 0.42);
+    const panelH = Math.min(0.28, b.h * 0.4);
+    const panel = box(panelW, panelH, 0.045, 'ink');
+    panel.position.set(0, b.h * 0.52, b.d / 2 + 0.025);
+    g.add(panel);
+    const stripe = box(panelW * 0.68, 0.035, 0.055, 'teal');
+    stripe.position.set(0, b.h * 0.52 + panelH * 0.22, b.d / 2 + 0.055);
+    g.add(stripe);
+    for (const side of [-1, 1]) {
+      const fastener = box(0.045, 0.045, 0.055, 'cream');
+      fastener.position.set(side * panelW * 0.38, b.h * 0.52 - panelH * 0.25, b.d / 2 + 0.06);
+      g.add(fastener);
+    }
+  }
   return g;
 }
 
