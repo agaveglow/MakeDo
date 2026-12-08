@@ -90,7 +90,7 @@ const world = {
   for (const kind of ['timber-wall', 'timber-floor', 'timber-post', 'scrap-panel']) {
     const piece = createConstructionBlock('player-build:' + kind + ':visual:1', kind, 0, 0, 0);
     const visual = buildBlockVisual(piece);
-    const renderedParts: string[] = [];
+    const renderedParts = [];
     visual.traverse((object) => {
       if (object.userData.constructionComponentId) renderedParts.push(object.userData.constructionComponentId);
     });
