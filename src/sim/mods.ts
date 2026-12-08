@@ -130,7 +130,8 @@ export function parseContentMod(raw: string): ModPackResult {
         (item.minVersion === undefined || (typeof item.minVersion === 'string' && VERSION.test(item.minVersion))))) {
     return { ok: false, error: 'The mod dependency list is invalid.' };
   }
-  if (!stringList(manifest.conflicts, 24, 64) || !manifest.conflicts.every((id) => MOD_ID.test(id))) {
+  const conflicts = manifest.conflicts;
+  if (!stringList(conflicts, 24, 64) || !conflicts.every((id) => MOD_ID.test(id))) {
     return { ok: false, error: 'The mod conflict list is invalid.' };
   }
   if (!onlyKeys(value.content, ['worldObjects']) || !Array.isArray(value.content.worldObjects) ||
