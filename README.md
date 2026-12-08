@@ -41,13 +41,13 @@ For testing in the browser console: `__makedo.sim.state` shows the game state, `
 
 Collect loose electronic components, then use the electronics bench in the yard:
 
-- **E** fits the next component: 12 V battery, toggle switch, 470 Ω resistor and indicator LED. Each costs one recovered component from the salvage stock.
+- **E** fits the next component: 12 V battery, toggle switch, 50 mA fuse, 470 Ω resistor and indicator LED. Each costs one recovered component from the salvage stock.
 - **Q** selects the source component; **G** selects the target component.
 - **H** connects the first free terminals on the selected pair. Press **H** again on the same pair to remove that wire.
 - **E** toggles the switch after the board is assembled.
 - **F** tests continuity, switch state, LED polarity, battery charge and current limiting.
 
-A complete working circuit is a closed loop from battery positive, through the switch, resistor and LED, back to battery negative. The circuit and its wiring persist in the v5 save.
+A complete working circuit is a closed loop from battery positive, through the switch, fuse, resistor and LED, back to battery negative. The circuit and its wiring persist in the v5 save.
 
 ### Wreck salvage
 
