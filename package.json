@@ -11,6 +11,7 @@
     "test:electronics": "node scripts/test-electronics.mjs",
     "test:item-creator": "node scripts/test-item-creator.mjs",
     "test:device-assembly": "node scripts/test-device-assembly.mjs",
+    "test:device-operation": "node scripts/test-device-operation.mjs",
     "test:component-diagnostics": "node scripts/test-component-diagnostics.mjs",
     "test:world-objects": "node scripts/test-world-objects.mjs",
     "test:save-slots": "node scripts/test-save-slots.mjs",
