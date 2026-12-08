@@ -869,3 +869,8 @@ Build capability evidence now also depends on topology: a recovered, fault-free 
 The workbench now supports one conservative service action for recovered components. A service operation consumes one unit of the player's generic workshop **components** stock, clears one explicitly supported contamination or minor mechanical fault, and restores up to 0.12 condition. Supported examples include corroded contacts, dirt/contamination, dry bearings or grease, loose contacts and intermittent contacts.
 
 This is intentionally not a universal repair button. Burnt traces, failed capacitors, broken structures, stripped gears, unknown faults and other unsupported failures remain unresolved and require specialist repair workflows. One operation clears only one supported fault, so a component with multiple faults must be inspected and serviced repeatedly. Service results and remaining stock persist through the existing world save.
+
+
+## Physical device assembly station
+
+The yard now has a dedicated device assembly workbench, separate from the vehicle service bench. Approach it and press **E** to open the assembly panel. This keeps device fabrication tied to a physical location rather than making it a universal menu action. The existing MENU shortcut remains available for convenience and recovery.
