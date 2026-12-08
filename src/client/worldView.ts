@@ -156,6 +156,7 @@ function constructionPieceVisual(block: Block, group: THREE.Group): boolean {
   const materialColor = (id: string, sound: PaletteKey, worn: PaletteKey = 'rust'): PaletteKey =>
     condition(id) < 40 ? worn : sound;
   const addPart = (id: string, w: number, h: number, d: number, x: number, y: number, z: number, color: PaletteKey) => {
+    if (!installed(id)) return null;
     const mesh = box(w, h, d, color);
     mesh.position.set(x, y, z);
     mesh.userData.constructionComponentId = id;
