@@ -662,7 +662,7 @@ async function start() {
   let constructionSelection = 0;
   let constructionRotation = 0;
   let inspectedConstructionId: string | null = null;
-  let inspectedConstructionComponents: { id: string; label: string; material: 'timber' | 'scrap'; condition: number }[] = [];
+  let inspectedConstructionComponents: { id: string; label: string; material: 'timber' | 'scrap'; condition: number; installed?: boolean }[] = [];
   let inspectedConstructionIndex = 0;
   function updateConstructionHighlight() {
     const visual = inspectedConstructionId ? constructionVisuals.get(inspectedConstructionId) : undefined;
@@ -675,7 +675,7 @@ async function start() {
   function renderConstructionInspection(message?: string) {
     const selected = inspectedConstructionComponents[inspectedConstructionIndex];
     const selectionLine = selected
-      ? '\nSelected: ' + selected.label + ' · ' + selected.condition + '% · repair: ' + selected.material
+      ? '\nSelected: ' + selected.label + (selected.installed === false ? ' · REMOVED · press J to replace' : ' · ' + selected.condition + '% · repair: ' + selected.material)
       : '';
     elConstructionFeedback.textContent = (message ?? '') + selectionLine;
   }
