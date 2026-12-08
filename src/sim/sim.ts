@@ -12,7 +12,7 @@ import { Physics, bodyYaw, initPhysics } from './physics';
 import type { Action, GameState, Hint, Place, SalvagePile, Station, Vehicle } from './types';
 import { generateWorld } from './world/generate';
 import { createSurveyTargets, HAND_SCANNER, performSurvey } from './survey';
-import { checkConstructionPlacement, CONSTRUCTION_PIECES, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent as repairConstructionSubcomponent, type ConstructionPieceKind } from './construction';
+import { checkConstructionPlacement, CONSTRUCTION_PIECES, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent as repairConstructionSubcomponent, removeConstructionComponent, replaceConstructionComponent, type ConstructionPieceKind } from './construction';
 
 export const RULES = {
   walkSpeed: 3.4, // m/s
@@ -170,6 +170,36 @@ export class Sim {
     return { ok: true as const, message: 'Dismantled ' + CONSTRUCTION_PIECES[kind].label + ' · recovered ' + refund.amount + ' ' + refund.material + '.', block: nearest.block };
   }
 
+  /** Remove the selected subcomponent and recover one unit of its material. */
+  removeConstructionSubcomponent(id: string, componentId: string) {
+    const block = this.state.world.blocks.find((candidate) => candidate.id === id && constructionKindFromId(candidate.id));
+    if (!block) return { ok: false as const, message: 'Player-built component not found.' };
+    const part = block.construction?.components?.find((candidate) => candidate.id === componentId);
+    if (!part) return { ok: false as const, message: 'Subcomponent not found.' };
+    const result = removeConstructionComponent(block, componentId);
+    if (!result.ok || !result.material) return { ok: false as const, message: result.reason ?? 'Removal unavailable.' };
+    this.state.player.inventory[result.material] += 1;
+    refreshConstructionConnections(this.state.world.blocks);
+    return { ok: true as const, message: 'Removed ' + part.label + ' · recovered 1 ' + result.material + '.' };
+  }
+
+  /** Replace a removed subcomponent, consuming one unit of its specified material. */
+  replaceConstructionSubcomponent(id: string, componentId: string) {
+    const block = this.state.world.blocks.find((candidate) => candidate.id === id && constructionKindFromId(candidate.id));
+    if (!block) return { ok: false as const, message: 'Player-built component not found.' };
+    const part = block.construction?.components?.find((candidate) => candidate.id === componentId);
+    if (!part) return { ok: false as const, message: 'Subcomponent not found.' };
+    if (part.installed !== false) return { ok: false as const, message: part.label + ' is already installed.' };
+    if (this.state.player.inventory[part.material] < 1) {
+      return { ok: false as const, message: 'Need 1 ' + part.material + ' to replace ' + part.label + '.' };
+    }
+    const result = replaceConstructionComponent(block, componentId);
+    if (!result.ok || !result.material) return { ok: false as const, message: result.reason ?? 'Replacement unavailable.' };
+    this.state.player.inventory[result.material] -= 1;
+    refreshConstructionConnections(this.state.world.blocks);
+    return { ok: true as const, message: 'Replaced ' + part.label + ' · used 1 ' + result.material + ' · condition restored to 100%.' };
+  }
+
   /** Inspect the nearest built piece and report its independent subcomponent condition. */
   inspectNearestConstruction(maxDistance = 5) {
     const player = this.state.player;
@@ -180,7 +210,7 @@ export class Sim {
     if (!nearest || nearest.distance > maxDistance) return { ok: false as const, message: 'No player-built piece is close enough to inspect.' };
     const block = nearest.block;
     const parts = block.construction?.components ?? [];
-    const lines = parts.map((part) => part.label + ': ' + part.condition + '% · repair material: ' + part.material);
+    const lines = parts.map((part) => part.label + ': ' + (part.installed === false ? 'REMOVED' : part.condition + '%') + ' · material: ' + part.material);
     const overall = block.construction?.condition ?? 100;
     return {
       ok: true as const,
