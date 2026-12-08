@@ -108,6 +108,12 @@ export interface ModuleRef {
 }
 
 /** A small part (battery, exhaust, brakes). */
+/** A recovered major module. Wheel index preserves which corner it came from. */
+export interface RecoveredModule {
+  ref: ModuleRef;
+  wheelIndex?: 0 | 1 | 2 | 3;
+}
+
 export interface PartRef {
   def: PartId;
   /** 0 (scrap) to 1 (like new). For brake pads this is how much pad is left. */
@@ -177,8 +183,10 @@ export interface Inventory {
   scrap: number;
   timber: number;
   components: number;
-  /** Recovered vehicle parts, ready to inspect and fit at a later workbench. */
+  /** Recovered small service parts, ready to fit at a workbench. */
   parts: PartRef[];
+  /** Recovered engines, gearboxes, body shells and wheels. */
+  modules: RecoveredModule[];
 }
 
 export interface World {
