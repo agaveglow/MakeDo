@@ -95,13 +95,26 @@ async function start() {
     // Storage can be disabled; fall back to the default seed.
   }
   if (bootStatus) bootStatus.textContent = 'Generating the edge of Graft…';
-  const sim = await Sim.create(savedState?.world.seed ?? (Number.isInteger(pendingSeed) && pendingSeed > 0 ? pendingSeed : SEED), savedState);
+  let initialModIds: string[] = [];
+  let initialModArchetypes: import('../sim/data/worldObjects').WorldObjectArchetype[] = [];
   if (!savedState) {
     try {
       const initialMods = getEnabledModLoadOrder(localStorage);
-      sim.state.world.modIds = initialMods.ok ? initialMods.packs.map((pack) => pack.manifest.id) : [];
-    } catch { sim.state.world.modIds = []; }
+      if (initialMods.ok) {
+        initialModIds = initialMods.packs.map((pack) => pack.manifest.id);
+        initialModArchetypes = initialMods.packs.flatMap((pack) => pack.content.worldObjects).slice(0, 12);
+      }
+    } catch {
+      initialModIds = [];
+      initialModArchetypes = [];
+    }
   }
+  const sim = await Sim.create(
+    savedState?.world.seed ?? (Number.isInteger(pendingSeed) && pendingSeed > 0 ? pendingSeed : SEED),
+    savedState,
+    initialModArchetypes,
+  );
+  if (!savedState) sim.state.world.modIds = initialModIds;
 
   const app = document.getElementById('app')!;
 
