@@ -6,6 +6,7 @@ import { MODULES, PARTS } from '../sim/data/modules';
 import { RULES, Sim, clockParts } from '../sim/sim';
 import { createSave, LEGACY_SAVE_KEYS, parseSave, SAVE_KEY } from '../sim/save';
 import { deleteSaveSlot, listSaveSlots, readSaveSlot, renameSaveSlot, writeSaveSlot } from '../sim/saveSlots';
+import { getEnabledModLoadOrder, installModPack, readModLibrary, removeModPack, setModEnabled } from '../sim/modLibrary';
 import type { GameState } from '../sim/types';
 import { compatibleInterfacePairs, connectAssemblyComponents, createDeviceAssembly, installRecoveredComponent, returnAssemblyComponent, toBuildInstance, validateDeviceAssembly, type DeviceAssembly } from '../sim/deviceAssembly';
 import { diagnoseAssembly } from '../sim/componentDiagnostics';
@@ -227,6 +228,12 @@ async function start() {
           <div class="radio-result" aria-live="polite">Add and connect a complete radio assembly to begin testing.</div>
         </section>
         <button class="assembly-reset" type="button">Clear draft</button>
+      </section>
+      <section class="mod-library">
+        <h3>Local mod library</h3>
+        <p class="menu-subtitle">Import validated JSON content packs. Mods are stored in this browser; enabling them currently manages dependencies only and does not yet add content to a world.</p>
+        <div class="mod-import-tools"><button class="mod-import" type="button">Import mod pack</button><input class="mod-import-file" type="file" accept=".json,application/json" hidden><span class="mod-library-status" aria-live="polite"></span></div>
+        <div class="mod-library-list"></div>
       </section>
       <div class="save-slots"></div>
     </div>
@@ -478,6 +485,52 @@ async function start() {
     }
   });
 
+  const modImportButton = q('.mod-import');
+  const modImportFile = q('.mod-import-file') as HTMLInputElement;
+  const modLibraryList = q('.mod-library-list');
+  const modLibraryStatus = q('.mod-library-status');
+  function refreshModLibrary(message = '') {
+    modLibraryList.replaceChildren();
+    modLibraryStatus.textContent = message;
+    const library = readModLibrary(localStorage);
+    if (!library.ok) { modLibraryStatus.textContent = library.error ?? 'Could not read the local mod library.'; return; }
+    const loadOrder = getEnabledModLoadOrder(localStorage);
+    if (!loadOrder.ok) modLibraryStatus.textContent = loadOrder.error;
+    else if (loadOrder.packs.length) modLibraryStatus.textContent = 'Enabled load order: ' + loadOrder.packs.map((pack) => pack.manifest.id).join(' → ') + '.';
+    else if (!message) modLibraryStatus.textContent = 'No mods installed. Imported packs stay local to this browser.';
+    if (!library.entries!.length) { const empty = document.createElement('p'); empty.className = 'empty-slots'; empty.textContent = 'No mod packs installed.'; modLibraryList.appendChild(empty); return; }
+    for (const entry of library.entries!) {
+      const pack = entry.pack, id = pack.manifest.id;
+      const row = document.createElement('div'); row.className = 'mod-entry';
+      const details = document.createElement('div'); details.className = 'mod-entry-details';
+      const title = document.createElement('strong'); title.textContent = pack.manifest.name + ' · ' + id;
+      const meta = document.createElement('small'); meta.textContent = 'By ' + pack.manifest.author + ' · v' + pack.manifest.version + ' · ' + pack.content.worldObjects.length + ' world-object definitions';
+      const description = document.createElement('span'); description.textContent = pack.manifest.description;
+      details.append(title, meta, description);
+      const actions = document.createElement('div'); actions.className = 'mod-entry-actions';
+      const toggle = document.createElement('input'); toggle.type = 'checkbox'; toggle.checked = library.enabledIds!.includes(id); toggle.setAttribute('aria-label', 'Enable ' + pack.manifest.name);
+      toggle.addEventListener('change', () => { const result = setModEnabled(localStorage, id, toggle.checked); if (!result.ok) window.alert(result.error ?? 'Could not change mod state.'); refreshModLibrary(); });
+      const toggleLabel = document.createElement('label'); toggleLabel.append(toggle, document.createTextNode(' Enabled'));
+      const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Uninstall';
+      remove.addEventListener('click', () => { if (!window.confirm('Uninstall ' + pack.manifest.name + '?')) return; const result = removeModPack(localStorage, id); if (!result.ok) window.alert(result.error ?? 'Could not uninstall mod.'); refreshModLibrary(); });
+      actions.append(toggleLabel, remove); row.append(details, actions); modLibraryList.appendChild(row);
+    }
+  }
+  modImportButton.addEventListener('click', () => modImportFile.click());
+  modImportFile.addEventListener('change', async () => {
+    const file = modImportFile.files?.[0]; modImportFile.value = ''; if (!file) return;
+    if (file.size > 2 * 1024 * 1024) { window.alert('Mod packs must be smaller than 2 MB.'); return; }
+    try {
+      const raw = await file.text();
+      const result = installModPack(localStorage, raw);
+      if (!result.ok && result.error?.includes('already installed')) {
+        const replace = window.confirm(result.error + '\nReplace the installed version? This is blocked if it breaks enabled dependencies.');
+        if (replace) { const updated = installModPack(localStorage, raw, true); if (!updated.ok) window.alert(updated.error ?? 'Could not replace mod pack.'); refreshModLibrary(updated.ok ? 'Mod pack updated.' : ''); return; }
+      } else if (!result.ok) window.alert(result.error ?? 'Could not install mod pack.');
+      refreshModLibrary(result.ok ? 'Mod pack installed.' : '');
+    } catch { window.alert('Could not read this mod file.'); }
+  });
+  refreshModLibrary();
   q('.menu-resume').addEventListener('click', closeWorldMenu);
   q('.menu-save').addEventListener('click', () => {
     const name = window.prompt('Name this save', sim.state.world.name || 'My world');
