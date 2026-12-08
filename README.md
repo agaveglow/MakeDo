@@ -20,9 +20,9 @@ Then open http://localhost:5173 in your browser. Click the page to start; use ME
 - **W A S D** walk, **Shift** run, **mouse** or **← →** look, **V** survey the local area, **Esc** opens world management (or frees the mouse when the menu is closed).
 - **E** opens/closes nearby componentised objects, collects one unit from a salvage pile, gets you in or out of the van, or uses a workshop station. Open an object, then press **F** to recover one component at a time. Inspection prompts reveal material, condition, faults and functional interfaces. The yard contains a portable radio, cordless drill, desktop computer and security camera. At the mechanical workbench, recovered vehicle parts and modules can be fitted or swapped. Driving: **W** accelerate, **S** brake then reverse, **A D** steer, **Space** handbrake.
 - Towing: back the van up to the front of a stranded rig (within 4.5 m), get out, stand by the van's back or the rig's front and press **R** to hook up the rope. **R** again unhooks it. Towing caps you at 27 mph and doubles fuel use.
-- `npm.cmd run check` checks the code for type errors; regression commands include `test:electronics`, `test:item-creator`, `test:world-objects`, `test:save-slots`, `test:regional-reconstruction` and `test:survey`; `npm.cmd run build` creates the production bundle.
+- `npm.cmd run check` checks the code for type errors; regression commands include `test:electronics`, `test:item-creator`, `test:world-objects`, `test:save-slots`, `test:regional-reconstruction` `test:device-assembly`, `test:component-diagnostics` and `test:survey`; `npm.cmd run build` creates the production bundle.
 - GitHub Actions runs both checks on pushes to the development branch and pull requests to `main`.
-- Saves use browser local storage on this device and browser. Clearing site data removes automatic and named saves; saves do not yet sync between devices. Save format v7 stores salvage, recovered components, survey history, the electronics circuit and generator state; v3–v6 saves migrate automatically.
+- Saves use browser local storage on this device and browser. Clearing site data removes automatic and named saves; saves do not yet sync between devices. Save format v8 stores salvage, recovered components, survey history, electronics, generator state and device assembly drafts; v3–v7 saves migrate automatically.
 
 ## Developer testing shortcut
 
@@ -47,7 +47,7 @@ Collect loose electronic components and fuel cans, then use the electronics benc
 - **E** toggles the selected switch, changes the selected resistor between 47 Ω, 470 Ω and 1 kΩ, or replaces a blown fuse (one spare component required).
 - **F** tests continuity, switch state, LED polarity, battery charge, current limiting and fuse protection.
 
-A complete working circuit is a closed loop from battery positive, through the switch, fuse, resistor and LED, back to battery negative. The circuit and its wiring persist in the v7 save.
+A complete working circuit is a closed loop from battery positive, through the switch, fuse, resistor and LED, back to battery negative. The circuit and its wiring persist in the v8 save.
 
 ### Generator and battery charging
 
@@ -60,7 +60,7 @@ See [the electronics and generator playtest checklist](docs/electronics-playtest
 
 ### Wreck salvage
 
-Stand beside a wreck and press **F** to recover one component at a time. Available wheels, engines, gearboxes and body shells are recovered before small service parts. Wheel recovery retains the original corner position. Batteries, exhaust sections, brake pads and calipers keep their condition data. Stripped wrecks retain their missing-component state in the v7 local save. At the workbench, fit or swap recovered modules and service parts onto your player-owned rig.
+Stand beside a wreck and press **F** to recover one component at a time. Available wheels, engines, gearboxes and body shells are recovered before small service parts. Wheel recovery retains the original corner position. Batteries, exhaust sections, brake pads and calipers keep their condition data. Stripped wrecks retain their missing-component state in the v8 local save. At the workbench, fit or swap recovered modules and service parts onto your player-owned rig.
 
 
 ### World management and surveying
@@ -69,3 +69,8 @@ Stand beside a wreck and press **F** to recover one component at a time. Availab
 - Use **MENU** to create a named save, load, duplicate, rename or delete a slot, or start a new seeded world. Named save slots are retained when starting a new world.
 - New seeds currently vary district dressing, object condition and component variants. The broad Graft landmark layout is still authored; full procedural towns and interiors are not implemented yet.
 - See [the 0.2 playtest route and acceptance checks](docs/playtest-milestone-0.2.md).
+
+
+### Recovered-component workbench
+
+Open **MENU → Open workbench** after recovering components. Add recovered parts to a named assembly draft, connect matching interface identifiers, run component diagnostics and validate structural readiness. Parts move out of loose inventory while installed in the draft; **Return to inventory** removes a part and its connections. Draft assemblies are part of the world save and persist in named save slots. Diagnostics are advisory; the prototype does not yet perform real electrical/mechanical operating tests or repairs.
