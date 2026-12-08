@@ -603,11 +603,14 @@ async function start() {
     return device?.deployedSwitch?.portCount??(device?.deployedCamera||device?.deployedRecorder?1:0);
   };
   const refreshNetworkPorts = (deviceSelect:HTMLSelectElement,portSelect:HTMLSelectElement) => {
-    const count=networkPortCount(deviceSelect.value),previous=Number(portSelect.value)||1;
+    const count=networkPortCount(deviceSelect.value),previous=Number(portSelect.value)||1,deviceId=deviceSelect.value;
+    const links=sim.state.world.networkLinks??[];
+    const occupied=(port:number)=>links.some(link=>(link.a.deviceId===deviceId&&link.a.port===port)||(link.b.deviceId===deviceId&&link.b.port===port));
     portSelect.replaceChildren();
-    for(let port=1;port<=count;port++){const option=document.createElement('option');option.value=String(port);option.textContent='Port '+port;portSelect.appendChild(option);}
-    portSelect.value=String(Math.min(Math.max(1,previous),Math.max(1,count)));
-    portSelect.disabled=count===0;
+    for(let port=1;port<=count;port++){const used=occupied(port),option=document.createElement('option');option.value=String(port);option.textContent='Port '+port+(used?' · CONNECTED':' · FREE');option.disabled=used;portSelect.appendChild(option);}
+    const preferred=!occupied(previous)?previous:Array.from({length:count},(_,index)=>index+1).find(port=>!occupied(port));
+    if(preferred)portSelect.value=String(preferred);
+    portSelect.disabled=count===0||!Array.from({length:count},(_,index)=>index+1).some(port=>!occupied(port));
   };
   function refreshNetworkManagement(message='') {
     const devices=sim.state.world.objects.filter(object=>!object.dismantled&&(object.deployedSwitch||object.deployedRecorder||object.deployedCamera));
@@ -624,7 +627,7 @@ async function start() {
     for(const link of sim.state.world.networkLinks??[]){
       const row=document.createElement('div');row.className='network-link-row';
       const a=sim.state.world.objects.find(object=>object.id===link.a.deviceId),b=sim.state.world.objects.find(object=>object.id===link.b.deviceId);
-      const label=document.createElement('span');label.textContent=(a?.name??link.a.deviceId)+' P'+link.a.port+' ↔ '+(b?.name??link.b.deviceId)+' P'+link.b.port+' · '+link.lengthMetres+' m · '+Math.round(link.condition*100)+'%';
+      const label=document.createElement('span');label.textContent=(a?.name??link.a.deviceId)+' P'+link.a.port+' ↔ '+(b?.name??link.b.deviceId)+' P'+link.b.port+' · '+link.lengthMetres+' m · '+(link.condition<0.2?'LINK FAULT':Math.round(link.condition*100)+'% HEALTHY');
       const remove=document.createElement('button');remove.type='button';remove.textContent='Unplug';
       remove.addEventListener('click',()=>{const ok=sim.disconnectNetworkCable(link.id);refreshNetworkCableVisuals();refreshNetworkManagement(ok?'Patch lead recovered.':'Could not unplug this lead.');});
       row.append(label,remove);networkLinksList.appendChild(row);
