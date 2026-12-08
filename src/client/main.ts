@@ -197,6 +197,9 @@ async function start() {
     if (input.pressed('interact')) sim.send({ type: 'interact' });
     if (input.pressed('inspect')) sim.send({ type: 'inspect' });
     if (input.pressed('tow')) sim.send({ type: 'tow' });
+    if (input.pressed('circuitSource')) sim.send({ type: 'circuitSource' });
+    if (input.pressed('circuitTarget')) sim.send({ type: 'circuitTarget' });
+    if (input.pressed('circuitConnect')) sim.send({ type: 'circuitConnect' });
     input.endFrame();
 
     // Run the sim in fixed steps so it behaves the same on any machine.
