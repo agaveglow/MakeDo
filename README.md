@@ -48,7 +48,7 @@ Named worlds can also be exported as portable JSON save files and imported into 
 
 ### Mobile browser playtest
 
-The client now includes a touch-first control layer on coarse-pointer devices: a virtual movement joystick, drag-to-look camera input, and buttons for interaction, inspection, survey, running, towing, handbrake and construction (piece cycling, rotation, placement, repair, part selection and dismantling). The same simulation action map is used by keyboard and touch. The existing MENU button opens the pause/world-management panel; the simulation stops while that panel is open. This is an early mobile control pass and still needs testing on a physical phone, especially vehicle steering, touch layout and smaller screens. It is not yet an installable PWA and saves remain local to the browser/device.
+The client now includes a touch-first control layer on coarse-pointer devices: a virtual movement joystick, drag-to-look camera input, and buttons for interaction, inspection, survey, running, towing, handbrake, radio tuning/volume, CCTV history/camera cycling and construction (piece cycling, rotation, placement, repair, part selection and dismantling). The same simulation action map is used by keyboard and touch. The existing MENU button opens the pause/world-management panel; the simulation stops while that panel is open. This is an early mobile control pass and still needs testing on a physical phone, especially vehicle steering, touch layout and smaller screens. It is not yet an installable PWA and saves remain local to the browser/device.
 
 ### Electronics bench
 
@@ -73,7 +73,7 @@ See [the electronics and generator playtest checklist](docs/electronics-playtest
 
 ### Recovered-component workbench
 
-Use the dedicated physical device assembly workbench in the yard (press **E** nearby), or open it from the menu, to create multiple named device assembly drafts. Move recovered parts from inventory into a build, connect compatible interfaces, run component diagnostics, return parts to inventory, and validate structural readiness. Assembly drafts are included in automatic and named saves. The starter radio components support a complete connected structural assembly. The workbench now includes a live receiver test with FM tuning and volume controls, using seeded transmitters, distance-based signal strength and building attenuation. It uses a clearly labelled 12 V workshop supply; fitted-battery drain, physical deployment and audible playback remain outstanding.
+Use the dedicated physical device assembly workbench in the yard (press **E** nearby), or open it from the menu, to create multiple named device assembly drafts. Move recovered parts from inventory into a build, connect compatible interfaces, run component diagnostics, return parts to inventory, and validate structural readiness. Assembly drafts are included in automatic and named saves. The starter radio components support a complete connected structural assembly. The workbench includes a live receiver test with FM tuning and volume controls, using seeded transmitters, distance-based signal strength and building attenuation. A validated assembly can be deployed as a physical battery-powered radio; its operating state, tuning and remaining charge persist. Audible playback remains outstanding.
 
 See [the 0.4 functional devices milestone](docs/milestone-0.4-functional-devices.md) for the implementation sequence and acceptance criteria.
 
@@ -90,7 +90,7 @@ Collect timber and scrap from salvage piles before building. Dismantling returns
 
 ### Wreck salvage
 
-Stand beside a wreck and press **F** to recover one component at a time. Available wheels, engines, gearboxes and body shells are recovered before small service parts. Wheel recovery retains the original corner position. Batteries, exhaust sections, brake pads and calipers keep their condition data. Stripped wrecks retain their missing-component state in the v8 local save. At the workbench, fit or swap recovered modules and service parts onto your player-owned rig.
+Stand beside a wreck and press **F** to recover one component at a time. Available wheels, engines, gearboxes and body shells are recovered before small service parts. Wheel recovery retains the original corner position. Batteries, exhaust sections, brake pads and calipers keep their condition data. Stripped wrecks retain their missing-component state in the current v10 local save. At the workbench, fit or swap recovered modules and service parts onto your player-owned rig.
 
 ### World management and surveying
 
@@ -101,4 +101,4 @@ Stand beside a wreck and press **F** to recover one component at a time. Availab
 
 ### Recovered-component workbench
 
-Open **MENU → Open workbench** after recovering components. Add recovered parts to a named assembly draft, connect matching interface identifiers, run component diagnostics and validate structural readiness. Parts move out of loose inventory while installed in the draft; **Return to inventory** removes a part and its connections. Draft assemblies are part of the world save and persist in named save slots. Diagnostics are advisory. The live radio receiver test is available from the workbench; it does not yet create a physical radio in the world.
+Open **MENU → Open workbench** after recovering components. Add recovered parts to a named assembly draft, connect matching interface identifiers, run component diagnostics and validate structural readiness. Parts move out of loose inventory while installed in the draft; **Return to inventory** removes a part and its connections. Draft assemblies are part of the world save and persist in named save slots. Diagnostics are advisory. The live radio receiver test is available from the workbench, and a validated build can be deployed as a physical radio in the world.
