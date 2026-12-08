@@ -134,9 +134,10 @@ export function parseContentMod(raw: string): ModPackResult {
   if (!stringList(conflicts, 24, 64) || !conflicts.every((id) => MOD_ID.test(id))) {
     return { ok: false, error: 'The mod conflict list is invalid.' };
   }
+  const modId = manifest.id as string;
   if (!onlyKeys(value.content, ['worldObjects']) || !Array.isArray(value.content.worldObjects) ||
       value.content.worldObjects.length > 40 ||
-      !value.content.worldObjects.every((item) => validateArchetype(item, manifest.id))) {
+      !value.content.worldObjects.every((item) => validateArchetype(item, modId))) {
     return { ok: false, error: 'The mod content is invalid. Only namespaced world-object archetypes are currently supported.' };
   }
   const worldObjects = value.content.worldObjects as WorldObjectArchetype[];
