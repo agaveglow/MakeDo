@@ -134,7 +134,8 @@ Catch-up work:
 - [ ] Check deterministic generation, world bounds, object placement, collision and save migration in both presets.
 
 ### C1 — Bring the old world up to the current systems
-- [x] Add a recoverable network recorder and powered eight-port switch to Moorland, alongside its existing camera and patch-lead salvage.\n- [ ] Bring remaining salvage, service and exploration opportunities into closer parity between maps.
+- [x] Add a recoverable network recorder and powered eight-port switch to Moorland, alongside its existing camera and patch-lead salvage.
+- [ ] Bring remaining salvage, service and exploration opportunities into closer parity between maps.
 - [ ] Add a more substantial explorable district to both presets.
 - [ ] Add meaningful interior/exploration spaces and landmark navigation.
 - [ ] Ensure salvage and component ecosystems support the full set of current devices.
@@ -148,7 +149,8 @@ Catch-up work:
 - [ ] Add a first configurable automation/device workflow.
 
 ### C3 — Give the world people and purpose
-- [x] Add a small authored conversation layer to named NPCs on both starter maps.\n- [ ] Implement persistent NPC schedules, movement and service interactions.
+- [x] Add a small authored conversation layer to named NPCs on both starter maps.
+- [ ] Implement persistent NPC schedules, movement and service interactions.
 - [ ] Implement the first customer job lifecycle and a basic economy.
 - [ ] Add a parts supplier/market interaction and a working rival/other workshop presence.
 - [ ] Add a small objective/tutorial sequence that teaches the game's core loops.
