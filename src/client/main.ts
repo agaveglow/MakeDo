@@ -1575,7 +1575,7 @@ async function start() {
       if(!source||!device||!device.powered||device.state!=='online')monitoredCameraId=null;
       else{
         feedCamera.position.set(source.x,source.y,source.z);
-        const horizontal=12*Math.cos(device.pitch);feedCamera.lookAt(source.x+Math.sin(device.yaw)*horizontal,source.y+Math.sin(device.pitch)*12,source.z+Math.cos(device.yaw)*horizontal);
+        const pitch=device.pitch??-0.08,horizontal=12*Math.cos(pitch);feedCamera.lookAt(source.x+Math.sin(device.yaw)*horizontal,source.y+Math.sin(pitch)*12,source.z+Math.cos(device.yaw)*horizontal);
         activeCamera=feedCamera;
         const detections=device.detectedTargets.length?device.detectedTargets.join(', '):'NO MOTION IN VIEW';
         cameraFeedLabel.textContent='LIVE CCTV · '+source.name+' · '+detections+' · O / CCTV TO EXIT';

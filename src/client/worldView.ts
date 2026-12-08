@@ -127,7 +127,7 @@ function worldObjectVisual(instance: WorldObjectInstance): THREE.Group {
         new THREE.ShapeGeometry(coverage, 32),
         new THREE.MeshBasicMaterial({ color: PALETTE.teal, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false }),
       );
-      sector.rotation.x = Math.PI / 2 - instance.deployedCamera.pitch;
+      sector.rotation.x = Math.PI / 2 - (instance.deployedCamera.pitch ?? -0.08);
       sector.position.set(0, -instance.y + 0.035, 0);
       sector.userData.cameraCoverage = true;
       sector.visible = false;

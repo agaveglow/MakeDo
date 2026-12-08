@@ -103,7 +103,7 @@ function isWorldObject(value: unknown): value is WorldObjectInstance {
     ((object.deployedCamera === undefined || (() => {
       const c = object.deployedCamera;
       return !!c && Number.isFinite(c.yaw) && Math.abs(c.yaw) <= Math.PI * 100 &&
-        Number.isFinite(c.pitch) && c.pitch >= -0.7 && c.pitch <= 0.5 &&
+        (c.pitch === undefined || (Number.isFinite(c.pitch) && c.pitch >= -0.7 && c.pitch <= 0.5)) &&
         typeof c.powered === 'boolean' && !!c.battery && typeof c.battery.def === 'string' &&
         Object.prototype.hasOwnProperty.call(PARTS, c.battery.def) &&
         PARTS[c.battery.def as keyof typeof PARTS].slot === 'battery' &&

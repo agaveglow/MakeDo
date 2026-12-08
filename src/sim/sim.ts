@@ -193,7 +193,7 @@ export class Sim {
     if(!camera||!camera.powered)return false;
     const yaw=camera.yaw+yawDelta;
     camera.yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));
-    camera.pitch=Math.max(-0.7,Math.min(0.5,camera.pitch+pitchDelta));
+    camera.pitch=Math.max(-0.7,Math.min(0.5,(camera.pitch??-0.08)+pitchDelta));
     return true;
   }
 
@@ -202,7 +202,7 @@ export class Sim {
       if(!c.powered){c.state='offline';c.detectedTargets=[];c.detectionCount=0;continue;}
       const a:DeviceAssembly={id:object.id,name:object.name,components:object.components,connections:c.connections,tests:[]},targets=[{id:'player',label:'Player',x:this.state.player.x,z:this.state.player.z},...this.state.world.npcs.map(n=>({id:n.id,label:n.name,x:n.x,z:n.z}))],supplied=c.battery.charge>0.001&&c.battery.condition>=0.2;
       const occluders=this.state.world.blocks.filter(b=>b.solid!==false&&b.shape!=='hill'&&b.h>=1).map(b=>({x:b.x,z:b.z,width:b.w,depth:b.d,rotation:b.rot??0,baseY:b.y??0,height:b.h}));
-      const result=simulateSecurityCamera(a,{x:object.x,z:object.z,y:object.y,yaw:c.yaw,pitch:c.pitch,targets,occluders,rangeMetres:c.rangeMetres,fieldOfViewDegrees:c.fieldOfViewDegrees}),load=applyBatteryLoad({id:object.id+':battery',kind:'battery',condition:c.battery.condition,charge:c.battery.charge},supplied&&result.state==='online'?0.8:0.1,hours);
+      const result=simulateSecurityCamera(a,{x:object.x,z:object.z,y:object.y,yaw:c.yaw,pitch:c.pitch??-0.08,targets,occluders,rangeMetres:c.rangeMetres,fieldOfViewDegrees:c.fieldOfViewDegrees}),load=applyBatteryLoad({id:object.id+':battery',kind:'battery',condition:c.battery.condition,charge:c.battery.charge},supplied&&result.state==='online'?0.8:0.1,hours);
       c.battery.charge=load.remainingCharge;c.state=supplied?result.state:'offline';c.detectedTargets=supplied?result.detectedTargets:[];c.detectionCount=c.detectedTargets.length;
     }
   }
