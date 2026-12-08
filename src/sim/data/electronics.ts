@@ -1,4 +1,4 @@
-import type { CircuitBoard, CircuitComponent, CircuitConnection, CircuitTestResult } from '../types';
+import type { CircuitBoard, CircuitConnection, CircuitTestResult } from '../types';
 
 export const CIRCUIT_COMPONENTS = {
   battery: { name: '12 V battery', cost: 1, voltage: 12 },
