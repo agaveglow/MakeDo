@@ -38,7 +38,7 @@ Dismantling returns 60% of the material cost, rounded down with a minimum refund
 ## Known limitations / next steps
 
 - Placement is currently projected a fixed distance in front of the player. A wireframe ghost shows the target piece in teal when valid and rust when blocked; cursor/raycast placement is next.
-- The overlap test is deliberately conservative and uses a simple footprint-radius check rather than full oriented-box SAT.
+- Placement now uses a separating-axis test against rotated footprints, so rotated pieces are checked by their actual shape.
 - No support, load, attachment, fastener, weld, wiring or pipe simulation yet.
 - Pieces are catalogue-level blocks; the next step is to add sections and individual part identities beneath each constructed object.
 - Construction does not yet have multiplayer authority or synchronisation.
@@ -51,7 +51,11 @@ Dismantling returns 60% of the material cost, rounded down with a minimum refund
 - [x] Dismantling removes the nearest player-built piece and refunds resources.
 - [x] Constructed pieces are part of the saved world block list.
 - [x] Runtime collision is added/removed for solid pieces.
-- [ ] Full rotated footprint collision validation.
+- [x] Full rotated footprint collision validation.
 - [x] Visual placement preview with valid/invalid state.
-- [ ] Structural support and attachment graph.
-- [ ] Section/part hierarchy and per-part condition.
+- [x] Structural attachment graph and support propagation from ground-contact foundations.
+- [ ] Section/part hierarchy and per-part condition (built blocks now carry a persistent 0–100 condition field as groundwork).
+
+## Structural engineering follow-on
+
+Each player-built block now stores a condition value, a list of physical connections and a support state. The attachment graph is rebuilt when a piece is placed or dismantled and when a saved world is loaded. Side-by-side pieces connect when their edges are within 0.24 m and their vertical spans overlap; stacked pieces connect when their footprints overlap and their vertical gap is at most 0.16 m. Support propagates from pieces whose base touches ground. Elevated pieces without a connection path to a foundation are marked unsupported. This is a first deterministic structural model; load ratings, material-specific strength, stress, weathering and collapse simulation are not implemented yet.
