@@ -84,3 +84,14 @@ The first structural-core rules are explicit: timber-wall frame, timber-floor jo
 A player-built piece that loses structural support begins accumulating unsupported time. If it remains unsupported for three simulated seconds, it collapses: its solid collision body is removed, the world visual becomes a low debris pile, and it no longer transmits support. Regaining support before the threshold resets its instability timer. The timer and collapsed state are saved with the construction metadata, so loading a world does not silently restore a collapsed structure.
 
 This is a first deterministic failure model, not a force or stress solver. It does not yet calculate load distribution, bend individual members, create salvageable debris items, or simulate falling parts.
+
+## Component-level physical collision
+
+Player-built structures no longer use one solid rectangular collision body for every part. Their Rapier bodies are assembled from the currently installed logical members, and the walking collision map uses the same member profiles.
+
+- Timber walls have separate collision members for the frame and cladding. Removing cladding opens the wall face while the frame remains; removing the frame and cladding removes the wall's remaining solid collision.
+- Timber posts collide through the installed support post, not the decorative base fixing.
+- Scrap panels collide through the installed sheet and mounting rails.
+- Floors remain non-blocking for ground-plane movement.
+
+Replacing a component rebuilds both collision representations immediately. These are still simplified member volumes, not deformable or falling rigid bodies; a structure collapses through the existing support-loss timer rather than simulating individual beams falling.
