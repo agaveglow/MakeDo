@@ -53,14 +53,14 @@ function isRecoveredModule(value: unknown): value is RecoveredModule {
 function isCircuitBoard(value: unknown): value is CircuitBoard {
   if (!value || typeof value !== 'object') return false;
   const board = value as Partial<CircuitBoard>;
-  if (!Array.isArray(board.components) || board.components.length > 4 || !Array.isArray(board.connections) || board.connections.length > 4) return false;
+  if (!Array.isArray(board.components) || board.components.length > 5 || !Array.isArray(board.connections) || board.connections.length > 5) return false;
   if (!Number.isInteger(board.sourceIndex) || !Number.isInteger(board.targetIndex)) return false;
   if (board.components.length && (board.sourceIndex! < 0 || board.sourceIndex! >= board.components.length || board.targetIndex! < 0 || board.targetIndex! >= board.components.length)) return false;
   const ids = new Set<string>();
   const kinds = new Set<string>();
   for (const part of board.components) {
     if (!part || typeof part.id !== 'string' || ids.has(part.id)) return false;
-    if (!['battery', 'switch', 'resistor', 'led'].includes(part.kind) || kinds.has(part.kind)) return false;
+    if (!['battery', 'switch', 'fuse', 'resistor', 'led'].includes(part.kind) || kinds.has(part.kind)) return false;
     kinds.add(part.kind);
     if (!Number.isFinite(part.condition) || part.condition < 0 || part.condition > 1) return false;
     if (part.closed !== undefined && typeof part.closed !== 'boolean') return false;
