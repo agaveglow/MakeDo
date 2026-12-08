@@ -62,6 +62,8 @@ jobs:
         run: npm run test:mod-library
       - name: Test regional reconstruction planning
         run: npm run test:regional-reconstruction
+      - name: Test deterministic world map presets
+        run: npm run test:world-maps
       - name: Test survey instrument
         run: npm run test:survey
       - name: Build production bundle
