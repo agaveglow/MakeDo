@@ -6,13 +6,16 @@ MakeDo currently offers two starter presets. Both use the same simulation, inven
 
 - The original authored stone market town.
 - Includes the market, café, parts shop, rival garage, player yard and wreck field.
-- Includes named NPCs Ada, Ray, Nell, Wilf and Tomasz, each with an initial authored conversation.\n- Best for the current town-and-settlement gameplay loop.
+- Includes named NPCs Ada, Ray, Nell, Wilf and Tomasz, each with an initial authored conversation.
+- Best for the current town-and-settlement gameplay loop.
 
 ## Moorland Service Depot
 
 - An isolated service depot on open moorland.
 - Includes a damaged workshop shell, external work area, old relay compound, abandoned vehicle yard and access road.
-- Uses the same starting box-van, wreck recovery, workshop stations and salvage systems.\n- Includes a recoverable network video recorder, a powered eight-port wireless-bridge switch, a nearby camera, Ethernet cable salvage, a relay technician and a depot mechanic.\n- The relay compound provides a small CCTV/networking scenario distinct from the Graft yard.
+- Uses the same starting box-van, wreck recovery, workshop stations and salvage systems.
+- Includes a recoverable network video recorder, a powered eight-port wireless-bridge switch, a nearby camera, Ethernet cable salvage, a relay technician and a depot mechanic.
+- The relay compound provides a small CCTV/networking scenario distinct from the Graft yard.
 
 ## Seed behaviour
 
