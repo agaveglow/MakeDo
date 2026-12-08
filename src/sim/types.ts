@@ -223,6 +223,8 @@ export interface CircuitComponent {
   id: string;
   kind: CircuitComponentKind;
   condition: number;
+  /** Battery state of charge, 0 to 1. */
+  charge?: number;
   /** A switch starts open; toggling it controls continuity. */
   closed?: boolean;
 }
