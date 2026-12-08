@@ -187,7 +187,7 @@ const world = {
   const strippedWallCollision = constructionCollisionParts(detailedWall);
   assert.ok(!strippedWallCollision.some((part) => part.componentId === 'cladding'), 'removed cladding must no longer collide');
   assert.ok(strippedWallCollision.some((part) => part.componentId === 'frame'), 'the remaining frame should still collide');
-  assert.equal(buildStaticColliders({ blocks: [detailedWall], stations: [] }).length, strippedWallCollision.length, 'stripping cladding should immediately open the walking collision profile');
+  assert.equal(buildStaticColliders({ blocks: [detailedWall], stations: [] }).length, strippedWallCollision.filter((part) => part.y - part.h / 2 <= 1.8).length, 'stripping cladding should immediately update the walking collision profile below head height');
   removeConstructionComponent(detailedWall, 'frame');
   assert.equal(constructionCollisionParts(detailedWall).length, 0, 'removing the frame and cladding should leave no solid wall members');
   replaceConstructionComponent(detailedWall, 'frame');
