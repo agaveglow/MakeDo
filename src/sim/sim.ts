@@ -11,6 +11,7 @@ import { advanceGenerator } from './data/generator';
 import { Physics, bodyYaw, initPhysics } from './physics';
 import type { Action, GameState, Hint, Place, SalvagePile, Station, Vehicle } from './types';
 import { generateWorld } from './world/generate';
+import { createSurveyTargets, HAND_SCANNER, performSurvey } from './survey';
 
 export const RULES = {
   walkSpeed: 3.4, // m/s
@@ -68,6 +69,7 @@ export class Sim {
   private drive: DriveInput = { throttle: 0, steer: 0, handbrake: false };
   private wantInteract = false;
   private wantInspect = false;
+  private wantSurvey = false;
   private wantTow = false;
   private wantCircuitSource = false;
   private wantCircuitTarget = false;
@@ -96,6 +98,7 @@ export class Sim {
     this.state.player.inventory.recoveredComponents ??= [];
     this.state.circuit ??= newCircuitBoard();
     this.state.generator ??= { running: false, fuelHours: 0 };
+    this.state.surveys ??= [];
     this.statics = buildStaticColliders(world);
     this.physics = new Physics(world, this.statics, RULES.dt);
     // Recreate the physics joint as well as the saved tow-link data.
@@ -136,6 +139,9 @@ export class Sim {
       case 'inspect':
         this.wantInspect = true;
         break;
+      case 'survey':
+        this.wantSurvey = true;
+        break;
       case 'tow':
         this.wantTow = true;
         break;
@@ -168,6 +174,10 @@ export class Sim {
     if (this.wantInspect) {
       this.wantInspect = false;
       this.stripWreckPart();
+    }
+    if (this.wantSurvey) {
+      this.wantSurvey = false;
+      this.runLocalSurvey();
     }
     if (this.wantTow) {
       this.wantTow = false;
@@ -210,6 +220,22 @@ export class Sim {
     }
   }
 
+  /** Run a local scan and retain the latest 20 records in the save state. */
+  private runLocalSurvey() {
+    if (this.state.player.inVehicle) return;
+    const sequence = this.state.surveys.length + 1;
+    const record = performSurvey({
+      id: `scan-${Math.floor(this.state.clock * 60)}-${sequence}`,
+      instrumentId: HAND_SCANNER.id,
+      centre: { x: this.state.player.x, z: this.state.player.z },
+      radius: HAND_SCANNER.range,
+      resolution: 2,
+      gameTime: this.state.clock,
+    }, HAND_SCANNER, createSurveyTargets(this.state.world));
+    if (record.diagnostics.length) return;
+    this.state.surveys.push(record);
+    if (this.state.surveys.length > 20) this.state.surveys.splice(0, this.state.surveys.length - 20);
+  }
   // ── Walking ───────────────────────────────────────────────
   private walk(dt: number) {
     const s = this.state;
