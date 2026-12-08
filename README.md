@@ -1,7 +1,8 @@
-# MakeDo (prototype 0.3: workshop, salvage, survey and device assembly)
+# MakeDo — development prototype (0.4 engineering and functional devices)
 
-You start in an empty yard on the edge of Graft with a dead box-van rig and a wreck field behind it.
-You can explore Graft, recover vehicle parts and componentised gadgets, inspect materials and faults, survey nearby structures, build an electronics circuit, run a generator and manage multiple saved worlds. The authored Graft landmarks remain in place, while seeded district dressing and object condition vary between new worlds.
+MakeDo is a first-person survival-crafting and engineering sandbox built around vehicle repair, salvage, construction, electronics, improvised devices and eventually running a workshop business. The current prototype has a playable authored Graft yard/street and a separate Moorland Service Depot preset. It includes modular vehicle repair and driving, physical salvage, construction, electronics and generator simulation, recovered-component assembly, deployable radios and security devices, CCTV networking, surveying, regional reconstruction planning, save slots and data-only mods.
+
+**Development status:** the engineering/device layer has advanced faster than the surrounding world, NPCs, economy, missions and survival progression. The next milestone is a whole-project catch-up pass, not a declared playtest-ready release. See the [whole-project review and catch-up plan](docs/whole-project-review-and-catch-up-plan.md) before treating any historical milestone checklist as current.
 
 ## Run it
 
@@ -22,7 +23,12 @@ Then open http://localhost:5173 in your browser. Click the page to start; use ME
 - Towing: back the van up to the front of a stranded rig (within 4.5 m), get out, stand by the van's back or the rig's front and press **R** to hook up the rope. **R** again unhooks it. Towing caps you at 27 mph and doubles fuel use.
 - `npm.cmd run check` checks the code for type errors; regression commands include `test:electronics`, `test:item-creator`, `test:world-objects`, `test:save-slots`, `test:regional-reconstruction`, `test:device-assembly`, `test:device-operation`, `test:assembly-bench`, `test:component-diagnostics`, `test:component-repair`, `test:survey` and `test:construction`; `npm.cmd run build` creates the production bundle.
 - GitHub Actions runs both checks on pushes to the development branch and pull requests to `main`.
-- Saves use browser local storage on this device and browser. Clearing site data removes automatic and named saves; saves do not yet sync between devices. Save format v8 stores salvage, recovered components, survey history, electronics, generator state and device assembly drafts; v3–v7 saves migrate automatically.
+- Saves use browser local storage on this device and browser. Clearing site data removes automatic and named saves; saves do not yet sync between devices. Save format v10 stores salvage, recovered components, survey history, electronics, generator state, device assemblies, deployed-device state and physical network cable links; legacy v3–v9 saves migrate automatically.
+
+## Current project review
+
+- [Whole-project review and catch-up plan](docs/whole-project-review-and-catch-up-plan.md) — authoritative assessment of implemented systems, limitations and priorities before the next major playtest.
+- [0.4 major playtest checklist](docs/playtest-0.4.md) — a test route, not a declaration that the project is ready for release or playtesting.
 
 ## Developer testing shortcut
 
@@ -54,7 +60,7 @@ Collect loose electronic components and fuel cans, then use the electronics benc
 - **E** toggles the selected switch, changes the selected resistor between 47 Ω, 470 Ω and 1 kΩ, or replaces a blown fuse (one spare component required).
 - **F** tests continuity, switch state, LED polarity, battery charge, current limiting and fuse protection.
 
-A complete working circuit is a closed loop from battery positive, through the switch, fuse, resistor and LED, back to battery negative. The circuit and its wiring persist in the v8 save.
+A complete working circuit is a closed loop from battery positive, through the switch, fuse, resistor and LED, back to battery negative. The circuit and its wiring persist in the current world save.
 
 ### Generator and battery charging
 
@@ -67,7 +73,7 @@ See [the electronics and generator playtest checklist](docs/electronics-playtest
 
 ### Recovered-component workbench
 
-Use the dedicated physical device assembly workbench in the yard (press **E** nearby), or open it from the menu, to create multiple named device assembly drafts. Move recovered parts from inventory into a build, connect compatible interfaces, run component diagnostics, return parts to inventory, and validate structural readiness. Assembly drafts are included in v8 automatic and named saves. The starter radio components support a complete connected structural assembly. The workbench now includes a live receiver test with FM tuning and volume controls, using seeded transmitters, distance-based signal strength and building attenuation. It uses a clearly labelled 12 V workshop supply; fitted-battery drain, physical deployment and audible playback remain outstanding.
+Use the dedicated physical device assembly workbench in the yard (press **E** nearby), or open it from the menu, to create multiple named device assembly drafts. Move recovered parts from inventory into a build, connect compatible interfaces, run component diagnostics, return parts to inventory, and validate structural readiness. Assembly drafts are included in automatic and named saves. The starter radio components support a complete connected structural assembly. The workbench now includes a live receiver test with FM tuning and volume controls, using seeded transmitters, distance-based signal strength and building attenuation. It uses a clearly labelled 12 V workshop supply; fitted-battery drain, physical deployment and audible playback remain outstanding.
 
 See [the 0.4 functional devices milestone](docs/milestone-0.4-functional-devices.md) for the implementation sequence and acceptance criteria.
 
@@ -90,7 +96,7 @@ Stand beside a wreck and press **F** to recover one component at a time. Availab
 
 - Press **V** while on foot to scan a 24 m local radius. The HUD shows nearby terrain, structures, stations, objects, vehicles and salvage, including scan confidence and available component material families.
 - Use **MENU** to create a named save, load, duplicate, rename or delete a slot, or start a new seeded world. Named save slots are retained when starting a new world.
-- New seeds currently vary district dressing, object condition and component variants. The broad Graft landmark layout is still authored; full procedural towns and interiors are not implemented yet.
+- New seeds currently vary district dressing, object condition and component variants. The two map presets are authored layouts. Seeds vary district dressing and object/component condition; full procedural towns, road networks and interiors are not implemented yet.
 - See [the 0.3 playtest route and acceptance checks](docs/playtest-milestone-0.3.md).
 
 ### Recovered-component workbench
