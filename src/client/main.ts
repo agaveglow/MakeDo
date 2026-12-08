@@ -1608,9 +1608,12 @@ async function start() {
         activeCamera=feedCamera;
         const detections=device.detectedTargets.length?device.detectedTargets.join(', '):'NO MOTION IN VIEW';
         const remote=monitoredRecorderId?sim.state.world.objects.find(o=>o.id===monitoredRecorderId):undefined;
+        const meshCameras=remote?sim.recorderCameras(remote.id):[];
+        const relayed=!!remote&&Math.hypot(source.x-remote.x,source.z-remote.z)>(remote.deployedRecorder?.networkRangeMetres??0);
         const eventHistory=remote?.deployedRecorder?.recordings?.filter(event=>event.cameraId===source.id)??device.recordings??[];
         const recordingCount=remote?.deployedRecorder?.recordings?.length??device.recordings?.length??0;
-        cameraFeedLabel.textContent=(remote?'REMOTE CCTV · '+remote.name+' → ':'LIVE CCTV · ')+source.name+' · '+Math.round(device.fieldOfViewDegrees)+'° · REC '+recordingCount+' · '+detections+' · DRAG PAN/TILT · SCROLL ZOOM · Y HISTORY · '+(remote?'PAGEDOWN NEXT · ':'')+'O EXIT';
+        const meshStatus=remote?' · MESH '+meshCameras.length+' NODES · '+(relayed?'RELAYED LINK':'DIRECT LINK'):'';
+        cameraFeedLabel.textContent=(remote?'REMOTE CCTV · '+remote.name+' → ':'LIVE CCTV · ')+source.name+meshStatus+' · '+Math.round(device.fieldOfViewDegrees)+'° · REC '+recordingCount+' · '+detections+' · DRAG PAN/TILT · SCROLL ZOOM · Y HISTORY · '+(remote?'PAGEDOWN NEXT · ':'')+'O EXIT';
         const history=eventHistory.slice(-6).reverse();
         cameraHistoryPanel.textContent='RECENT MOTION EVENTS\\n'+(history.length?history.map(event=>{const day=Math.floor(event.timeHours/24)+1,hour=Math.floor(event.timeHours%24),minute=Math.floor((event.timeHours%1)*60);return 'D'+day+' '+String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+'  '+event.targets.join(', ');}).join('\\n'):'No events recorded');
       }
