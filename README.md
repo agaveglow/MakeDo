@@ -63,6 +63,17 @@ Use the dedicated physical device assembly workbench in the yard (press **E** ne
 
 See [the 0.4 functional devices milestone](docs/milestone-0.4-functional-devices.md) for the implementation sequence and acceptance criteria.
 
+### Player construction (first playable slice)
+
+Press **B** on foot to enter build mode. Select a piece with **1–4**, rotate it with **Z/C**, place it in front of you with **P**, and dismantle the nearest player-built piece with **X**. Placement snaps to a half-metre grid and checks world bounds, nearby structures, vehicles and player clearance.
+
+- **1** Timber wall — 3 timber
+- **2** Timber floor — 4 timber
+- **3** Timber support post — 1 timber
+- **4** Salvaged metal panel — 3 scrap
+
+Collect timber and scrap from salvage piles before building. Dismantling returns 60% of the original cost (rounded down, with a minimum of one unit). Constructed pieces are saved as world blocks and have walking/vehicle collision where appropriate. This is the first construction slice: structural support rules, attachment points, freeform micro-parts, and visual snapping previews are still to come.
+
 ### Wreck salvage
 
 Stand beside a wreck and press **F** to recover one component at a time. Available wheels, engines, gearboxes and body shells are recovered before small service parts. Wheel recovery retains the original corner position. Batteries, exhaust sections, brake pads and calipers keep their condition data. Stripped wrecks retain their missing-component state in the v8 local save. At the workbench, fit or swap recovered modules and service parts onto your player-owned rig.
