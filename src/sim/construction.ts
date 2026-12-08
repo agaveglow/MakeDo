@@ -128,7 +128,7 @@ export function constructionCollisionParts(block: Block): ConstructionCollisionP
   const add = (componentId: string, x: number, y: number, z: number, w: number, h: number, d: number) => {
     if (installed(componentId)) parts.push({ componentId, x, y, z, w, h, d });
   };
-  const hw = block.w / 2, hd = block.d / 2;
+  const hw = block.w / 2;
   switch (kind) {
     case 'timber-wall': {
       // Cladding boards are individually collidable; the frame remains as narrow members when boards are stripped.
@@ -237,14 +237,14 @@ export function refreshConstructionConnections(blocks: Block[]): void {
       });
       const jointCondition = Math.min(...memberConditions);
       const jointId = [block.id, other.id].sort().join('<->');
-      const jointData = (selfId: string, otherId: string, members: Array<{ local: string; remote: string }>): ConstructionJoint => ({
+      const jointData = (otherId: string, members: Array<{ local: string; remote: string }>): ConstructionJoint => ({
         id: jointId, otherId, type, condition: jointCondition,
         strength: Math.round(baseStrength * jointCondition / 100),
         loadBearing: Math.round(baseStrength * jointCondition / 100) >= minimumLoadBearingStrength,
         contact, members,
       });
-      joints.get(block.id)!.push(jointData(block.id, other.id, pairs.map(([local, remote]) => ({ local, remote }))));
-      joints.get(other.id)!.push(jointData(other.id, block.id, pairs.map(([local, remote]) => ({ local: remote, remote: local }))));
+      joints.get(block.id)!.push(jointData(other.id, pairs.map(([local, remote]) => ({ local, remote }))));
+      joints.get(other.id)!.push(jointData(block.id, pairs.map(([local, remote]) => ({ local: remote, remote: local }))));
       const left = memberConnections.get(block.id)!;
       const right = memberConnections.get(other.id)!;
       for (const [leftId, rightId] of pairs) {
