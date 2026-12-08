@@ -55,6 +55,7 @@ function isCircuitBoard(value: unknown): value is CircuitBoard {
   const board = value as Partial<CircuitBoard>;
   if (!Array.isArray(board.components) || !Array.isArray(board.connections)) return false;
   if (!Number.isInteger(board.sourceIndex) || !Number.isInteger(board.targetIndex)) return false;
+  if (board.components.length && (board.sourceIndex! < 0 || board.sourceIndex! >= board.components.length || board.targetIndex! < 0 || board.targetIndex! >= board.components.length)) return false;
   const ids = new Set<string>();
   for (const part of board.components) {
     if (!part || typeof part.id !== 'string' || ids.has(part.id)) return false;
