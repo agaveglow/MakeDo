@@ -89,6 +89,26 @@ export function setModEnabled(storage: Pick<Storage, 'getItem' | 'setItem'>, id:
   }
 }
 
+/** Restore the exact mod set recorded by a world, validating all packs and dependencies first. */
+export function setEnabledModSet(storage: Pick<Storage, 'getItem' | 'setItem'>, requestedIds: string[]): ModLibraryResult {
+  const current = readModLibrary(storage);
+  if (!current.ok) return current;
+  if (!Array.isArray(requestedIds) || requestedIds.length > 64 ||
+      !requestedIds.every((id) => typeof id === 'string') ||
+      new Set(requestedIds).size !== requestedIds.length) {
+    return { ok: false, error: 'The world contains an invalid mod dependency list.' };
+  }
+  const validation = resolveModLoadOrder(current.entries.map((entry) => entry.pack), requestedIds);
+  if (!validation.ok) return { ok: false, error: validation.error };
+  const enabledIds = validation.packs.map((pack) => pack.manifest.id);
+  try {
+    storage.setItem(ENABLED_MODS_KEY, JSON.stringify(enabledIds));
+    return { ok: true, entries: current.entries, enabledIds };
+  } catch {
+    return { ok: false, error: 'The required mod set could not be saved to browser storage.' };
+  }
+}
+
 /** Uninstall only when no currently enabled pack depends on the removed pack. */
 export function removeModPack(storage: Pick<Storage, 'getItem' | 'setItem'>, id: string): ModLibraryResult {
   const current = readModLibrary(storage);
