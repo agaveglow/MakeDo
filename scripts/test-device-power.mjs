@@ -20,7 +20,7 @@ try {
 
   const degraded = applyBatteryLoad({ ...battery, condition: 0.5 }, 10, 1);
   assert.equal(degraded.deliveredWh, 10);
-  assert.equal(degraded.remainingCharge, (42 - 10) / DEVICE_BATTERY_CAPACITY_WH);
+  assert.equal(degraded.remainingCharge, 1 - 10 / 42);
 
   const noTime = applyBatteryLoad(battery, 10, 0);
   assert.equal(noTime.supplied, true);
