@@ -58,6 +58,8 @@ const PROBLEM_TEXT: Record<RigProblem, string> = {
 };
 
 async function start() {
+  const bootScreen = document.getElementById('boot-screen');
+  const bootStatus = bootScreen?.querySelector('.boot-status');
   // Make sure the sign font is ready before signs are painted.
   try {
     await Promise.race([
@@ -68,6 +70,7 @@ async function start() {
     // Fall back to the default font.
   }
 
+  if (bootStatus) bootStatus.textContent = 'Loading saved worlds…';
   let savedState: GameState | undefined;
   try {
     const current = localStorage.getItem(SAVE_KEY);
@@ -89,6 +92,7 @@ async function start() {
   } catch {
     // Storage can be disabled; fall back to the default seed.
   }
+  if (bootStatus) bootStatus.textContent = 'Generating the edge of Graft…';
   const sim = await Sim.create(savedState?.world.seed ?? (Number.isInteger(pendingSeed) && pendingSeed > 0 ? pendingSeed : SEED), savedState);
   const app = document.getElementById('app')!;
 
@@ -108,6 +112,7 @@ async function start() {
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
+  if (bootStatus) bootStatus.textContent = 'Building the world…';
   const view = buildWorldView(sim.state.world);
   const constructionVisuals = new Map<string, THREE.Object3D>();
   for (const child of view.root.children) {
@@ -246,6 +251,8 @@ async function start() {
     </div>
   `;
   document.body.appendChild(hud);
+  bootScreen?.classList.add('boot-complete');
+  window.setTimeout(() => bootScreen?.remove(), 260);
   const q = (sel: string) => hud.querySelector(sel) as HTMLElement;
   const elDay = q('.day');
   const elTime = q('.time');
