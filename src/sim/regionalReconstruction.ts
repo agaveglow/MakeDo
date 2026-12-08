@@ -225,9 +225,9 @@ export function regenerateRegionalTerrain(world: World, request: RegionalTerrain
 
   const inside = (x: number, z: number) => Math.hypot(x - request.centre.x, z - request.centre.z) <= request.radius;
   const replaced = world.ground.filter((ground) =>
-    ground.id.startsWith(REGIONAL_GROUND_PREFIX) &&
     ground.regionalProvenance === 'generated' &&
-    inside(ground.x, ground.z));
+    (ground.id.startsWith(`${REGIONAL_GROUND_PREFIX}${request.id}:`) ||
+      (ground.id.startsWith(REGIONAL_GROUND_PREFIX) && inside(ground.x, ground.z))));
   const retained = world.ground.filter((ground) => !replaced.some((item) => item.id === ground.id));
   const rng = createRng((world.seed ^ request.seed ^ 0x5245474e) >>> 0);
   const minX = Math.floor((request.centre.x - request.radius) / REGIONAL_CELL_SIZE);
