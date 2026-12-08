@@ -201,7 +201,7 @@ async function start() {
 
   function refreshSaveSlots() {
     elSaveSlots.replaceChildren();
-    let slots;
+    let slots: ReturnType<typeof listSaveSlots>;
     try { slots = listSaveSlots(localStorage); }
     catch {
       const unavailable = document.createElement('p');
