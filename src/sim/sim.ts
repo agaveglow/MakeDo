@@ -290,8 +290,10 @@ export class Sim {
       // Brakes stop you; they never push you backwards.
       vF = braking && Math.sign(nextF) !== Math.sign(vF) ? 0 : nextF;
 
-      // Tyre grip: kill most of the sideways slide each step (less on the handbrake).
-      vR *= 1 - (handbrake ? m.grip * 0.35 : m.grip);
+      // Axle grip now comes from each tyre's condition and fit. A weak front axle
+      // washes wide; a weak rear axle is less stable under steering and braking.
+      const lateralGrip = handbrake ? m.grip * 0.35 : m.grip;
+      vR *= 1 - lateralGrip;
 
       // Fuel: about one can per 15 minutes with your foot down.
       if (hasFuel && Math.abs(throttleIn) > 0.01 && !handbrake) {
@@ -300,8 +302,11 @@ export class Sim {
     }
 
     // Bicycle-model turning. Less lock at speed so it stays steady on the A-road.
-    const lock = v.steer * m.maxSteer / (1 + Math.abs(vF) / 9);
-    const yawRate = (-vF * Math.tan(lock)) / m.wheelbase;
+    const speedSteer = v.steer * m.maxSteer / (1 + Math.abs(vF) / 9);
+    const axleBalance = Math.max(0.72, Math.min(1.28, Math.sqrt(m.frontGrip / Math.max(0.15, m.rearGrip))));
+    const frontAuthority = Math.max(0.58, Math.min(1, m.frontGrip / 0.82));
+    const lock = speedSteer * frontAuthority;
+    const yawRate = ((-vF * Math.tan(lock)) / m.wheelbase) * axleBalance;
     const av = body.angvel().y;
     body.setAngvel({ x: 0, y: av + (yawRate - av) * load.steerHold, z: 0 }, true);
     body.setLinvel({ x: fx * vF + rx * vR, y: 0, z: fz * vF + rz * vR }, true);
