@@ -16,12 +16,13 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5173 in your browser and click the page to start.
+Then open http://localhost:5173 in your browser and click the page to start. Progress is saved in this browser automatically every 10 seconds and when the page is closed; reopening the game restores the saved world.
 
 - **W A S D** walk, **Shift** run, **mouse** or **← →** look, **Esc** frees the mouse.
 - **E** next to your van gets you in (and out). Driving: **W** accelerate, **S** brake then reverse, **A D** steer, **Space** handbrake.
 - Towing: back the van up to the front of a stranded rig (within 4.5 m), get out, stand by the van's back or the rig's front and press **R** to hook up the rope. **R** again unhooks it. Towing caps you at 27 mph and doubles fuel use.
 - `npm run check` checks the code for type errors.
+- Browser saves use local storage on this device and browser. Clearing site data removes the save; saves do not yet sync between devices.
 
 ## Testing shortcut
 
