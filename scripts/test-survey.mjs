@@ -48,7 +48,7 @@ try {
   assert.ok(sim.state.surveys[0].findings.some((finding) => finding.label === 'Security camera' && finding.materials.length > 0), 'scan should reveal identifiable object and material details when in range');
   const saved = createSave(sim.state, '2026-12-08T16:00:00.000Z');
   const restored = parseSave(JSON.stringify(saved));
-  assert.equal(SAVE_VERSION, 9);
+  assert.equal(SAVE_VERSION, 10);
   assert.equal(restored.state.surveys.length, 1, 'survey history should survive save parsing');
   assert.equal(restored.state.surveys[0].instrumentId, HAND_SCANNER.id);
   const legacyV8 = JSON.parse(JSON.stringify(saved));
