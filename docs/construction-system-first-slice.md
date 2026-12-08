@@ -135,3 +135,11 @@ Joint strength is now part of the support calculation, not just inspection data.
 The rating is the joint's base gameplay value scaled by the weakest connected member condition. For example, a resting joint has a base rating of 35; at 50% condition its rating rounds to 18 and it cannot carry support. Repairing the fastener/member condition can raise the joint above the threshold and restore support. Inspection labels each joint as load-bearing or below the load threshold.
 
 This is a deterministic gameplay threshold, not a real structural load calculation. It does not yet account for the number of floors, mass, wind, bending moments, or forces acting on a connection.
+
+## Accumulated load and joint overload
+
+The support graph now builds a deterministic support forest from ground-contact assemblies and accumulates abstract load points from the upper branches down towards the ground. Current gameplay weights are 2 points for a timber wall, 3 for a timber floor, 1 for a timber post and 1 for a scrap panel.
+
+Each joint compares the load carried by its dependent branch with its condition-adjusted strength rating. When demand exceeds capacity, the joint is marked overloaded and the dependent branch loses support; descendants of that branch also become unsupported. Removing excess construction or repairing the connection can restore the support path on the next graph refresh.
+
+The inspection readout now shows capacity, load demand and overload state. These are gameplay units, not kilograms, newtons or certified structural capacities. The current solver uses a deterministic spanning forest and does not yet model alternate load sharing between multiple supports, bending, wind, impact forces or material-specific stress.
