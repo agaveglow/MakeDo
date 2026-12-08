@@ -66,95 +66,72 @@ export function buildWorldView(world: World): WorldView {
 }
 
 function salvageObject(pile: SalvagePile): THREE.Group {
-  const g = new THREE.Group();
-  g.position.set(pile.x, 0, pile.z);
-  const material = pile.kind === 'timber' ? 'moor' : pile.kind === 'components' ? 'teal' : 'rust';
-  const count = Math.min(5, pile.amount);
-  for (let i = 0; i < count; i++) {
-    const piece = box(pile.kind === 'timber' ? 0.75 : 0.42, 0.22, pile.kind === 'timber' ? 0.18 : 0.42, material);
-    piece.position.set((i % 3 - 1) * 0.28, 0.12 + Math.floor(i / 3) * 0.2, (i % 2) * 0.22 - 0.1);
-    piece.rotation.y = (i * 0.71) % Math.PI;
-    g.add(piece);
+  const g = new THREE.Group(); g.position.set(pile.x, 0, pile.z);
+  for (let i = 0; i < Math.min(6, pile.amount); i++) {
+    const x = (i % 3 - 1) * 0.34, z = (Math.floor(i / 3) - 0.5) * 0.38, y = 0.12 + Math.floor(i / 3) * 0.18;
+    if (pile.kind === 'scrap') {
+      const plate = box(0.48, 0.14, 0.62, i % 2 ? 'slate' : 'rust'); plate.rotation.y = i * 0.63; plate.position.set(x,y,z); g.add(plate);
+      const rib = box(0.06,0.16,0.48,'gritstone'); rib.position.set(x+0.12,y+0.08,z); g.add(rib);
+    } else if (pile.kind === 'components') {
+      const casework = box(0.38,0.22,0.34,i%2?'slate':'ink'); casework.position.set(x,y,z); g.add(casework);
+      const board = box(0.24,0.035,0.2,'sage'); board.position.set(x,y+0.13,z); g.add(board);
+      for(const dx of [-0.07,0.07]) { const chip=box(0.055,0.045,0.055,'teal'); chip.position.set(x+dx,y+0.17,z); g.add(chip); }
+    } else {
+      const timber=box(0.78,0.16,0.2,i%2?'moor':'sand'); timber.rotation.y=i*0.12; timber.position.set(x,y,z); g.add(timber);
+      const end=box(0.12,0.18,0.22,'rust'); end.position.set(x-0.27,y,z); g.add(end);
+    }
   }
+  const tag=box(0.16,0.26,0.06,pile.kind==='components'?'teal':pile.kind==='scrap'?'terracotta':'sage'); tag.position.set(0.66,0.13,-0.28); g.add(tag);
   return g;
 }
 
 function blockObject(b: Block): THREE.Object3D {
-  const g = new THREE.Group();
-  g.position.set(b.x, b.y ?? 0, b.z);
-  g.rotation.order = 'YXZ';
-  g.rotation.y = b.rot ?? 0;
-  g.rotation.x = b.pitch ?? 0;
-  if (b.shape === 'hill') {
-    g.add(hill(b.w, b.h, b.d, b.color));
-    return g;
-  }
-  g.add(box(b.w, b.h, b.d, b.color));
-  if (b.roof === 'gable') {
-    const roof = gableRoof(b.w + 0.5, Math.min(3, b.d * 0.32), b.d + 0.6, b.roofColor ?? 'slate');
-    roof.position.y = b.h;
-    g.add(roof);
-    // Chimney stack.
-    const ch = box(0.8, 1.6, 0.8, b.color);
-    ch.position.set(b.w / 2 - 0.9, b.h + 0.6, 0);
-    g.add(ch);
-  } else if (b.roof === 'flat') {
-    const lip = box(b.w + 0.3, 0.3, b.d + 0.3, b.roofColor ?? 'slate');
-    lip.position.y = b.h;
-    g.add(lip);
+  const g = new THREE.Group(); g.position.set(b.x,b.y??0,b.z); g.rotation.order='YXZ'; g.rotation.y=b.rot??0; g.rotation.x=b.pitch??0;
+  if(b.shape==='hill'){g.add(hill(b.w,b.h,b.d,b.color));return g;}
+  g.add(box(b.w,b.h,b.d,b.color));
+  if(b.roof==='gable'){const roof=gableRoof(b.w+0.5,Math.min(3,b.d*0.32),b.d+0.6,b.roofColor??'slate');roof.position.y=b.h;g.add(roof);
+    const chimney=box(0.55,1.25,0.55,'slate');chimney.position.set(b.w/2-0.85,b.h+0.5,-b.d*0.18);g.add(chimney);
+  } else if(b.roof==='flat'){const lip=box(b.w+0.3,0.3,b.d+0.3,b.roofColor??'slate');lip.position.y=b.h;g.add(lip);}
+  if(b.roof&&b.roof!=='none'&&b.w>4&&b.h>2){
+    const fz=b.d/2+0.035;
+    for(const side of [-1,1]){const pier=box(0.18,b.h*0.88,0.16,'slate');pier.position.set(side*(b.w/2-0.16),b.h*0.44,fz);g.add(pier);}
+    const plinth=box(b.w+0.12,0.18,b.d+0.12,'slate');plinth.position.y=0.08;g.add(plinth);
+    const accent=box(Math.min(b.w*0.72,5.5),0.12,0.12,'teal');accent.position.set(0,b.h-0.42,fz+0.015);g.add(accent);
+    for(const side of [-1,1]){const panel=box(0.72,0.48,0.045,'gritstone');panel.position.set(side*Math.min(b.w*0.28,2.2),b.h*0.48,fz+0.02);g.add(panel);}
   }
   return g;
 }
 
 function stationObject(s: Station): THREE.Object3D {
-  const g = new THREE.Group();
-  g.position.set(s.x, 0, s.z);
-  g.rotation.y = s.rot;
-  const add = (m: THREE.Object3D, x: number, y: number, z: number) => {
-    m.position.set(x, y, z);
-    g.add(m);
-  };
-  switch (s.kind) {
+  const g=new THREE.Group();g.position.set(s.x,0,s.z);g.rotation.y=s.rot;
+  const add=(m:THREE.Object3D,x:number,y:number,z:number)=>{m.position.set(x,y,z);g.add(m);};
+  switch(s.kind){
     case 'lift':
-      for (const side of [-1, 1]) {
-        add(box(0.45, 3.6, 0.45, 'teal'), side * 1.7, 0, 0);
-        add(box(0.8, 0.08, 0.8, 'slate'), side * 1.7, 0, 0);
-        // Swing arms, folded along the car's length.
-        add(box(0.18, 0.14, 1.6, 'terracotta'), side * 1.35, 0.35, 0.8);
-        add(box(0.18, 0.14, 1.6, 'terracotta'), side * 1.35, 0.35, -0.8);
-      }
-      add(box(3.85, 0.25, 0.3, 'teal'), 0, 3.6, 0); // top beam
-      add(box(0.3, 0.3, 0.3, 'sand'), 1.7, 1.2, 0.3); // control box
-      break;
+      for(const side of [-1,1]){add(box(0.48,3.6,0.52,'slate'),side*1.7,0,0);add(box(0.72,0.12,0.78,'ink'),side*1.7,0,0);add(box(0.16,2.9,0.12,'teal'),side*1.7,0.35,0.28);add(box(0.18,0.14,1.6,'terracotta'),side*1.35,0.35,0.8);add(box(0.18,0.14,1.6,'terracotta'),side*1.35,0.35,-0.8);}
+      add(box(3.85,0.25,0.38,'slate'),0,3.6,0);add(box(0.3,0.34,0.3,'ink'),1.7,1.2,0.3);add(box(0.16,0.12,0.05,'teal'),1.7,1.25,0.47);break;
     case 'workbench':
-      add(box(2.6, 0.85, 0.75, 'slate'), 0, 0, 0);
-      add(box(2.7, 0.08, 0.85, 'sand'), 0, 0.85, 0);
-      add(box(0.35, 0.25, 0.3, 'ink'), -0.9, 0.93, 0); // vice
-      break;
+      add(box(2.75,0.78,0.86,'slate'),0,0,0);add(box(2.85,0.12,0.96,'gritstone'),0,0.78,0);
+      for(const x of [-1.15,1.15]){add(box(0.1,0.78,0.86,'ink'),x,0,0);add(box(0.08,0.045,0.08,'cream'),x,0.88,-0.34);add(box(0.08,0.045,0.08,'cream'),x,0.88,0.34);}
+      add(box(0.38,0.24,0.34,'ink'),-0.9,0.9,0);add(box(0.08,0.34,0.08,'slate'),-0.9,1.08,0);add(box(0.48,0.08,0.12,'terracotta'),-0.9,1.25,0);
+      add(box(0.62,0.035,0.42,'teal'),0.72,0.87,-0.12);for(const x of [0.55,0.72,0.89])add(box(0.035,0.035,0.24,'ink'),x,0.91,-0.12);break;
+    case 'trolleyJack': {
+      add(box(0.62,0.14,1.15,'slate'),0,0.14,0);add(box(0.38,0.2,0.5,'terracotta'),0,0.28,-0.12);add(box(0.08,0.9,0.08,'ink'),0,0.7,0.55);add(box(0.08,0.08,0.08,'cream'),0,1.14,0.55);
+      for(const x of [-0.28,0.28])for(const z of [-0.42,0.42]){const w=outlined(new THREE.CylinderGeometry(0.1,0.1,0.08,8),'ink');w.rotation.z=Math.PI/2;add(w,x,0.1,z);}break;
+    }
+    case 'generator':
+      add(box(1.25,0.82,0.82,'slate'),0,0.42,0);add(box(1.08,0.12,0.68,'ink'),0,0.88,0);add(box(0.72,0.46,0.06,'ink'),0,0.46,0.43);
+      for(let i=0;i<4;i++)add(box(0.055,0.34,0.07,'teal'),-0.25+i*0.17,0.46,0.48);add(box(0.28,0.16,0.08,'terracotta'),0.42,0.42,0.48);add(box(0.18,0.08,0.18,'cream'),-0.42,0.96,-0.18);add(box(0.05,0.05,0.42,'ink'),0,0.12,-0.56);break;
     case 'toolWall': {
-      add(box(2.6, 1.3, 0.06, 'sage'), 0, 1.15, 0);
-      // Tool silhouettes.
-      const tools: [number, number, number, number][] = [
-        [-1.0, 1.5, 0.08, 0.6], [-0.75, 1.55, 0.08, 0.5], [-0.5, 1.45, 0.1, 0.7],
-        [-0.1, 1.6, 0.5, 0.08], [-0.1, 1.35, 0.6, 0.08], [0.45, 1.4, 0.12, 0.65],
-        [0.75, 1.5, 0.22, 0.22], [1.0, 1.45, 0.1, 0.55],
-      ];
-      for (const [x, y, w, h] of tools) add(box(w, h, 0.05, 'ink'), x, y, 0.06);
-      break;
+      add(box(2.7,1.45,0.1,'slate'),0,1.18,0);add(box(2.55,1.3,0.08,'ink'),0,1.18,0.08);
+      const tools:[number,number,number,number,PaletteKey][]=[[-1,1.45,0.07,0.62,'cream'],[-0.73,1.45,0.07,0.48,'terracotta'],[-0.43,1.43,0.12,0.72,'cream'],[-0.08,1.53,0.48,0.08,'teal'],[-0.08,1.29,0.56,0.08,'cream'],[0.43,1.43,0.12,0.68,'terracotta'],[0.76,1.43,0.2,0.22,'teal'],[1.05,1.45,0.08,0.58,'cream']];
+      for(const [x,y,w,h,color] of tools)add(box(w,h,0.08,color),x,y,0.16);add(box(2.45,0.12,0.22,'ink'),0,0.45,0.18);break;
     }
     case 'partsShelf':
-      for (const x of [-1.05, 1.05]) add(box(0.08, 2.2, 0.6, 'slate'), x, 0, 0);
-      for (const y of [0.3, 1.0, 1.7]) {
-        add(box(2.2, 0.06, 0.6, 'slate'), 0, y, 0);
-        add(box(0.5, 0.4, 0.45, y > 1 ? 'terracotta' : 'sand'), -0.6, y + 0.06, 0);
-        add(box(0.4, 0.3, 0.4, 'sand'), 0.1, y + 0.06, 0);
-        add(box(0.35, 0.45, 0.4, 'teal'), 0.7, y + 0.06, 0);
-      }
-      break;
+      for(const x of [-1.05,1.05]){add(box(0.1,2.2,0.68,'ink'),x,0,0);add(box(0.18,2.2,0.72,'slate'),x,0,0.04);}
+      for(const y of [0.3,1,1.7]){add(box(2.2,0.09,0.72,'gritstone'),0,y,0);add(box(0.5,0.4,0.48,'rust'),-0.6,y+0.06,0);add(box(0.4,0.3,0.45,'sand'),0.1,y+0.06,0);add(box(0.35,0.45,0.42,'teal'),0.7,y+0.06,0);}break;
   }
   return g;
 }
-
 
 /** A simple standing person: body, head, legs. Faces +Z. */
 export function personObject(jacket: PaletteKey | string): THREE.Group {
