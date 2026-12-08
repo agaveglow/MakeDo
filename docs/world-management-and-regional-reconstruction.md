@@ -1,0 +1,237 @@
+# World Management, Regional Reconstruction and Player-Programmed Technology
+
+## Design intent
+
+MakeDo needs a world-management layer and a long-term engineering progression in which player-built technology can alter the environment at meaningful scale.
+
+The central loop is:
+
+1. Create or load a persistent world.
+2. Explore, salvage, learn and build.
+3. Design a machine or system that performs a useful operation.
+4. Configure and test it against measurable requirements.
+5. Deploy it into the world.
+6. Observe its effects, limitations and failures.
+7. Improve the design and expand its operating scale.
+
+The same capability-based engineering rules should support ordinary tools, workshop machinery, vehicles, infrastructure and speculative regional technology. Avoid separate magic systems or fixed recipe trees.
+
+## 1. World and save management
+
+A front-end menu should eventually provide:
+
+- **Continue:** load the most recently played world.
+- **New World:** create a world from a seed and generation profile.
+- **Load World:** browse named save slots, preview their world metadata and resume one.
+- **Save / Save As:** save to a chosen slot, with clear overwrite confirmation.
+- **World Settings:** inspect seed, generation version, world size, enabled content and difficulty/environment settings.
+- **Rename / Duplicate / Delete:** manage save slots without silently destroying progress.
+- **Return to Menu:** pause the simulation and return safely to world selection.
+
+A save slot is a container for a persistent world, not just a player snapshot. It should preserve:
+- World seed and generation version.
+- Generator settings and world identity.
+- Player position, inventory, equipment and builds.
+- Generated and authored world changes.
+- Recovered, moved, repaired, damaged or destroyed objects.
+- Regional reconstruction jobs and their outcomes.
+- Discovered technologies, research notes and machine configurations.
+- Simulation state that must survive a reload.
+
+### Save architecture
+
+Keep save data independent of browser storage. The existing versioned snapshot parser remains the validation boundary; a future storage adapter can provide browser-local slots first and desktop/cloud storage later.
+
+Recommended conceptual records:
+
+- `WorldDescriptor`: stable world ID, display name, seed, generator version and settings.
+- `SaveSlotMetadata`: slot ID, title, timestamps, play time and preview information.
+- `WorldSnapshot`: authoritative simulation state and persistent world deltas.
+- `GenerationProfile`: region scale, biome/district weights, settlement density and content toggles.
+
+Do not make a seed the save identity. Two worlds can intentionally use the same seed with different settings or independent player histories.
+
+### Generation reproducibility
+
+Use deterministic sub-seeds for regions, districts, buildings, interiors and object populations. Store the generation version and persistent changes separately from generated baseline data. This makes it possible to regenerate an untouched region consistently without overwriting player activity elsewhere.
+
+## 2. Regional reconstruction: technology that changes the map
+
+A late-game machine or coordinated system could reconstruct a selected area within a configurable radius. The player might program the desired result and physically build the equipment that performs the work.
+
+This is not a free map reroll. It is a simulated industrial process.
+
+### Player workflow
+
+1. Survey an area and establish its boundaries.
+2. Place or deploy a reconstruction anchor.
+3. Select a radius and an operating mode.
+4. Program a target profile or provide a saved/design blueprint.
+5. Run a feasibility analysis.
+6. Supply energy, materials, data and any specialist components.
+7. Execute the operation in stages.
+8. Inspect the result and resolve faults or incomplete work.
+
+The system should show a preview and a clear impact report before committing an operation.
+
+### Possible operating modes
+
+- **Survey:** scan and classify terrain, structures, materials, utilities and objects without changing them.
+- **Restore:** repair an area towards a selected recorded or generated baseline, while respecting protected player changes.
+- **Reconstruct:** generate new terrain/buildings/infrastructure from a programmed district profile.
+- **Repurpose:** transform a selected area into a different functional district, such as residential to industrial.
+- **Clear and reclaim:** remove selected structures or debris and recover eligible materials. This must distinguish recoverable resources from destroyed or contaminated material.
+- **Terraform:** alter terrain shape, drainage, soil or other supported environmental properties.
+
+These are capability profiles, not arbitrary menu powers. A machine only exposes modes its installed hardware, software and energy systems can actually support.
+
+### Radius and scale
+
+Range should be a measurable operating envelope rather than a simple unlock. It can depend on:
+- Emitter/actuator capability and geometry.
+- Available power and energy storage.
+- Signal/control stability and synchronisation.
+- Survey resolution and positioning accuracy.
+- Material throughput and fabrication capacity.
+- Environmental interference and obstructions.
+- Number and placement of supporting anchors.
+
+A small prototype might only affect a workshop-sized radius. Larger areas could require distributed anchors, relay infrastructure, multiple machines and a coordinated control network.
+
+### Constraints and consequences
+
+Regional reconstruction should have real engineering trade-offs:
+- High energy draw, heat and cooling requirements.
+- Material requirements, including rare or locally unavailable resources.
+- Accuracy limits and boundary errors.
+- Structural instability during work.
+- Incomplete reconstruction when interrupted.
+- Damage to nearby systems if the operation is poorly configured.
+- Interference, drift or unstable output at larger radii.
+- Environmental effects such as dust, noise, heat, runoff or contamination.
+- Long execution times for large or complex regions.
+
+The player should be able to inspect why an operation failed and improve the design. Do not hide failure behind a random percentage.
+
+## 3. Protecting world state
+
+A regional operation must not silently delete meaningful player progress.
+
+Every world element should have provenance and protection semantics, for example:
+- Generated baseline content.
+- Player-built or player-modified content.
+- Authored mission/story content.
+- Protected infrastructure or designated exclusion zones.
+- Movable objects and recoverable resources.
+
+Before an operation, calculate a change set. Let the player inspect what will be preserved, moved, modified, replaced or removed. Support explicit exclusions and protected zones.
+
+For a restore operation, distinguish between:
+- Restoring to the original generated baseline.
+- Restoring to a player-created snapshot.
+- Restoring selected systems only, such as roads, buildings or utilities.
+
+The world should keep an operation history so changes can be inspected and, where technically possible, reversed. Reversal must not conjure consumed resources or erase subsequent player activity.
+
+## 4. The same technology should power other systems
+
+Regional reconstruction is one expression of a wider player-programmed technology framework. The same principles can create other systems:
+
+- **Survey and mapping arrays:** reveal terrain, building layouts, utilities, materials and hidden faults.
+- **Automated fabrication cells:** manufacture parts from supplied materials and validated designs.
+- **Repair and maintenance drones:** inspect, diagnose and repair machines or infrastructure within their tool and material limits.
+- **Resource processing plants:** separate, refine and transform recovered materials.
+- **Power networks:** distribute energy between generators, storage, machines and remote sites.
+- **Environmental control systems:** manage temperature, air, water, filtration and contamination.
+- **Logistics networks:** move materials and components between workshops, depots and construction sites.
+- **Research instruments:** measure unknown phenomena and produce reproducible experimental evidence.
+- **Construction systems:** assemble buildings, bridges, roads and utility networks from modular elements.
+- **Defence and safety systems:** detect hazards, isolate failures and protect valuable installations.
+
+Each system should use the same engineering loop: define required capabilities, assemble compatible components, configure control logic, test under load, observe measured performance and improve.
+
+## 5. Programming and configuration
+
+Programming should be an actual engineering activity, not a single upgrade button.
+
+A machine's control system can eventually support:
+- Inputs from sensors and survey instruments.
+- Conditions, thresholds and decision branches.
+- Sequenced operations and timed stages.
+- Resource and energy budgets.
+- Safety interlocks and emergency shutdown.
+- Feedback loops that adjust output based on measurements.
+- Error handling, logging and recovery procedures.
+- Saved programs that can be copied, modified and shared between machines.
+
+A regional reconstruction program might specify:
+- Target area and radius.
+- Desired district or terrain profile.
+- Structures and utilities to include.
+- Materials available and substitutions allowed.
+- Preservation and exclusion rules.
+- Accuracy and quality targets.
+- Maximum power draw and heat limits.
+- Operation order and shutdown conditions.
+
+The program should be checked against the machine's actual capabilities before execution. Missing sensors, inadequate actuators, incompatible interfaces or insufficient power should produce actionable diagnostics.
+
+## 6. Technical architecture direction
+
+Keep generation, simulation and presentation separate.
+
+- **World generator:** creates deterministic baseline regions and content from seed, profile and generator version.
+- **World delta store:** records changes made after generation, keyed by stable region and entity IDs.
+- **World manager:** creates, lists, loads, duplicates, renames and deletes save slots through a storage adapter.
+- **Region service:** identifies affected chunks/regions, calculates operation boundaries and prepares change sets.
+- **Technology runtime:** evaluates machine capabilities, control programs, operating limits and process stages.
+- **Job simulation:** advances long-running operations over simulation time, with progress, resource consumption, heat, faults and interruption handling.
+- **Client UI:** presents menus, previews, diagnostics and progress; it must not authoritatively mutate world state.
+
+Regional operations should be deterministic from their input configuration and recorded execution state where practical. Persist the operation seed, program version, machine configuration, inputs and resulting world delta.
+
+## 7. Suggested implementation sequence
+
+### WM0 — Save-slot foundation
+Create a storage-agnostic save-slot manager, metadata and tests. Keep the current single-save flow working during migration.
+
+### WM1 — Main menu
+Add Continue, New World, Load World and Settings screens. New World should expose seed and a small number of meaningful generation options. Do not pretend generation options work until implemented.
+
+### WM2 — Seeded world variation
+Make the world generator respond to seed and generation profile while retaining Garage Street as a known authored/test location.
+
+### WM3 — Region/chunk identity
+Introduce stable region coordinates and deterministic generation boundaries. Persist changed regions separately from their baseline.
+
+### WM4 — Survey technology
+Build a first deployable survey device that identifies local terrain, structures and objects and records a map result.
+
+### WM5 — Programmed machine jobs
+Add a generic job model with inputs, capabilities, stages, resource use, operating limits, progress, faults and save/load support.
+
+### WM6 — Small-radius reconstruction prototype
+Use a deliberately small test area. Support preview, protected zones, a change set, staged execution and persistent results.
+
+### WM7 — Scale and specialisation
+Expand radius through distributed anchors, improved survey accuracy, energy infrastructure and specialised modules. Add restore, repurpose, clear/reclaim and terraform only when their underlying simulation is ready.
+
+## 8. First proof of concept
+
+The first complete regional-technology test should be a small, isolated test plot rather than the whole town.
+
+- Generate a modest test area from a known seed.
+- Place a survey instrument and a reconstruction prototype.
+- Scan the area and create a baseline snapshot.
+- Build a simple program that requests a small workshop structure and access path.
+- Check material, power, range and placement constraints.
+- Preview the proposed changes.
+- Execute the job in stages.
+- Save, reload and verify that the reconstructed area remains intact.
+- Change one parameter and run a second operation without disturbing protected player-built objects.
+
+This proves the architecture before attempting large-scale terrain or settlement transformation.
+
+## Current implementation boundary
+
+The current prototype has a single authored Garage Street world and a versioned local save snapshot. It does not yet have a world-selection menu, multiple save slots, configurable procedural maps, region/chunk persistence, survey devices or reconstruction technology. This document defines the intended direction; these features must be implemented and tested incrementally rather than represented as already playable.
