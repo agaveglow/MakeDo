@@ -219,6 +219,12 @@ export interface Npc {
   color: PaletteKey;
   /** Short authored conversation beats; optional so older saves remain valid. */
   dialogue?: string[];
+  /** Generated survivor-group metadata, retained for future recruitment and settlement systems. */
+  populationOrigin?: 'authored' | 'generated';
+  groupId?: string;
+  groupName?: string;
+  groupRole?: 'leader' | 'member';
+  recruitmentStatus?: 'unrecruited' | 'recruited';
 }
 
 export type ResourceKind = 'scrap' | 'timber' | 'components' | 'fuel' | 'cables';

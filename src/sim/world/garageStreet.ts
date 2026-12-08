@@ -16,6 +16,7 @@
 // Everything is placeholder blocks. Sizes in metres.
 
 import { createRng } from '../rng';
+import { generateSurvivorGroups } from './population';
 import { instantiateWorldObject, WORLD_OBJECTS, type WorldObjectArchetype } from '../data/worldObjects';
 import type { Block, Ground, Npc, PaletteKey, Place, Plot, Station, Vehicle, World } from '../types';
 import { deadBoxVan, tomaszCab, townRig, wrecks } from './rigs';
@@ -391,6 +392,13 @@ export function buildGarageStreet(seed: number, modArchetypes: WorldObjectArchet
     add({ x, z, w: 0.4, h: 2.2, d: 0.4, color: 'ink', solid: false });
     add({ x, z, y: 2.0, w: 3.2, h: 3.6, d: 3.2, color: 'sage', shape: 'hill', solid: false });
   }
+
+  // Dispersed survivor groups are placed across the wider district, away from the town centre.
+  const population = generateSurvivorGroups('graft', seed);
+  npcs.push(...population.npcs);
+  places.push(...population.places);
+  ground.push(...population.ground);
+  blocks.push(...population.blocks);
 
   // Tomasz's stranded lorry cab on the verge (his job starts when Nell mentions it).
   vehicles.push(tomaszCab({ id: 'tomasz-cab', x: 214, z: 2.4, rot: -Math.PI / 2 }));

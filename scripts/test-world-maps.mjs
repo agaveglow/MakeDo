@@ -33,6 +33,17 @@ try {
   assert.ok(moor.vehicles.filter((vehicle) => vehicle.wreck).length >= 4);
   assert.ok(moor.salvage.length >= 4);
   assert.ok(moor.objects.length >= 6);
+  for (const world of [graft, moor]) {
+    const survivors = world.npcs.filter((npc) => npc.populationOrigin === 'generated');
+    const groups = new Set(survivors.map((npc) => npc.groupId));
+    assert.ok(survivors.length >= 4, 'each preset has generated survivor characters');
+    assert.equal(groups.size, 4, 'survivors are distributed across four separate groups');
+    assert.ok(survivors.every((npc) => npc.recruitmentStatus === 'unrecruited' && npc.groupId && npc.groupName), 'generated survivors retain recruitment and group metadata');
+    assert.equal(world.places.filter((place) => place.id.startsWith('survivor-camp-')).length, 4, 'each group has a discoverable camp landmark');
+  }
+  const populationFor = (seed) => generateWorld(seed).npcs.filter((npc) => npc.populationOrigin === 'generated').map((npc) => ({ id: npc.id, x: npc.x, z: npc.z, name: npc.name, groupId: npc.groupId }));
+  assert.deepEqual(populationFor(41021), populationFor(41021), 'survivor distribution is deterministic for a world seed');
+  assert.notDeepEqual(populationFor(41021), populationFor(41022), 'different seeds vary survivor placement and group composition');
   assert.ok(moor.objects.some((object) => object.archetypeId === 'networkRecorder'), 'Moorland includes a recoverable network recorder');
   const relaySwitch = moor.objects.find((object) => object.archetypeId === 'networkSwitch');
   const relayCamera = moor.objects.find((object) => object.archetypeId === 'securityCamera');
@@ -43,7 +54,7 @@ try {
     moorAgain.objects.map((object) => ({ id: object.id, condition: object.condition, components: object.components.map((part) => part.def) })),
     'the same map preset and seed must reproduce the same object state',
   );
-  console.log('World map checks passed: both presets, deterministic object state, and manual/generator-selected starting locations.');
+  console.log('World map checks passed: presets, starting sites, seeded survivor groups, camp landmarks and deterministic population.');
 } finally {
   await server.close();
 }

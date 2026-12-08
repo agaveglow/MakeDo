@@ -2,6 +2,7 @@
 // It shares the same salvage, vehicle, workshop and construction systems as Graft.
 
 import { createRng } from '../rng';
+import { generateSurvivorGroups } from './population';
 import { instantiateWorldObject, WORLD_OBJECTS, type WorldObjectArchetype } from '../data/worldObjects';
 import type { Block, Ground, Npc, PaletteKey, Place, Plot, Station, World } from '../types';
 import { deadBoxVan, wrecks } from './rigs';
@@ -112,6 +113,11 @@ export function buildMoorlandDepot(seed: number, modArchetypes: WorldObjectArche
     { id: 'moor-access-road', name: 'Old Moor Road', x: 0, z: 42, w: 12, d: 90 },
   ];
   const plots: Plot[] = [{ id: 'moor-player-plot', owner: 'player', x: 0, z: 2, w: 46, d: 42 }];
+  const population = generateSurvivorGroups('moorland-depot', seed);
+  npcs.push(...population.npcs);
+  places.push(...population.places);
+  ground.push(...population.ground);
+  blocks.push(...population.blocks);
 
   return {
     seed,
