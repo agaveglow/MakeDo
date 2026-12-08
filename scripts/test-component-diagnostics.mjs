@@ -17,6 +17,10 @@ try {
   const corroded = diagnoseComponent(component('corroded', 0.6, ['corroded contacts']));
   assert.equal(corroded.findings[0].category, 'contamination');
   assert.equal(corroded.repairableAtBench, true);
+  const dryBearing = diagnoseComponent(component('dry-bearing', 0.6, ['dry bearing']));
+  assert.equal(dryBearing.repairableAtBench, true);
+  const wornBearing = diagnoseComponent(component('worn-bearing', 0.6, ['worn bearing']));
+  assert.equal(wornBearing.repairableAtBench, false, 'major mechanical wear must not be advertised as a simple bench service');
   assert.ok(corroded.findings[0].suggestedChecks.length > 0);
 
   const burnt = diagnoseComponent(component('burnt', 0.4, ['burnt trace']));
