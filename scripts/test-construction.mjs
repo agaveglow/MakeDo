@@ -110,6 +110,8 @@ const world = {
   assert.equal(replaceConstructionComponent(coreWall, 'frame').ok, true);
   refreshConstructionConnections(coreChain);
   assert.equal(upperWall.construction?.supported, true);
+  removeConstructionComponent(coreWall, 'frame');
+  refreshConstructionConnections(coreChain);
   assert.deepEqual(advanceConstructionStability(coreChain, 2.5), [], 'unsupported pieces should remain unstable before the collapse threshold');
   assert.equal(coreWall.construction?.unsupportedSeconds, 2.5);
   assert.equal(replaceConstructionComponent(coreWall, 'frame').ok, true);
