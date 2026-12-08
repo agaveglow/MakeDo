@@ -12,6 +12,7 @@ import { Physics, bodyYaw, initPhysics } from './physics';
 import type { Action, GameState, Hint, Place, SalvagePile, Station, Vehicle } from './types';
 import { generateWorld } from './world/generate';
 import { createSurveyTargets, HAND_SCANNER, performSurvey } from './survey';
+import { checkConstructionPlacement, CONSTRUCTION_PIECES, constructionKindFromId, constructionRefund, createConstructionBlock, type ConstructionPieceKind } from './construction';
 
 export const RULES = {
   walkSpeed: 3.4, // m/s
@@ -117,6 +118,40 @@ export class Sim {
         this.state.tow = undefined;
       }
     }
+  }
+
+  /** Place a persistent, resource-costed construction piece in the world. */
+  placeConstruction(kind: ConstructionPieceKind, x: number, z: number, rot: number) {
+    const spec = CONSTRUCTION_PIECES[kind];
+    const inventory = this.state.player.inventory;
+    if (inventory[spec.material] < spec.cost) return { ok: false, message: 'Not enough ' + spec.material + ': ' + spec.cost + ' required, ' + inventory[spec.material] + ' available.' };
+    const sequence = this.state.world.blocks.filter((block) => block.id.startsWith('player-build:')).length + 1;
+    const id = 'player-build:' + kind + ':' + this.state.world.seed + ':' + sequence;
+    const block = createConstructionBlock(id, kind, x, z, rot);
+    const check = checkConstructionPlacement(this.state.world, block, this.state.player);
+    if (!check.ok) return { ok: false, message: check.reason ?? 'That position is not suitable.' };
+    inventory[spec.material] -= spec.cost;
+    this.state.world.blocks.push(block);
+    this.statics = buildStaticColliders(this.state.world);
+    this.physics.addConstructionBlock(id, { x, z, hw: block.w / 2, hd: block.d / 2, rot });
+    return { ok: true, message: spec.label + ' placed · ' + spec.cost + ' ' + spec.material + ' used.', block };
+  }
+
+  /** Dismantle the closest player-built piece and recover part of its material cost. */
+  dismantleNearestConstruction(maxDistance = 4.5) {
+    const player = this.state.player;
+    const candidates = this.state.world.blocks.filter((block) => constructionKindFromId(block.id))
+      .map((block) => ({ block, distance: Math.hypot(block.x - player.x, block.z - player.z) }))
+      .sort((a, b) => a.distance - b.distance);
+    const nearest = candidates[0];
+    if (!nearest || nearest.distance > maxDistance) return { ok: false, message: 'No player-built piece is close enough to dismantle.' };
+    const kind = constructionKindFromId(nearest.block.id)!;
+    const refund = constructionRefund(kind);
+    this.state.player.inventory[refund.material] += refund.amount;
+    this.state.world.blocks = this.state.world.blocks.filter((block) => block.id !== nearest.block.id);
+    this.physics.removeConstructionBlock(nearest.block.id);
+    this.statics = buildStaticColliders(this.state.world);
+    return { ok: true, message: 'Dismantled ' + CONSTRUCTION_PIECES[kind].label + ' · recovered ' + refund.amount + ' ' + refund.material + '.', block: nearest.block };
   }
 
   /** Queue an action from a player. */
