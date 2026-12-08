@@ -98,7 +98,7 @@ async function start() {
   } catch {
     // Storage can be disabled; fall back to the default seed and map.
   }
-  if (bootStatus) bootStatus.textContent = 'Generating the edge of Graft…';
+  if (bootStatus) bootStatus.textContent = pendingMapId === 'moorland-depot' ? 'Generating the Moorland Service Depot…' : 'Generating the edge of Graft…';
   let initialModIds: string[] = [];
   let initialModArchetypes: import('../sim/data/worldObjects').WorldObjectArchetype[] = [];
   if (!savedState) {
