@@ -346,7 +346,7 @@ export class Sim {
     }
   }
 
-  /** Install a recovered small part at the workbench onto a nearby player rig. */
+  /** Swap or remove small service parts on a nearby player rig. */
   private useWorkbench(): boolean {
     const p = this.state.player;
     const station = this.nearestWorkbench();
@@ -359,12 +359,29 @@ export class Sim {
       if (d < best) { target = v; best = d; }
     }
     if (!target) return false;
-    for (let i = 0; i < p.inventory.parts.length; i++) {
-      const part = p.inventory.parts[i];
-      const slot = PARTS[part.def].slot;
-      if (target.parts[slot]) continue;
-      target.parts[slot] = { ...part };
-      p.inventory.parts.splice(i, 1);
+
+    // A recovered part is fitted into its matching slot. If occupied, the old
+    // part is returned to inventory, making the bench a real swap point.
+    if (p.inventory.parts.length) {
+      for (let i = 0; i < p.inventory.parts.length; i++) {
+        const part = p.inventory.parts[i];
+        const slot = PARTS[part.def].slot;
+        const previous = target.parts[slot];
+        if (previous) p.inventory.parts.push({ ...previous });
+        target.parts[slot] = { ...part };
+        p.inventory.parts.splice(i, 1);
+        target.rev++;
+        return true;
+      }
+    }
+
+    // With no recovered part selected, E removes the next installed service part.
+    const slots = ['battery', 'exhaust', 'brakePads', 'caliper'] as const;
+    for (const slot of slots) {
+      const part = target.parts[slot];
+      if (!part) continue;
+      p.inventory.parts.push({ ...part });
+      target.parts[slot] = null;
       target.rev++;
       return true;
     }
@@ -392,9 +409,11 @@ export class Sim {
       .filter((x) => x.d < 4.5)
       .sort((a, b) => a.d - b.d)[0]?.v;
     if (!target) return 'Workbench: move one of your rigs within 4.5 m';
-    const part = this.state.player.inventory.parts.find((item) => !target.parts[PARTS[item.def].slot]);
-    if (!part) return 'Workbench: no recovered part fits an empty slot';
-    return `Install ${PARTS[part.def].name} on ${called(target)}`;
+    const part = this.state.player.inventory.parts[0];
+    if (part) return `Fit or swap ${PARTS[part.def].name} on ${called(target)}`;
+    const slot = (['battery', 'exhaust', 'brakePads', 'caliper'] as const).find((key) => !!target.parts[key]);
+    if (slot) return `Remove ${PARTS[target.parts[slot]!.def].name} from ${called(target)}`;
+    return 'Workbench: no small service parts fitted';
   }
 
   /** Where you step out: the driver's door (right-hand drive), else the other side, else behind. */
