@@ -7,7 +7,7 @@ import { RULES, Sim, clockParts } from '../sim/sim';
 import { createSave, LEGACY_SAVE_KEYS, parseSave, SAVE_KEY } from '../sim/save';
 import { deleteSaveSlot, listSaveSlots, readSaveSlot, renameSaveSlot, writeSaveSlot } from '../sim/saveSlots';
 import type { GameState } from '../sim/types';
-import { addAssemblyComponent, connectAssemblyComponents, createDeviceAssembly, toBuildInstance, validateDeviceAssembly, type DeviceAssembly } from '../sim/deviceAssembly';
+import { addAssemblyComponent, connectAssemblyComponents, createDeviceAssembly, removeAssemblyComponent, toBuildInstance, validateDeviceAssembly, type DeviceAssembly } from '../sim/deviceAssembly';
 import { diagnoseAssembly } from '../sim/componentDiagnostics';
 import { shared } from './clearLine';
 import { Input } from './input';
@@ -337,7 +337,12 @@ async function start() {
   });
 
   // ── Recovered-component workbench (first playable slice) ──
-  let deviceAssembly: DeviceAssembly = createDeviceAssembly('workbench-draft', 'Workshop prototype');
+  let deviceAssembly: DeviceAssembly = sim.state.deviceAssemblies[0] ?? createDeviceAssembly('workbench-draft', 'Workshop prototype');
+  if (!sim.state.deviceAssemblies.length) sim.state.deviceAssemblies.push(deviceAssembly);
+  const persistDeviceAssembly = () => {
+    deviceAssembly.name = elAssemblyName.value.trim() || 'Workshop prototype';
+    sim.state.deviceAssemblies[0] = structuredClone(deviceAssembly);
+  };
   const elWorkbench = q('.assembly-workbench');
   const elAssemblyStatus = q('.assembly-status');
   const elAssemblyParts = q('.assembly-parts');
@@ -379,9 +384,22 @@ async function start() {
     elWorkbench.querySelector('.assembly-connect')!.toggleAttribute('disabled', common.length === 0);
     elAssemblyParts.replaceChildren();
     for (const component of selected) {
-      const row = document.createElement('p');
+      const row = document.createElement('div');
       row.className = 'assembly-part';
-      row.textContent = component.name + ' · ' + component.material + ' · ' + Math.round(component.condition * 100) + '% condition · ' + component.interfaces.join(', ') + (component.faults.length ? ' · faults: ' + component.faults.join(', ') : '');
+      const description = document.createElement('span');
+      description.textContent = component.name + ' · ' + component.material + ' · ' + Math.round(component.condition * 100) + '% condition · ' + component.interfaces.join(', ') + (component.faults.length ? ' · faults: ' + component.faults.join(', ') : '');
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'Return to inventory';
+      remove.addEventListener('click', () => {
+        const returned = deviceAssembly.components.find((item) => item.id === component.id);
+        if (!returned) return;
+        sim.state.player.inventory.recoveredComponents.push(structuredClone(returned));
+        deviceAssembly = removeAssemblyComponent(deviceAssembly, component.id);
+        persistDeviceAssembly();
+        refreshAssemblyControls();
+      });
+      row.append(description, remove);
       elAssemblyParts.appendChild(row);
     }
     if (!selected.length) {
@@ -404,7 +422,8 @@ async function start() {
     const result = addAssemblyComponent(deviceAssembly, component);
     if (result.issues.length) { elAssemblyStatus.textContent = result.issues.join(' '); return; }
     deviceAssembly = result.assembly;
-    deviceAssembly.name = elAssemblyName.value.trim() || 'Unnamed prototype';
+    sim.state.player.inventory.recoveredComponents = sim.state.player.inventory.recoveredComponents.filter((item) => item.id !== component.id);
+    persistDeviceAssembly();
     refreshAssemblyControls();
   });
   const refreshInterfaceOptions = () => refreshAssemblyControls();
@@ -416,6 +435,7 @@ async function start() {
       { componentId: elAssemblyRight.value, interfaceId: elAssemblyInterface.value });
     if (result.issues.length) { elAssemblyStatus.textContent = result.issues.join(' '); return; }
     deviceAssembly = result.assembly;
+    persistDeviceAssembly();
     refreshAssemblyControls();
   });
   q('.assembly-diagnose').addEventListener('click', () => {
@@ -449,7 +469,7 @@ async function start() {
     }
   });
   q('.assembly-validate').addEventListener('click', () => {
-    deviceAssembly.name = elAssemblyName.value.trim() || 'Unnamed prototype';
+    persistDeviceAssembly();
     const structural = validateDeviceAssembly(deviceAssembly);
     const build = toBuildInstance(deviceAssembly);
     const unavailable = build.capabilities.filter((capability) => !capability.available);
@@ -457,7 +477,12 @@ async function start() {
     elAssemblyStatus.textContent = lines.length ? 'NOT READY · ' + lines.join(' ') : 'STRUCTURALLY VALID · All installed components are recovered, connected and free of reported faults. Operating tests are still required.';
   });
   q('.assembly-reset').addEventListener('click', () => {
+    for (const component of deviceAssembly.components) {
+      sim.state.player.inventory.recoveredComponents.push(structuredClone(component));
+    }
     deviceAssembly = createDeviceAssembly('workbench-draft', elAssemblyName.value.trim() || 'Workshop prototype');
+    persistDeviceAssembly();
+    q('.assembly-diagnostics').replaceChildren();
     refreshAssemblyControls();
   });
   refreshAssemblyControls();
