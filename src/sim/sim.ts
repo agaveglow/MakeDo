@@ -12,7 +12,7 @@ import { Physics, bodyYaw, initPhysics } from './physics';
 import type { Action, GameState, Hint, Place, SalvagePile, Station, Vehicle } from './types';
 import { generateWorld } from './world/generate';
 import { createSurveyTargets, HAND_SCANNER, performSurvey } from './survey';
-import { checkConstructionPlacement, CONSTRUCTION_PIECES, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent as repairConstructionSubcomponent, removeConstructionComponent, replaceConstructionComponent, type ConstructionPieceKind } from './construction';
+import { checkConstructionPlacement, CONSTRUCTION_PIECES, constructionKindFromId, constructionRefund, createConstructionBlock, damageConstruction, refreshConstructionConnections, repairConstruction, repairConstructionComponent as repairConstructionSubcomponent, removeConstructionComponent, replaceConstructionComponent, advanceConstructionStability, type ConstructionPieceKind } from './construction';
 
 export const RULES = {
   walkSpeed: 3.4, // m/s
@@ -80,6 +80,8 @@ export class Sim {
   private lastRopeSpan?: number;
   /** Seconds since the game started; drives the towed car's sway. */
   private time = 0;
+  private constructionCheckTime = 0;
+  private constructionCollapseEvents: string[] = [];
 
   /** Make a new game from a seed. Async because the physics engine has to load. */
   static async create(seed: number, savedState?: GameState): Promise<Sim> {
@@ -110,7 +112,7 @@ export class Sim {
     const physicsWorld = { ...world, blocks: world.blocks.filter((block) => !block.id.startsWith('player-build:')) };
     this.physics = new Physics(physicsWorld, buildStaticColliders(physicsWorld), RULES.dt);
     for (const block of world.blocks) {
-      if (block.id.startsWith('player-build:') && block.solid !== false && block.shape !== 'hill' && (block.y ?? 0) <= 1.8) {
+      if (block.id.startsWith('player-build:') && !block.construction?.collapsed && block.solid !== false && block.shape !== 'hill' && (block.y ?? 0) <= 1.8) {
         this.physics.addConstructionBlock(block.id, {
           x: block.x, z: block.z, hw: block.w / 2, hd: block.d / 2, rot: block.rot ?? 0,
         }, block.h);
@@ -128,6 +130,13 @@ export class Sim {
         this.state.tow = undefined;
       }
     }
+  }
+
+  /** Retrieve structural collapse events so the renderer can rebuild those visuals. */
+  consumeConstructionCollapseEvents(): string[] {
+    const events = this.constructionCollapseEvents;
+    this.constructionCollapseEvents = [];
+    return events;
   }
 
   /** Place a persistent, resource-costed construction piece in the world. */
@@ -330,6 +339,18 @@ export class Sim {
     s.clock += dt * RULES.gameHoursPerSecond;
 
     this.time += dt;
+    this.constructionCheckTime += dt;
+    if (this.constructionCheckTime >= 0.5) {
+      const elapsed = this.constructionCheckTime;
+      this.constructionCheckTime = 0;
+      refreshConstructionConnections(s.world.blocks);
+      const collapsed = advanceConstructionStability(s.world.blocks, elapsed, 3);
+      if (collapsed.length) {
+        this.constructionCollapseEvents.push(...collapsed);
+        for (const id of collapsed) this.physics.removeConstructionBlock(id);
+        refreshConstructionConnections(s.world.blocks);
+      }
+    }
     this.updateGenerator(dt);
 
     if (this.wantInteract) {
