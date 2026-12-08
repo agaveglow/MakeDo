@@ -5,6 +5,7 @@ import { rigStats, type RigProblem } from '../sim/rig';
 import { MODULES, PARTS } from '../sim/data/modules';
 import { RULES, Sim, clockParts } from '../sim/sim';
 import { createSave, LEGACY_SAVE_KEYS, parseSave, SAVE_KEY } from '../sim/save';
+import { deleteSaveSlot, listSaveSlots, readSaveSlot, renameSaveSlot, writeSaveSlot } from '../sim/saveSlots';
 import type { GameState } from '../sim/types';
 import { shared } from './clearLine';
 import { Input } from './input';
@@ -74,7 +75,9 @@ async function start() {
   } catch {
     // Storage can be disabled or full; the game remains playable without it.
   }
-  const sim = await Sim.create(savedState?.world.seed ?? SEED, savedState);
+  const pendingSeed = Number(localStorage.getItem('makedo.pending-world-seed'));
+  localStorage.removeItem('makedo.pending-world-seed');
+  const sim = await Sim.create(savedState?.world.seed ?? (Number.isInteger(pendingSeed) && pendingSeed > 0 ? pendingSeed : SEED), savedState);
   const app = document.getElementById('app')!;
 
   // ── Renderer, scene, camera ───────────────────────────────
@@ -127,6 +130,18 @@ async function start() {
     <div class="place panel"></div>
     <div class="inventory panel">Materials: <span class="inventory-count"></span><span class="parts-count"></span></div>
     <div class="survey-readout panel hidden"></div>
+    <button class="menu-button" type="button">MENU</button>
+    <div class="world-menu panel hidden">
+      <h2>WORLD MANAGEMENT</h2>
+      <p class="menu-subtitle">Save slots are separate from the automatic recovery save.</p>
+      <div class="menu-actions">
+        <button class="menu-resume" type="button">Continue</button>
+        <button class="menu-save" type="button">Save current world</button>
+        <button class="menu-new" type="button">New world</button>
+      </div>
+      <h3>Saved worlds</h3>
+      <div class="save-slots"></div>
+    </div>
     <div class="help panel walk-help">
       ${k('forward')}${k('left')}${k('back')}${k('right')} walk &nbsp; ${k('run')} run &nbsp;
       <kbd>V</kbd> survey area &nbsp; mouse or <kbd>←</kbd><kbd>→</kbd> look &nbsp; <kbd>Esc</kbd> free the mouse
@@ -158,6 +173,10 @@ async function start() {
   const elParts = q('.parts-count');
   const elSurvey = q('.survey-readout');
   let lastSurveyId = '';
+  const elMenuButton = q('.menu-button');
+  const elWorldMenu = q('.world-menu');
+  const elSaveSlots = q('.save-slots');
+  let menuOpen = false;
   const elClick = q('.click-to-play');
   const elWalkHelp = q('.walk-help');
   const elDriveHelp = q('.drive-help');
@@ -168,6 +187,90 @@ async function start() {
   const elFuelText = q('.fuel-text');
   const elTowing = q('.towing');
   const elWarn = q('.warn');
+  function closeWorldMenu() {
+    menuOpen = false;
+    elWorldMenu.classList.add('hidden');
+    elMenuButton.textContent = 'MENU';
+  }
+
+  function refreshSaveSlots() {
+    elSaveSlots.replaceChildren();
+    const slots = listSaveSlots(localStorage);
+    if (!slots.length) {
+      const empty = document.createElement('p');
+      empty.className = 'empty-slots';
+      empty.textContent = 'No named saves yet. Save this world to create your first slot.';
+      elSaveSlots.appendChild(empty);
+      return;
+    }
+    for (const slot of slots) {
+      const row = document.createElement('div');
+      row.className = 'save-slot';
+      const details = document.createElement('div');
+      details.className = 'save-slot-details';
+      const title = document.createElement('strong');
+      title.textContent = slot.name;
+      const meta = document.createElement('small');
+      meta.textContent = `${slot.worldName} · Seed ${slot.seed} · ${new Date(slot.savedAt).toLocaleString()}`;
+      details.append(title, meta);
+      const actions = document.createElement('div');
+      actions.className = 'save-slot-actions';
+      const makeButton = (label, action) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.addEventListener('click', action);
+        return button;
+      };
+      actions.append(
+        makeButton('Load', () => {
+          const save = readSaveSlot(localStorage, slot.id);
+          if (!save) { window.alert('This save could not be read.'); refreshSaveSlots(); return; }
+          localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+          window.location.reload();
+        }),
+        makeButton('Rename', () => {
+          const name = window.prompt('New save name', slot.name);
+          if (name === null) return;
+          try { renameSaveSlot(localStorage, slot.id, name); refreshSaveSlots(); }
+          catch (error) { window.alert(error instanceof Error ? error.message : 'Could not rename save.'); }
+        }),
+        makeButton('Delete', () => {
+          if (!window.confirm(`Delete saved world “${slot.name}”? This cannot be undone.`)) return;
+          deleteSaveSlot(localStorage, slot.id);
+          refreshSaveSlots();
+        }),
+      );
+      row.append(details, actions);
+      elSaveSlots.appendChild(row);
+    }
+  }
+
+  function openWorldMenu() {
+    menuOpen = true;
+    elWorldMenu.classList.remove('hidden');
+    elMenuButton.textContent = 'CLOSE';
+    refreshSaveSlots();
+    if (document.pointerLockElement) document.exitPointerLock();
+  }
+
+  elMenuButton.addEventListener('click', () => menuOpen ? closeWorldMenu() : openWorldMenu());
+  q('.menu-resume').addEventListener('click', closeWorldMenu);
+  q('.menu-save').addEventListener('click', () => {
+    const name = window.prompt('Name this save', sim.state.world.name || 'My world');
+    if (name === null) return;
+    const id = `slot-${Date.now()}`;
+    try { writeSaveSlot(localStorage, id, name, createSave(sim.state)); refreshSaveSlots(); }
+    catch (error) { window.alert(error instanceof Error ? error.message : 'Could not save this world.'); }
+  });
+  q('.menu-new').addEventListener('click', () => {
+    if (!window.confirm('Start a new world? Your named save slots will be kept.')) return;
+    const seed = Math.floor(Math.random() * 2_000_000_000) + 1;
+    localStorage.removeItem(SAVE_KEY);
+    for (const key of LEGACY_SAVE_KEYS) localStorage.removeItem(key);
+    localStorage.setItem('makedo.pending-world-seed', String(seed));
+    window.location.reload();
+  });
   const rope = new RopeView(scene);
 
   // Name labels over people, shown when you're close.
@@ -207,6 +310,13 @@ async function start() {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     const p = sim.state.player;
+    if (input.pressed('menu') && !menuOpen) openWorldMenu();
+    if (menuOpen) {
+      input.endFrame();
+      renderer.render(scene, camera);
+      requestAnimationFrame(frame);
+      return;
+    }
     const driving = p.inVehicle ? sim.vehicle(p.inVehicle) : undefined;
 
     // Look around.
