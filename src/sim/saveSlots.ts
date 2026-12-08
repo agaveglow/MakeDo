@@ -22,6 +22,8 @@ export interface SaveSlotMetadata {
   seed: number;
   playerX: number;
   playerZ: number;
+  /** Required content packs, stored dependency-first. */
+  modIds: string[];
 }
 
 interface SaveSlotDocument {
@@ -51,10 +53,12 @@ function readDocument(storage: StorageLike, id: string): SaveSlotDocument | unde
     if (typeof doc.metadata.id !== 'string' || doc.metadata.id !== id ||
         typeof doc.metadata.name !== 'string' || typeof doc.metadata.savedAt !== 'string' ||
         typeof doc.metadata.worldName !== 'string' || !Number.isFinite(doc.metadata.seed) ||
-        !Number.isFinite(doc.metadata.playerX) || !Number.isFinite(doc.metadata.playerZ)) return undefined;
+        !Number.isFinite(doc.metadata.playerX) || !Number.isFinite(doc.metadata.playerZ) ||
+        (doc.metadata.modIds !== undefined && (!Array.isArray(doc.metadata.modIds) || !doc.metadata.modIds.every((id) => typeof id === 'string')))) return undefined;
     const save = parseSave(JSON.stringify(doc.save));
     if (!save) return undefined;
-    return { format: 1, metadata: doc.metadata, save };
+    const metadata: SaveSlotMetadata = { ...doc.metadata, modIds: doc.metadata.modIds ?? save.state.world.modIds ?? [] };
+    return { format: 1, metadata, save };
   } catch {
     return undefined;
   }
@@ -92,6 +96,7 @@ export function writeSaveSlot(
     seed: validated.state.world.seed,
     playerX: validated.state.player.x,
     playerZ: validated.state.player.z,
+    modIds: [...(validated.state.world.modIds ?? [])],
   };
   const document: SaveSlotDocument = { format: 1, metadata, save: validated };
   storage.setItem(key, JSON.stringify(document));
