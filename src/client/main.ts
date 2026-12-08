@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { rigStats, type RigProblem } from '../sim/rig';
 import { RULES, Sim, clockParts } from '../sim/sim';
 import { createSave, parseSave, SAVE_KEY } from '../sim/save';
+import type { GameState } from '../sim/types';
 import { shared } from './clearLine';
 import { Input } from './input';
 import { lightingAt } from './palette';
@@ -40,7 +41,7 @@ async function start() {
     // Fall back to the default font.
   }
 
-  let savedState;
+  let savedState: GameState | undefined;
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     savedState = raw ? parseSave(raw)?.state : undefined;
