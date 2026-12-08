@@ -580,3 +580,42 @@ h2,
 }
 .title-actions button:first-child { background: rgba(57, 169, 181, .2); }
 .title-actions button:active { background: #33414b; }
+
+
+#boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  background: #171923;
+  color: var(--sand);
+  transition: opacity .24s ease;
+}
+#boot-screen.boot-complete { opacity: 0; pointer-events: none; }
+.boot-mark {
+  color: var(--teal);
+  font: 700 clamp(2.2rem, 8vw, 4.5rem) 'Josefin Sans', sans-serif;
+  letter-spacing: .16em;
+}
+.boot-status { color: var(--sky); font-size: .95rem; }
+.boot-track {
+  width: min(260px, 60vw);
+  height: 3px;
+  overflow: hidden;
+  background: #343b48;
+}
+.boot-track span {
+  display: block;
+  width: 42%;
+  height: 100%;
+  background: var(--teal);
+  animation: boot-sweep 1.25s ease-in-out infinite alternate;
+}
+@keyframes boot-sweep { from { transform: translateX(-8%); } to { transform: translateX(150%); } }
+@media (prefers-reduced-motion: reduce) {
+  .boot-track span { animation: none; width: 100%; }
+  #boot-screen { transition: none; }
+}
