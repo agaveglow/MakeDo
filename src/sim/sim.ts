@@ -9,6 +9,7 @@ import type { WorldObjectArchetype, WorldObjectInstance } from './data/worldObje
 import { simulateRadio } from './deviceOperation';
 import { simulateSecurityCamera } from './cameraOperation';
 import { simulateNetworkRecorder } from './recorderOperation';
+import { resolveNetworkReachability } from './networkTopology';
 import { radioSignalAt } from './radioEnvironment';
 import { applyBatteryLoad } from './devicePower';
 import type { DeviceAssembly } from './deviceAssembly';
@@ -209,22 +210,16 @@ export class Sim {
    * This deliberately makes recovered cameras useful as improvised repeaters.
    */
   recorderCameras(recorderId:string):WorldObjectInstance[]{
-    const recorder=this.state.world.objects.find(o=>o.id===recorderId)?.deployedRecorder;
-    const source=this.state.world.objects.find(o=>o.id===recorderId);
-    if(!recorder||!source||!recorder.powered||recorder.state!=='online')return[];
+    const recorderObject=this.state.world.objects.find(o=>o.id===recorderId);
+    const recorder=recorderObject?.deployedRecorder;
+    if(!recorder||!recorderObject||!recorder.powered||recorder.state!=='online')return[];
     const candidates=this.state.world.objects.filter(o=>o.deployedCamera?.powered&&o.deployedCamera.state==='online');
-    const reached=new Set<string>(),frontier:Array<{x:number;z:number;range:number}>=[{x:source.x,z:source.z,range:recorder.networkRangeMetres}];
-    const relayRange=24;
-    while(frontier.length){
-      const node=frontier.shift()!;
-      for(const camera of candidates){
-        if(reached.has(camera.id))continue;
-        if(Math.hypot(camera.x-node.x,camera.z-node.z)>node.range)continue;
-        reached.add(camera.id);
-        frontier.push({x:camera.x,z:camera.z,range:relayRange});
-      }
-    }
-    return candidates.filter(camera=>reached.has(camera.id)).sort((a,b)=>a.id.localeCompare(b.id));
+    const reachable=resolveNetworkReachability(
+      {id:recorderObject.id,x:recorderObject.x,z:recorderObject.z,rangeMetres:recorder.networkRangeMetres},
+      candidates.map(camera=>({id:camera.id,x:camera.x,z:camera.z,online:!!camera.deployedCamera?.powered&&camera.deployedCamera.state==='online',relayRangeMetres:24})),
+    );
+    const ids=new Set(reachable);
+    return candidates.filter(camera=>ids.has(camera.id)).sort((a,b)=>a.id.localeCompare(b.id));
   }
 
   adjustCameraFov(objectId:string,deltaDegrees:number):boolean {
