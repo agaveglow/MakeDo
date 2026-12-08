@@ -34,7 +34,7 @@ try {
     content: { worldObjects: id === 'radio-pack' ? [archetype()] : [] },
   });
   const parsed = parseContentMod(JSON.stringify(pack('radio-pack')));
-  assert.equal(parsed.ok, true, 'valid data-only world-object pack should load');
+  assert.equal(parsed.ok, true, 'valid data-only world-object pack should load: ' + (parsed.ok ? 'ok' : parsed.error));
   assert.equal(parsed.pack.manifest.id, 'radio-pack');
   assert.equal(parsed.pack.content.worldObjects[0].id, 'radio-pack:field-radio');
 
