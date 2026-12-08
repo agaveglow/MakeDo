@@ -13,7 +13,7 @@ class MemoryStorage {
 const server = await createServer({ configFile: false, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
 try {
   const { Sim } = await server.ssrLoadModule('/src/sim/sim.ts');
-  const { createSave } = await server.ssrLoadModule('/src/sim/save.ts');
+  const { createSave, parseSave } = await server.ssrLoadModule('/src/sim/save.ts');
   const { listSaveSlots, writeSaveSlot, readSaveSlot, renameSaveSlot, deleteSaveSlot } = await server.ssrLoadModule('/src/sim/saveSlots.ts');
   const storage = new MemoryStorage();
   const sim = await Sim.create(90210);
@@ -37,12 +37,22 @@ try {
   assert.equal(loaded.state.world.objects[0].id, 'yard-radio-001');
   assert.equal(loaded.state.deviceAssemblies[0].components[0].id, 'component-in-build', 'named saves preserve assembled component identities');
 
+  // Portable export files contain a validated SaveFile, not the private slot wrapper.
+  const exportedText = JSON.stringify(loaded);
+  const imported = parseSave(exportedText);
+  assert.ok(imported, 'an exported save should pass the same validation used by import');
+  assert.equal(imported.state.world.seed, 90210);
+  writeSaveSlot(storage, 'slot-imported', 'Imported world', imported);
+  assert.equal(readSaveSlot(storage, 'slot-imported').state.world.seed, 90210, 'an imported save should become an independent named slot');
+  assert.equal(parseSave('{not-json'), undefined, 'invalid import text must be rejected');
+
   assert.equal(renameSaveSlot(storage, 'slot-a', 'Workshop world').name, 'Workshop world');
   assert.equal(listSaveSlots(storage)[0].name, 'Workshop world');
   const duplicate = writeSaveSlot(storage, 'slot-copy', 'Workshop world copy', loaded);
   assert.equal(duplicate.seed, 90210);
   assert.equal(listSaveSlots(storage).length, 2, 'a copied slot should be independent');
   assert.equal(deleteSaveSlot(storage, 'slot-copy'), true);
+  assert.equal(deleteSaveSlot(storage, 'slot-imported'), true);
   assert.equal(deleteSaveSlot(storage, 'slot-a'), true);
   assert.equal(readSaveSlot(storage, 'slot-a'), undefined);
   assert.equal(deleteSaveSlot(storage, 'slot-a'), false);
