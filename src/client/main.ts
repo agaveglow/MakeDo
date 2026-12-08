@@ -87,6 +87,7 @@ async function start() {
   hud.innerHTML = `
     <div class="clock panel"><span class="day heading"></span><span class="time"></span><span class="mood"></span></div>
     <div class="place panel"></div>
+    <div class="inventory panel">Materials: <span class="inventory-count"></span></div>
     <div class="help panel walk-help">
       ${k('forward')}${k('left')}${k('back')}${k('right')} walk &nbsp; ${k('run')} run &nbsp;
       mouse or <kbd>←</kbd><kbd>→</kbd> look &nbsp; <kbd>Esc</kbd> free the mouse
@@ -114,6 +115,7 @@ async function start() {
   const elTime = q('.time');
   const elMood = q('.mood');
   const elPlace = q('.place');
+  const elInventory = q('.inventory-count');
   const elClick = q('.click-to-play');
   const elWalkHelp = q('.walk-help');
   const elDriveHelp = q('.drive-help');
@@ -205,6 +207,9 @@ async function start() {
       }
     }
 
+    // Collected piles disappear from the world but remain in the save state.
+    for (const item of view.salvage) item.object.visible = !item.pile.depleted;
+
     // Vehicles.
     for (const vv of view.vehicles) {
       const v = vv.vehicle;
@@ -273,6 +278,8 @@ async function start() {
     elDay.textContent = `Day ${clock.day}`;
     elTime.textContent = clock.text;
     elMood.textContent = light.name;
+    const bag = p.inventory;
+    elInventory.textContent = `Scrap ${bag.scrap} · Timber ${bag.timber} · Components ${bag.components}`;
     const placeName = sim.placeAtPlayer()?.name ?? 'Outskirts of Graft';
     if (placeName !== lastPlace) {
       elPlace.textContent = placeName;
