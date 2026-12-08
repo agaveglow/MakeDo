@@ -428,6 +428,7 @@ async function start() {
     }
     elAssemblyStatus.textContent = selected.length + ' component(s) · ' + deviceAssembly.connections.length + ' connection(s) · ' + validateDeviceAssembly(deviceAssembly).length + ' structural issue(s)';
   }
+  elAssemblyName.addEventListener('change', persistDeviceAssembly);
   elAssemblyProject.addEventListener('change', () => {
     persistDeviceAssembly();
     const selected = sim.state.deviceAssemblies.find((item) => item.id === elAssemblyProject.value);
@@ -447,6 +448,7 @@ async function start() {
     deviceAssembly = createDeviceAssembly(id, 'New device ' + (sim.state.deviceAssemblies.length + 1));
     sim.state.deviceAssemblies.push(structuredClone(deviceAssembly));
     elAssemblyName.value = deviceAssembly.name;
+    persistDeviceAssembly();
     q('.assembly-diagnostics').replaceChildren();
     refreshAssemblyControls();
   });
