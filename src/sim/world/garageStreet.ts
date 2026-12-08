@@ -53,6 +53,7 @@ export function buildGarageStreet(seed: number): World {
     { id: 'yard-generator', kind: 'generator', plotId: 'player-plot', x: 63.0, z: -23.0, rot: 0 },
     { id: 'yard-trolley-jack', kind: 'trolleyJack', plotId: 'player-plot', x: 48.0, z: -22.5, rot: 0 },
     { id: 'yard-lift', kind: 'lift', plotId: 'player-plot', x: 55.5, z: -23.0, rot: 0 },
+    { id: 'yard-electronics-bench', kind: 'electronicsBench', plotId: 'player-plot', x: 58.5, z: -26.3, rot: 0 },
   );
 
   const salvage = [
