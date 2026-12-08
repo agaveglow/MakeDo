@@ -112,12 +112,14 @@ export function refreshConstructionConnections(blocks: Block[]): void {
   }
 
   const supported = new Set<string>();
-  const queue = built.filter((block) => (block.y ?? 0) <= 0.05).map((block) => block.id);
+  const isSound = (block: Block) => (block.construction?.condition ?? 100) >= 20;
+  const queue = built.filter((block) => (block.y ?? 0) <= 0.05 && isSound(block)).map((block) => block.id);
   for (const id of queue) supported.add(id);
   while (queue.length) {
     const current = queue.shift()!;
     for (const next of connections.get(current) ?? []) {
-      if (!supported.has(next)) {
+      const nextBlock = built.find((block) => block.id === next);
+      if (nextBlock && isSound(nextBlock) && !supported.has(next)) {
         supported.add(next);
         queue.push(next);
       }
@@ -157,6 +159,37 @@ export function checkConstructionPlacement(world: World, block: Block, player: {
   const nearVehicle = world.vehicles.some((vehicle) => Math.hypot(vehicle.x - block.x, vehicle.z - block.z) < Math.hypot(extentX, extentZ) + 2.2);
   if (nearVehicle) return { ok: false, reason: 'Keep clear of vehicles and wrecks.' };
   return { ok: true };
+}
+
+/** Reduce a component's condition; support is recalculated by the caller. */
+export function damageConstruction(block: Block, amount: number): number {
+  if (!constructionKindFromId(block.id)) return block.construction?.condition ?? 0;
+  const current = block.construction?.condition ?? 100;
+  const condition = Math.max(0, Math.min(100, current - Math.max(0, amount)));
+  block.construction = {
+    kind: constructionKindFromId(block.id)!,
+    condition,
+    connections: block.construction?.connections ?? [],
+    supported: block.construction?.supported ?? true,
+  };
+  return condition;
+}
+
+/** Restore condition in fixed 25-point increments using one unit of the piece's material. */
+export function repairConstruction(block: Block): { ok: boolean; material?: 'timber' | 'scrap'; condition: number; reason?: string } {
+  const kind = constructionKindFromId(block.id);
+  if (!kind) return { ok: false, condition: 0, reason: 'That is not a player-built component.' };
+  const current = block.construction?.condition ?? 100;
+  if (current >= 100) return { ok: false, condition: current, reason: 'This component is already in good condition.' };
+  const material = CONSTRUCTION_PIECES[kind].material;
+  const condition = Math.min(100, current + 25);
+  block.construction = {
+    kind,
+    condition,
+    connections: block.construction?.connections ?? [],
+    supported: block.construction?.supported ?? true,
+  };
+  return { ok: true, material, condition };
 }
 
 export function constructionRefund(kind: ConstructionPieceKind): { material: 'timber' | 'scrap'; amount: number } {
