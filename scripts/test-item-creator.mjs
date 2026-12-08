@@ -33,6 +33,7 @@ try {
       { capability: 'input.digital', available: true, providedBy: 'push button' },
       { capability: 'control.command', available: true, providedBy: 'microcontroller' },
       { capability: 'signal.transmit', interface: 'rf.subghz', value: 25, unit: 'm', available: true, providedBy: 'radio module and antenna' },
+      { capability: 'display.status', available: true, providedBy: 'status LED' },
     ],
     tests: [{ id: 'remote.range', label: 'Range test', description: 'Transmit to receiver.', passed: true, measured: 25, target: 10, unit: 'm' }],
     structuralIssues: [],
