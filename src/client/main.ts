@@ -799,7 +799,8 @@ async function start() {
     if (input.pressed('tow')) sim.send({ type: 'tow' });
     if (input.pressed('circuitSource')) sim.send({ type: 'circuitSource' });
     if (input.pressed('circuitTarget')) sim.send({ type: 'circuitTarget' });
-    if (input.pressed('circuitConnect')) sim.send({ type: 'circuitConnect' });    if (input.pressed('buildMode') && !driving) {
+    if (input.pressed('circuitConnect')) sim.send({ type: 'circuitConnect' });
+    if (input.pressed('buildMode') && !driving) {
       constructionMode = !constructionMode;
       if (!constructionMode) constructionGhost.visible = false;
     }
