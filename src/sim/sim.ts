@@ -223,13 +223,16 @@ export class Sim {
     const parts = block.construction?.components ?? [];
     const lines = parts.map((part) => {
       const peers = block.construction?.memberConnections?.[part.id] ?? [];
-      const joints = peers.length ? ' · joints: ' + peers.map((peer) => {
+      const joints = peers.length ? ' · members: ' + peers.map((peer) => {
         const split = peer.lastIndexOf(':');
         return peer.slice(0, split) + ' [' + peer.slice(split + 1) + ']';
       }).join(', ') : '';
       return part.label + ': ' + (part.installed === false ? 'REMOVED' : part.condition + '%') +
         ' · material: ' + part.material + joints;
     });
+    const jointLines = (block.construction?.joints ?? []).map((joint) =>
+      'Joint ' + joint.type.toUpperCase() + ' · ' + joint.otherId +
+      ' · condition ' + joint.condition + '% · rating ' + joint.strength + '/100');
     const overall = block.construction?.condition ?? 100;
     const collapsed = block.construction?.collapsed ?? false;
     return {
@@ -241,7 +244,8 @@ export class Sim {
       message: 'Construction condition ' + Math.round(overall) + '% · ' +
         (collapsed ? 'COLLAPSED · rubble' : ((block.construction?.supported ?? true) ? 'supported' : 'UNSUPPORTED')) +
         ' · ' + (block.construction?.connections?.length ?? 0) + ' attached piece(s)' +
-        (lines.length ? '\n' + lines.join('\n') : '\nLegacy piece: subcomponent data will be created on first repair.'),
+        (lines.length ? '\n' + lines.join('\n') : '\nLegacy piece: subcomponent data will be created on first repair.') +
+        (jointLines.length ? '\n' + jointLines.join('\n') : ''),
     };
   }
 
