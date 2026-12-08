@@ -72,7 +72,7 @@ const world = {
   assert.equal(base.construction?.supported, true);
   assert.equal(neighbour.construction?.supported, true);
   assert.equal(upper.construction?.supported, true);
-  assert.equal(repairConstruction(base).reason, 'This component is already in good condition.');
+  assert.deepEqual(repairConstruction(base), { ok: true, material: 'timber', condition: 60 });
 
   // Subcomponents retain independent condition and their own repair material.
   const detailedWall = createConstructionBlock('player-build:timber-wall:1:12', 'timber-wall', 12, 8, 0);
