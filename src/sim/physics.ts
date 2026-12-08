@@ -21,6 +21,7 @@ const yawQuat = (rot: number) => ({ x: 0, y: Math.sin(rot / 2), z: 0, w: Math.co
 export class Physics {
   readonly world: RAPIER.World;
   readonly bodies = new Map<string, RAPIER.RigidBody>();
+  private readonly constructionBodies = new Map<string, RAPIER.RigidBody>();
 
   constructor(world: World, statics: Box[], dt: number) {
     this.world = new RAPIER.World({ x: 0, y: 0, z: 0 });
@@ -47,6 +48,22 @@ export class Physics {
       RAPIER.RigidBodyDesc.fixed().setTranslation(b.x, 1, b.z).setRotation(yawQuat(b.rot)),
     );
     this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hw, 1, b.hd).setFriction(0.3), body);
+  }
+
+  addConstructionBlock(id: string, b: Box) {
+    this.removeConstructionBlock(id);
+    const body = this.world.createRigidBody(
+      RAPIER.RigidBodyDesc.fixed().setTranslation(b.x, 1, b.z).setRotation(yawQuat(b.rot)),
+    );
+    this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hw, 1, b.hd).setFriction(0.3), body);
+    this.constructionBodies.set(id, body);
+  }
+
+  removeConstructionBlock(id: string) {
+    const body = this.constructionBodies.get(id);
+    if (!body) return;
+    this.world.removeRigidBody(body);
+    this.constructionBodies.delete(id);
   }
 
   private addVehicle(v: Vehicle) {
