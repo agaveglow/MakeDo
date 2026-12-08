@@ -240,8 +240,12 @@ export interface Inventory {
   recoveredComponents: ObjectComponentInstance[];
 }
 
+export type WorldMapId = 'graft' | 'moorland-depot';
+
 export interface World {
   seed: number;
+  /** Stable generator preset ID; absent on legacy saves until migration. */
+  mapId?: WorldMapId;
   name: string;
   /** Walkable bounds. */
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number };
