@@ -115,7 +115,7 @@ export function showStartMenu(): Promise<StartOptions> {
           <strong>Starting area</strong>
           <span>Graft · the player's yard (current prototype location)</span>
           <strong>Generation</strong>
-          <span>Hand-built test region. Seed import/export is ready; procedural regions are still in development.</span>
+          <span>Hand-built Graft layout with seed-based variation in buildings, colours, market details, wreck scatter and landscape. Full regional generation is still in development.</span>
         </div>
         <div class="menu-actions">
           <button data-action="export">Copy seed</button>
@@ -144,7 +144,7 @@ export function showStartMenu(): Promise<StartOptions> {
         }
         try {
           await navigator.clipboard.writeText(String(value));
-          message.textContent = 'Seed copied. The current Graft test map is fixed; procedural seed-based regions are still being built.';
+          message.textContent = 'Seed copied. Graft's layout is fixed for this prototype, but its decorative world dressing varies by seed.';
         } catch {
           message.textContent = 'Clipboard unavailable. Copy the seed from the field.';
           seedInput.focus();

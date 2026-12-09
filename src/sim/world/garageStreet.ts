@@ -33,9 +33,11 @@ const FIELD = { x0: 42, x1: 66, z0: -31, z1: -58 };
 const FIELD_GATE = { x0: 52, x1: 56 }; // from the yard into the wreck field
 
 export function buildGarageStreet(seed: number): World {
-  // The street is hand-built and ignores the seed for now (real generation comes in 0.7).
-  // Small decorative scatter still uses a seeded RNG, fixed so the street never changes.
-  const rng = createRng(0x9a4a6e);
+  // Graft's street plan and key gameplay locations remain authored for the current
+  // prototype, but its dressing is now generated from the world seed. House widths,
+  // colours, fence panels, market goods, wreck scatter and distant landscape therefore
+  // vary reproducibly without moving the tutorial-critical yard, vehicles or NPCs.
+  const rng = createRng((seed ^ 0x9a4a6e) >>> 0);
 
   const ground: Ground[] = [];
   const blocks: Block[] = [];
