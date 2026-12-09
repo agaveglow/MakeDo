@@ -234,10 +234,11 @@ export function regenerateRegionalTerrain(world: World, request: RegionalTerrain
     const nearestZ = Math.max(ground.z - halfD, Math.min(request.centre.z, ground.z + halfD));
     return inside(nearestX, nearestZ);
   };
+  // Reusing an operation ID elsewhere must not erase distant generated terrain.
   const replaced = world.ground.filter((ground) =>
     ground.regionalProvenance === 'generated' &&
-    (ground.id.startsWith(`${REGIONAL_GROUND_PREFIX}${request.id}:`) ||
-      (ground.id.startsWith(REGIONAL_GROUND_PREFIX) && footprintIntersectsRegion(ground))));
+    ground.id.startsWith(REGIONAL_GROUND_PREFIX) &&
+    footprintIntersectsRegion(ground));
   const retained = world.ground.filter((ground) => !replaced.some((item) => item.id === ground.id));
   const rng = createRng((world.seed ^ request.seed ^ 0x5245474e) >>> 0);
   const minX = Math.floor((request.centre.x - request.radius) / REGIONAL_CELL_SIZE);
