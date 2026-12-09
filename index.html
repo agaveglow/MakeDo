@@ -3,13 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Make Do 0.1</title>
+    <title>MakeDo 0.3</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Karla:wght@400;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/src/client/ui.css" />
   </head>
   <body>
+    <div id="boot-screen" role="status" aria-live="polite">
+      <div class="boot-mark">MAKE DO</div>
+      <div class="boot-status">Initialising workshop systems…</div>
+      <div class="boot-track"><span></span></div>
+    </div>
     <div id="app"></div>
     <script type="module" src="/src/client/main.ts"></script>
   </body>

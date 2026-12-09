@@ -1,0 +1,86 @@
+name: MakeDo CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/save-and-restore-foundation
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: makedo-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Type-check
+        run: npm run check
+      - name: Test keyboard and stored input bindings
+        run: npm run test:input
+      - name: Test electronics simulation
+        run: npm run test:electronics
+      - name: Test seeded world objects
+        run: npm run test:world-objects
+      - name: Test item creator validation
+        run: npm run test:item-creator
+      - name: Test recovered-component assembly
+        run: npm run test:device-assembly
+      - name: Test operational radio simulation
+        run: npm run test:device-operation
+      - name: Test radio deployment lifecycle
+        run: npm run test:device-deployment
+      - name: Test security camera lifecycle
+        run: npm run test:security-camera
+      - name: Test network video recorder lifecycle
+        run: npm run test:network-recorder
+      - name: Test device battery power model
+        run: npm run test:device-power
+      - name: Test seeded radio environment
+        run: npm run test:radio-environment
+      - name: Test construction placement and dismantling
+        run: npm run test:construction
+      - name: Test assembly bench checks
+        run: npm run test:assembly-bench
+      - name: Test component diagnostics
+        run: npm run test:component-diagnostics
+      - name: Test component repair
+        run: npm run test:component-repair
+      - name: Test save slot lifecycle
+        run: npm run test:save-slots
+      - name: Test safe data-only mod packs
+        run: npm run test:mods
+      - name: Test local mod library lifecycle
+        run: npm run test:mod-library
+      - name: Test regional reconstruction planning
+        run: npm run test:regional-reconstruction
+      - name: Test recovered-component regional machine
+        run: npm run test:regional-machine
+      - name: Test deterministic world map presets
+        run: npm run test:world-maps
+      - name: Test world seed configuration library
+        run: npm run test:world-seeds
+      - name: Test survey instrument
+        run: npm run test:survey
+      - name: Test NPC conversations
+        run: npm run test:npc-dialogue
+      - name: Test customer job lifecycle
+        run: npm run test:jobs
+      - name: Build production bundle
+        run: npm run build

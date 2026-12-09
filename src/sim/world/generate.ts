@@ -1,10 +1,14 @@
-// The world generator. Everything loads through here.
-// In 0.1 it ignores the seed and returns the hand-built Garage Street.
-// In 0.6 this is where the whole region gets generated from the seed.
-
-import type { World } from '../types';
+import type { World, WorldMapId } from '../types';
+import type { WorldObjectArchetype } from '../data/worldObjects';
 import { buildGarageStreet } from './garageStreet';
+import { buildMoorlandDepot } from './moorlandDepot';
+import { chooseStartingLocation } from './startLocations';
 
-export function generateWorld(seed: number): World {
-  return buildGarageStreet(seed);
+export function generateWorld(seed: number, modArchetypes: WorldObjectArchetype[] = [], mapId: WorldMapId = 'graft', startSelectionId = 'generator'): World {
+  const world: World = mapId === 'moorland-depot' ? buildMoorlandDepot(seed, modArchetypes) : buildGarageStreet(seed, modArchetypes);
+  const start = chooseStartingLocation(mapId, seed, startSelectionId);
+  world.spawn = { x: start.x, z: start.z, rot: start.rot };
+  world.generationVersion = 1;
+  world.startLocation = { id: start.id, name: start.name, x: start.x, z: start.z, factors: start.factors };
+  return world;
 }

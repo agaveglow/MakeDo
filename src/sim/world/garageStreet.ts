@@ -16,6 +16,8 @@
 // Everything is placeholder blocks. Sizes in metres.
 
 import { createRng } from '../rng';
+import { generateSurvivorGroups } from './population';
+import { instantiateWorldObject, WORLD_OBJECTS, type WorldObjectArchetype } from '../data/worldObjects';
 import type { Block, Ground, Npc, PaletteKey, Place, Plot, Station, Vehicle, World } from '../types';
 import { deadBoxVan, tomaszCab, townRig, wrecks } from './rigs';
 
@@ -32,10 +34,39 @@ const YARD_GATE = { x0: 49, x1: 57 }; // onto the street
 const FIELD = { x0: 42, x1: 66, z0: -31, z1: -58 };
 const FIELD_GATE = { x0: 52, x1: 56 }; // from the yard into the wreck field
 
-export function buildGarageStreet(seed: number): World {
-  // The street is hand-built and ignores the seed for now (real generation comes in 0.7).
-  // Small decorative scatter still uses a seeded RNG, fixed so the street never changes.
-  const rng = createRng(0x9a4a6e);
+export function buildGarageStreet(seed: number, modArchetypes: WorldObjectArchetype[] = []): World {
+  // The landmark layout is authored; district dressing and object condition vary by seed.
+  const rng = createRng(seed ^ 0x9a4a6e);
+  const objects = [
+    instantiateWorldObject('portableRadio', 'yard-radio-001', createRng(seed ^ 0x52414449), { x: 55.8, z: -29.2, y: 0.9 }),
+    instantiateWorldObject('cordlessDrill', 'yard-drill-001', createRng(seed ^ 0x4452494c), { x: 59.2, z: -18.0, y: 0.9 }),
+    instantiateWorldObject('desktopComputer', 'yard-computer-001', createRng(seed ^ 0x434f4d50), { x: 58.5, z: -26.3, y: 0.9 }),
+    instantiateWorldObject('securityCamera', 'yard-camera-001', createRng(seed ^ 0x43414d45), { x: 48.5, z: -7.5, y: 2.1 }),
+    instantiateWorldObject('networkRecorder', 'yard-recorder-001', createRng(seed ^ 0x4e565231), { x: 53.0, z: -28.0, y: 0.9 }),
+  ];
+  const yardSwitch = instantiateWorldObject('networkSwitch', 'yard-network-switch-001', createRng(seed ^ 0x53574954), { x: 56.0, z: -27.2, y: 0.45 });
+  yardSwitch.deployedSwitch = {
+    powered: true,
+    state: yardSwitch.components.every(part => part.condition >= 0.2 && part.faults.length === 0) ? 'online' : 'fault',
+    relayRangeMetres: 18,
+    portCount: 8,
+  };
+  objects.push(yardSwitch);
+
+  // Content packs contribute a small, deterministic set of recoverable finds.
+  // Keep the first integration bounded so a large collection cannot flood the scene.
+  const modRegistry: Record<string, WorldObjectArchetype> = { ...WORLD_OBJECTS };
+  for (const archetype of modArchetypes) modRegistry[archetype.id] = archetype;
+  const modObjects = modArchetypes.slice(0, 12).map((archetype, index) =>
+    instantiateWorldObject(
+      archetype.id,
+      `mod-object:${archetype.id}:${index}`,
+      createRng(seed ^ (0x4d4f4400 + index)),
+      { x: 43.5 + (index % 6) * 3.7, z: -34.5 - Math.floor(index / 6) * 8, y: 0.12 },
+      modRegistry,
+    ),
+  );
+  objects.push(...modObjects);
 
   const ground: Ground[] = [];
   const blocks: Block[] = [];
@@ -44,6 +75,29 @@ export function buildGarageStreet(seed: number): World {
   const stations: Station[] = [];
   const vehicles: Vehicle[] = [];
   const npcs: Npc[] = [];
+  // A compact salvage workshop: every station is a distinct physical machine.
+  // The layout leaves a clear approach to the van and keeps the lean-to accessible.
+  stations.push(
+    { id: 'yard-workbench', kind: 'workbench', plotId: 'player-plot', x: 59.2, z: -18.0, rot: 0 },
+    { id: 'yard-device-workbench', kind: 'deviceWorkbench', plotId: 'player-plot', x: 51.0, z: -29.0, rot: 0 },
+    { id: 'yard-tool-wall', kind: 'toolWall', plotId: 'player-plot', x: 59.0, z: -29.0, rot: 0 },
+    { id: 'yard-parts-shelf', kind: 'partsShelf', plotId: 'player-plot', x: 63.0, z: -28.8, rot: 0 },
+    { id: 'yard-generator', kind: 'generator', plotId: 'player-plot', x: 63.0, z: -23.0, rot: 0 },
+    { id: 'yard-trolley-jack', kind: 'trolleyJack', plotId: 'player-plot', x: 48.0, z: -22.5, rot: 0 },
+    { id: 'yard-lift', kind: 'lift', plotId: 'player-plot', x: 55.5, z: -23.0, rot: 0 },
+    { id: 'yard-electronics-bench', kind: 'electronicsBench', plotId: 'player-plot', x: 58.5, z: -26.3, rot: 0 },
+  );
+
+  const salvage = [
+    { id: 'salvage-timber-lean-to', kind: 'timber' as const, x: 47.2, z: -26.5, amount: 4 },
+    { id: 'salvage-scrap-yard', kind: 'scrap' as const, x: 60.3, z: -27.8, amount: 6 },
+    { id: 'salvage-fuel-generator', kind: 'fuel' as const, x: 64.0, z: -22.0, amount: 2 },
+    { id: 'salvage-components-pickup', kind: 'components' as const, x: 44.8, z: -39.5, amount: 2 },
+    { id: 'salvage-ethernet-coils', kind: 'cables' as const, x: 55.2, z: -30.2, amount: 4 },
+    { id: 'salvage-scrap-halden', kind: 'scrap' as const, x: 63.0, z: -41.5, amount: 5 },
+    { id: 'salvage-components-kestrel', kind: 'components' as const, x: 45.0, z: -52.5, amount: 4 },
+    { id: 'salvage-timber-runner', kind: 'timber' as const, x: 64.0, z: -54.5, amount: 3 },
+  ];
 
   let n = 0;
   const id = (prefix: string) => `${prefix}-${n++}`;
@@ -239,6 +293,8 @@ export function buildGarageStreet(seed: number): World {
   add({ x: 64.5, z: -28.5, w: 0.9, h: 0.9, d: 0.9, color: 'ink' });
   add({ x: 62.5, z: -29.2, w: 1.8, h: 0.7, d: 1.3, rot: 0.3, color: 'rust' });
 
+  // Componentised objects are rendered from their archetypes by the world view.
+
   // Your dead box-van rig, in the middle of the yard.
   vehicles.push(deadBoxVan({ id: 'van', x: yardCx + 1, z: -18, rot: 0 }));
 
@@ -337,6 +393,13 @@ export function buildGarageStreet(seed: number): World {
     add({ x, z, y: 2.0, w: 3.2, h: 3.6, d: 3.2, color: 'sage', shape: 'hill', solid: false });
   }
 
+  // Dispersed survivor groups are placed across the wider district, away from the town centre.
+  const population = generateSurvivorGroups('graft', seed);
+  npcs.push(...population.npcs);
+  places.push(...population.places);
+  ground.push(...population.ground);
+  blocks.push(...population.blocks);
+
   // Tomasz's stranded lorry cab on the verge (his job starts when Nell mentions it).
   vehicles.push(tomaszCab({ id: 'tomasz-cab', x: 214, z: 2.4, rot: -Math.PI / 2 }));
 
@@ -345,14 +408,15 @@ export function buildGarageStreet(seed: number): World {
   vehicles.push(townRig({ id: 'ray-mule', x: 26, z: 9.2, rot: Math.PI / 2 }, "Ray's mule", 'mule', 'sage'));
 
   // ── People ──────────────────────────────────────────────
-  npcs.push({ id: 'ada', name: 'Ada Dobson', role: 'Runs the parts shop', x: -24, z: -6.0, rot: 0, color: 'teal' });
-  npcs.push({ id: 'ray', name: 'Ray Hartley', role: 'Runs the rival garage', x: 15.5, z: 9.6, rot: Math.PI, color: 'slate' });
-  npcs.push({ id: 'nell', name: 'Nell', role: 'Keeps the café; hears everything', x: -6.2, z: 5.8, rot: Math.PI, color: 'terracotta' });
-  npcs.push({ id: 'wilf', name: 'Wilf Tunnicliffe', role: 'Market trader: scrap for fuel', x: 3.5, z: -14.3, rot: 0, color: 'sage' });
-  npcs.push({ id: 'tomasz', name: 'Tomasz', role: 'Convoy driver, stranded', x: 210, z: 5.4, rot: Math.PI, color: 'sage' });
+  npcs.push({ id: 'ada', name: 'Ada Dobson', role: 'Runs the parts shop', x: -24, z: -6.0, rot: 0, color: 'teal', dialogue: ['You after something specific, or just seeing what the shelves have left?', 'I can usually find a substitute if you bring me a sample and know what it needs to do.', 'Batteries and decent copper are getting harder to come by. Ask Wilf what he has been pulling out of the scrap.'] });
+  npcs.push({ id: 'ray', name: 'Ray Hartley', role: 'Runs the rival garage', x: 15.5, z: 9.6, rot: Math.PI, color: 'slate', dialogue: ['Another engineer setting up shop? Graft is not short of people with big plans.', 'Customers care about a repair that lasts. A quick fix that fails on the road costs you twice.', 'Get that van moving before you start promising anyone a fleet service.'] });
+  npcs.push({ id: 'nell', name: 'Nell', role: 'Keeps the café; hears everything', x: -6.2, z: 5.8, rot: Math.PI, color: 'terracotta', dialogue: ['Tea is on. You look like you have been underneath that van all morning.', 'A convoy came through before the road closed. One driver never made it back to the others.', 'Tomasz is stranded out past the old road. If you can tow him in, he might know what is happening further east.'] });
+  npcs.push({ id: 'wilf', name: 'Wilf Tunnicliffe', role: 'Market trader: scrap for fuel', x: 3.5, z: -14.3, rot: 0, color: 'sage', dialogue: ['Scrap for fuel, copper for components. Nothing moves for free these days.', 'Bring me clean metal and I might make you a better deal than the yard price.', 'Keep an eye on the relay compound. The old equipment still has useful parts if you know what to look for.'] });
+  npcs.push({ id: 'tomasz', name: 'Tomasz', role: 'Convoy driver, stranded', x: 210, z: 5.4, rot: Math.PI, color: 'sage', dialogue: ['You are the mechanic? My cab is dead and the convoy has gone on without me.', 'I heard a grinding noise before the drivetrain locked. I did not have the tools to strip it here.', 'If you can tow the cab somewhere safe, I can tell you which road is still passable.'] });
 
   return {
     seed,
+    mapId: 'graft',
     name: 'Garage Street, Graft',
     bounds: { minX: -TOWN_END_X + 1, maxX: AROAD_END_X, minZ: -61, maxZ: 30 },
     ground,
@@ -362,6 +426,8 @@ export function buildGarageStreet(seed: number): World {
     stations,
     vehicles,
     npcs,
+    salvage,
+    objects,
     // Dropped off just inside your yard gate, looking at the dead van.
     spawn: { x: 52, z: -10, rot: Math.PI },
   };
