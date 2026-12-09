@@ -550,13 +550,15 @@ async function start() {
   elTouchStick.addEventListener('pointerup', releaseStick);
   elTouchStick.addEventListener('pointercancel', releaseStick);
   elTouchStick.addEventListener('lostpointercapture', releaseStick);
-  const startGame = () => {
+  const startGame = (capturePointer = true) => {
     gameStarted = true;
     elClick.classList.add('hidden');
-    if (matchMedia('(pointer: fine)').matches) renderer.domElement.requestPointerLock?.();
+    // Title-screen actions that open a menu must not briefly capture the
+    // pointer. Pointer lock is requested only when the player enters play.
+    if (capturePointer && matchMedia('(pointer: fine)').matches) renderer.domElement.requestPointerLock?.();
   };
-  q('.title-continue').addEventListener('click', startGame);
-  q('.title-load').addEventListener('click', () => { startGame(); openWorldMenu(); });
+  q('.title-continue').addEventListener('click', () => startGame());
+  q('.title-load').addEventListener('click', () => { startGame(false); openWorldMenu(); });
   const elWalkHelp = q('.walk-help');
   const elDriveHelp = q('.drive-help');
   const elPrompt = q('.prompt');
@@ -1054,7 +1056,7 @@ async function start() {
       newWorldStatus.textContent = 'Browser storage is unavailable; the new world could not be started.';
     }
   });
-  q('.title-new').addEventListener('click', () => { startGame(); (q('.menu-new') as HTMLButtonElement).click(); });
+  q('.title-new').addEventListener('click', () => { startGame(false); (q('.menu-new') as HTMLButtonElement).click(); });
 
 
   // ── Recovered-component workbench (first playable slice) ──
