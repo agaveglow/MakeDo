@@ -1,0 +1,32 @@
+{
+  "carBattery": {
+    "slot": "battery",
+    "name": "Car battery",
+    "weight": 15
+  },
+  "truckBattery": {
+    "slot": "battery",
+    "name": "Truck battery",
+    "weight": 28
+  },
+  "exhaustSection": {
+    "slot": "exhaust",
+    "name": "Exhaust mid-section",
+    "weight": 6
+  },
+  "brakePadSet": {
+    "slot": "brakePads",
+    "name": "Front brake pad set",
+    "weight": 1.5
+  },
+  "brakeCaliper": {
+    "slot": "caliper",
+    "name": "Front brake caliper",
+    "weight": 3
+  },
+  "alternator": {
+    "slot": "alternator",
+    "name": "Alternator",
+    "weight": 4
+  }
+}

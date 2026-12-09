@@ -1,0 +1,144 @@
+{
+  "salvage": {
+    "wheel": {
+      "needs": "wheelBrace",
+      "seconds": 3,
+      "fixings": {
+        "count": 4,
+        "name": "wheel nut",
+        "names": "wheel nuts"
+      }
+    },
+    "battery": {
+      "needs": "socketSet",
+      "seconds": 2,
+      "fixings": {
+        "count": 2,
+        "name": "clamp bolt",
+        "names": "clamp bolts"
+      }
+    },
+    "exhaust": {
+      "needs": "socketSet",
+      "seconds": 4,
+      "fixings": {
+        "count": 3,
+        "name": "exhaust bolt",
+        "names": "exhaust bolts"
+      }
+    },
+    "brakePads": {
+      "needs": "socketSet",
+      "seconds": 2
+    },
+    "caliper": {
+      "needs": "socketSet",
+      "seconds": 3,
+      "fixings": {
+        "count": 2,
+        "name": "caliper bolt",
+        "names": "caliper bolts"
+      }
+    },
+    "body": {
+      "needs": "socketSet",
+      "seconds": 2.5
+    },
+    "engine": {
+      "needs": "socketSet",
+      "seconds": 6
+    },
+    "alternator": {
+      "needs": "socketSet",
+      "seconds": 3
+    }
+  },
+  "bolt": {
+    "wheel": {
+      "needs": "wheelBrace",
+      "seconds": 3,
+      "fixings": {
+        "count": 4,
+        "name": "wheel nut",
+        "names": "wheel nuts"
+      }
+    },
+    "battery": {
+      "needs": "socketSet",
+      "seconds": 2,
+      "fixings": {
+        "count": 2,
+        "name": "clamp bolt",
+        "names": "clamp bolts"
+      }
+    },
+    "exhaust": {
+      "needs": "socketSet",
+      "seconds": 4,
+      "fixings": {
+        "count": 3,
+        "name": "exhaust bolt",
+        "names": "exhaust bolts"
+      }
+    },
+    "brakePads": {
+      "needs": "socketSet",
+      "seconds": 2
+    },
+    "caliper": {
+      "needs": "socketSet",
+      "seconds": 3,
+      "fixings": {
+        "count": 2,
+        "name": "caliper bolt",
+        "names": "caliper bolts"
+      }
+    },
+    "alternator": {
+      "needs": "socketSet",
+      "seconds": 3
+    }
+  },
+  "weld": {
+    "patchExhaust": {
+      "scrap": 1,
+      "seconds": 5
+    },
+    "sidePlate": {
+      "scrap": 2,
+      "seconds": 8
+    }
+  },
+  "heaps": {
+    "scrap": {
+      "name": "scrap heap",
+      "gives": "scrapBundle",
+      "count": 6,
+      "seconds": 2
+    },
+    "pallets": {
+      "name": "pallet stack",
+      "gives": "timber",
+      "count": 4,
+      "seconds": 2
+    },
+    "seats": {
+      "name": "pile of old car seats",
+      "gives": "strap",
+      "count": 5,
+      "seconds": 1.5
+    }
+  },
+  "torque": {
+    "seconds": 2,
+    "green": [
+      0.6,
+      0.85
+    ],
+    "strip": 1,
+    "relaxedGreen": [
+      0.5,
+      0.92
+    ]
+  }
+}

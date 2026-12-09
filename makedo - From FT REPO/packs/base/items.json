@@ -1,0 +1,56 @@
+{
+  "fuelCan": {
+    "kind": "good",
+    "name": "Fuel can",
+    "weight": 10,
+    "note": "What the van runs on. Everyone takes fuel."
+  },
+  "foodCrate": {
+    "kind": "good",
+    "name": "Food crate",
+    "weight": 5,
+    "note": "Food for sharing and contextual exchange."
+  },
+  "scrapBundle": {
+    "kind": "material",
+    "name": "Scrap metal bundle",
+    "weight": 4,
+    "note": "Useful for repairs and construction."
+  },
+  "timber": {
+    "kind": "material",
+    "name": "Timber",
+    "weight": 4,
+    "note": "Old pallets and planks. Builds machines."
+  },
+  "strap": {
+    "kind": "material",
+    "name": "Salvaged strap",
+    "weight": 0.5,
+    "note": "Seat belts and ratchet straps. Makes a tow rope."
+  },
+  "wheelBrace": {
+    "kind": "tool",
+    "name": "Wheel brace",
+    "weight": 1.5,
+    "note": "Undoes wheel nuts."
+  },
+  "socketSet": {
+    "kind": "tool",
+    "name": "Socket set",
+    "weight": 3,
+    "note": "Undoes most bolts."
+  },
+  "multimeter": {
+    "kind": "tool",
+    "name": "Multimeter",
+    "weight": 0.5,
+    "note": "Measures battery voltage."
+  },
+  "buzzWelder": {
+    "kind": "tool",
+    "name": "Buzz-box welder",
+    "weight": 7,
+    "note": "Welds patches and plate. Burns scrap as filler."
+  }
+}
