@@ -1,8 +1,9 @@
 // Front-end game entry screen. This module owns presentation only; world rules stay in the sim.
 import type { GameState } from '../sim/types';
+import { generateWorld } from '../sim/world/generate';
 
 export type StartOptions =
-  | { mode: 'new'; seed: number }
+  | { mode: 'new'; seed: number; spawnId: string }
   | { mode: 'load'; state: GameState };
 
 const SETTINGS_KEY = 'makedo.settings.v1';
@@ -111,12 +112,10 @@ export function showStartMenu(): Promise<StartOptions> {
           <input id="seed-import" aria-label="Paste an exported seed" placeholder="Paste an exported seed…" />
           <button data-action="import">Import</button>
         </div>
-        <div class="menu-info">
-          <strong>Starting area</strong>
-          <span>Graft · the player's yard (current prototype location)</span>
-          <strong>Generation</strong>
-          <span>Seeded Graft surroundings now include five outlying communities and dispersed recruitable characters. Choosing a starting plot and full terrain generation are still in development.</span>
-        </div>
+        <label class="menu-label" for="spawn-location">Starting location</label>
+        <select id="spawn-location" class="menu-select"></select>
+        <p id="spawn-description" class="menu-info"></p>
+        <p class="menu-info">The same seed always creates the same region. Remote starts move your plot and broken van; Graft's wreck field remains available to explore.</p>
         <div class="menu-actions">
           <button data-action="export">Copy seed</button>
           <button class="menu-primary" data-action="start">Start Game</button>
@@ -126,7 +125,34 @@ export function showStartMenu(): Promise<StartOptions> {
       panel.querySelector<HTMLButtonElement>('[data-action="back"]')!.onclick = renderHome;
       const seedInput = panel.querySelector<HTMLInputElement>('#world-seed')!;
       const message = panel.querySelector<HTMLElement>('.menu-message')!;
-      panel.querySelector<HTMLButtonElement>('[data-action="random"]')!.onclick = () => { seedInput.value = String(randomSeed()); };
+      const spawnSelect = panel.querySelector<HTMLSelectElement>('#spawn-location')!;
+      const spawnDescription = panel.querySelector<HTMLElement>('#spawn-description')!;
+      const refreshSpawnOptions = (preferredId?: string) => {
+        const value = Number(seedInput.value);
+        if (!Number.isSafeInteger(value) || value < 0 || value > 0xffffffff) return;
+        const options = generateWorld(value >>> 0).region?.spawnOptions ?? [];
+        const selected = preferredId && options.some((option) => option.id === preferredId)
+          ? preferredId : options[0]?.id;
+        spawnSelect.innerHTML = options.map((option) => {
+          const f = option.factors;
+          return `<option value="${option.id}">${option.name} · access ${f.access}/5 · resources ${f.resources}/5</option>`;
+        }).join('');
+        if (selected) spawnSelect.value = selected;
+        const updateDescription = () => {
+          const option = options.find((entry) => entry.id === spawnSelect.value);
+          if (!option) return;
+          const f = option.factors;
+          spawnDescription.textContent = `${option.description} Safety ${f.safety}/5 · resources ${f.resources}/5 · access ${f.access}/5 · community ${f.community}/5.`;
+        };
+        spawnSelect.onchange = updateDescription;
+        updateDescription();
+      };
+      refreshSpawnOptions();
+      panel.querySelector<HTMLButtonElement>('[data-action="random"]')!.onclick = () => {
+        seedInput.value = String(randomSeed());
+        refreshSpawnOptions();
+      };
+      seedInput.onchange = () => refreshSpawnOptions();
       panel.querySelector<HTMLButtonElement>('[data-action="import"]')!.onclick = () => {
         const value = Number(panel.querySelector<HTMLInputElement>('#seed-import')!.value.trim());
         if (!Number.isSafeInteger(value) || value < 0 || value > 0xffffffff) {
@@ -134,6 +160,7 @@ export function showStartMenu(): Promise<StartOptions> {
           return;
         }
         seedInput.value = String(value);
+        refreshSpawnOptions();
         message.textContent = 'Seed imported.';
       };
       panel.querySelector<HTMLButtonElement>('[data-action="export"]')!.onclick = async () => {
@@ -144,7 +171,7 @@ export function showStartMenu(): Promise<StartOptions> {
         }
         try {
           await navigator.clipboard.writeText(String(value));
-          message.textContent = 'Seed copied. Graft's layout is fixed for this prototype, but its decorative world dressing varies by seed.';
+          message.textContent = 'Seed copied. The seed also determines the surrounding communities and available starting plots.';
         } catch {
           message.textContent = 'Clipboard unavailable. Copy the seed from the field.';
           seedInput.focus();
@@ -158,7 +185,7 @@ export function showStartMenu(): Promise<StartOptions> {
           return;
         }
         root.remove();
-        resolve({ mode: 'new', seed: value >>> 0 });
+        resolve({ mode: 'new', seed: value >>> 0, spawnId: spawnSelect.value || 'graft-yard' });
       };
     };
 

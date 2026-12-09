@@ -89,3 +89,28 @@ export function addOuterRegion(world: World, seed: number): void {
   world.region = { settlements, spawnOptions };
   world.bounds = { minX: -260, maxX: 470, minZ: -230, maxZ: 280 };
 }
+
+
+/** Apply a selected candidate plot to a fresh world. Existing saves are never re-positioned. */
+export function applyStartingPlot(world: World, spawnId: string): void {
+  const option = world.region?.spawnOptions.find((entry) => entry.id === spawnId);
+  if (!option || option.id === 'graft-yard') return;
+
+  world.spawn = { x: option.x, z: option.z, rot: option.rot };
+  const plot = world.plots.find((entry) => entry.owner === 'player');
+  if (plot) Object.assign(plot, { x: option.x, z: option.z, w: 24, d: 20 });
+  const van = world.vehicles.find((entry) => entry.id === 'van');
+  if (van) {
+    van.x = option.x + 5;
+    van.z = option.z + 3;
+    van.rot = option.rot;
+  }
+  world.ground.push(
+    { id: `starting-plot-${option.id}`, x: option.x, z: option.z, w: 24, d: 20, color: 'sand', layer: 1 },
+    { id: `starting-pad-${option.id}`, x: option.x + 5, z: option.z + 3, w: 9, d: 10, color: 'gritstone', layer: 2 },
+  );
+  world.places.push({
+    id: `your-plot-${option.id}`, name: 'Your starting plot',
+    x: option.x, z: option.z, w: 24, d: 20,
+  });
+}

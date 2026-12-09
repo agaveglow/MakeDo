@@ -42,7 +42,7 @@ async function start() {
   const startOptions = await showStartMenu();
   const sim = startOptions.mode === 'load'
     ? await Sim.restore(startOptions.state)
-    : await Sim.create(startOptions.seed);
+    : await Sim.create(startOptions.seed, startOptions.spawnId);
   const app = document.getElementById('app')!;
 
   // ── Renderer, scene, camera ───────────────────────────────
