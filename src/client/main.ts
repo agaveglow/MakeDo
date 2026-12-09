@@ -9,7 +9,7 @@ import { lightingAt } from './palette';
 import { RopeView } from './rope';
 import { buildRig } from './rigView';
 import { buildWorldView, personObject } from './worldView';
-import { showStartMenu } from './menu';
+import { AUTOSAVE_KEY, showPauseMenu, showStartMenu, writeSave } from './menu';
 
 const MPH = 2.237; // m/s to miles per hour
 
@@ -39,8 +39,10 @@ async function start() {
     // Fall back to the default font.
   }
 
-  const { seed } = await showStartMenu();
-  const sim = await Sim.create(seed);
+  const startOptions = await showStartMenu();
+  const sim = startOptions.mode === 'load'
+    ? await Sim.restore(startOptions.state)
+    : await Sim.create(startOptions.seed);
   const app = document.getElementById('app')!;
 
   // ── Renderer, scene, camera ───────────────────────────────
@@ -140,6 +142,11 @@ async function start() {
   let acc = 0;
   let lastPlace = '';
   let lastPrompt = '';
+  let paused = false;
+  let autosaveElapsed = 0;
+  const saveGame = (key = AUTOSAVE_KEY) => writeSave(key, sim.state);
+  saveGame();
+  window.addEventListener('pagehide', () => { saveGame(); });
   const target = new THREE.Vector3();
   const wanted = new THREE.Vector3();
   const tmp = new THREE.Vector3();
@@ -148,23 +155,34 @@ async function start() {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     const p = sim.state.player;
+    if (input.pressed('menu') && !paused) {
+      paused = true;
+      void showPauseMenu(() => saveGame('makedo.save.manual.v1')).then((choice) => {
+        if (choice === 'title') { saveGame(); window.location.reload(); return; }
+        paused = false;
+      });
+    }
+    if (!paused) {
+      autosaveElapsed += dt;
+      if (autosaveElapsed >= 60) { saveGame(); autosaveElapsed = 0; }
+    }
     const driving = p.inVehicle ? sim.vehicle(p.inVehicle) : undefined;
 
     // Look around.
-    const m = input.takeMouse();
+    const m = paused ? { dx: 0, dy: 0 } : input.takeMouse();
     if (m.dx !== 0 || m.dy !== 0) lastMouseLook = now;
     camYaw -= m.dx * MOUSE_SENS;
     camPitch = Math.max(-0.15, Math.min(1.2, camPitch + m.dy * MOUSE_SENS));
-    if (input.held('turnLeft')) camYaw += 2.2 * dt;
-    if (input.held('turnRight')) camYaw -= 2.2 * dt;
+    if (!paused && input.held('turnLeft')) camYaw += 2.2 * dt;
+    if (!paused && input.held('turnRight')) camYaw -= 2.2 * dt;
 
     // Controls: walking moves relative to the camera; driving uses the pedals and wheel.
     const ax = (input.held('right') ? 1 : 0) - (input.held('left') ? 1 : 0);
     const az = (input.held('forward') ? 1 : 0) - (input.held('back') ? 1 : 0);
-    if (driving) {
+    if (!paused && driving) {
       sim.send({ type: 'move', dirX: 0, dirZ: 0, run: false });
       sim.send({ type: 'drive', throttle: az, steer: ax, handbrake: input.held('handbrake') });
-    } else {
+    } else if (!paused) {
       const fwdX = Math.sin(camYaw);
       const fwdZ = Math.cos(camYaw);
       sim.send({
@@ -174,15 +192,17 @@ async function start() {
         run: input.held('run'),
       });
     }
-    if (input.pressed('interact')) sim.send({ type: 'interact' });
-    if (input.pressed('tow')) sim.send({ type: 'tow' });
+    if (!paused && input.pressed('interact')) sim.send({ type: 'interact' });
+    if (!paused && input.pressed('tow')) sim.send({ type: 'tow' });
     input.endFrame();
 
     // Run the sim in fixed steps so it behaves the same on any machine.
-    acc += dt;
-    while (acc >= RULES.dt) {
-      sim.step();
-      acc -= RULES.dt;
+    if (!paused) {
+      acc += dt;
+      while (acc >= RULES.dt) {
+        sim.step();
+        acc -= RULES.dt;
+      }
     }
 
     // Vehicles.

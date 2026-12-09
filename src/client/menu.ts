@@ -1,9 +1,34 @@
 // Front-end game entry screen. This module owns presentation only; world rules stay in the sim.
-export interface StartOptions {
-  seed: number;
-}
+import type { GameState } from '../sim/types';
+
+export type StartOptions =
+  | { mode: 'new'; seed: number }
+  | { mode: 'load'; state: GameState };
 
 const SETTINGS_KEY = 'makedo.settings.v1';
+export const AUTOSAVE_KEY = 'makedo.save.autosave.v1';
+export const MANUAL_SAVE_KEY = 'makedo.save.manual.v1';
+
+interface SaveEnvelope { version: 1; savedAt: number; state: GameState; }
+
+function readSave(key: string): SaveEnvelope | undefined {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) ?? 'null') as SaveEnvelope | null;
+    if (value?.version !== 1 || !value.state?.world || !Array.isArray(value.state.world.vehicles) || !value.state.player) return undefined;
+    return value;
+  } catch { return undefined; }
+}
+
+export function writeSave(key: string, state: GameState): boolean {
+  try {
+    localStorage.setItem(key, JSON.stringify({ version: 1, savedAt: Date.now(), state } satisfies SaveEnvelope));
+    return true;
+  } catch { return false; }
+}
+
+function saveLabel(save: SaveEnvelope): string {
+  return new Date(save.savedAt).toLocaleString();
+}
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -44,6 +69,8 @@ export function showStartMenu(): Promise<StartOptions> {
     root.appendChild(panel);
     document.body.appendChild(root);
 
+    const autosave = readSave(AUTOSAVE_KEY);
+    const manualSave = readSave(MANUAL_SAVE_KEY);
     const renderHome = () => {
       panel.innerHTML = `
         <p class="menu-eyebrow">A survival-crafting world</p>
@@ -51,8 +78,8 @@ export function showStartMenu(): Promise<StartOptions> {
         <p class="menu-subtitle">A Yorkshire world, rebuilding one useful thing at a time.</p>
         <div class="menu-actions">
           <button class="menu-primary" data-action="new">New Game</button>
-          <button disabled title="Save slots are being built">Continue</button>
-          <button disabled title="Save management is being built">Load Game</button>
+          <button data-action="continue" ${autosave ? '' : 'disabled'}>Continue${autosave ? ` · ${saveLabel(autosave)}` : ''}</button>
+          <button data-action="load" ${manualSave ? '' : 'disabled'}>Load Game${manualSave ? ` · ${saveLabel(manualSave)}` : ''}</button>
           <button disabled title="Mod support is planned">Mods</button>
           <button data-action="settings">Settings</button>
         </div>
@@ -60,6 +87,14 @@ export function showStartMenu(): Promise<StartOptions> {
       `;
       panel.querySelector<HTMLButtonElement>('[data-action="new"]')!.onclick = renderNewGame;
       panel.querySelector<HTMLButtonElement>('[data-action="settings"]')!.onclick = renderSettings;
+      panel.querySelector<HTMLButtonElement>('[data-action="continue"]')!.onclick = () => {
+        if (!autosave) return;
+        root.remove(); resolve({ mode: 'load', state: autosave.state });
+      };
+      panel.querySelector<HTMLButtonElement>('[data-action="load"]')!.onclick = () => {
+        if (!manualSave) return;
+        root.remove(); resolve({ mode: 'load', state: manualSave.state });
+      };
     };
 
     const renderNewGame = () => {
@@ -109,7 +144,7 @@ export function showStartMenu(): Promise<StartOptions> {
         }
         try {
           await navigator.clipboard.writeText(String(value));
-          message.textContent = 'Seed copied. Keep it to recreate this world.';
+          message.textContent = 'Seed copied. The current Graft test map is fixed; procedural seed-based regions are still being built.';
         } catch {
           message.textContent = 'Clipboard unavailable. Copy the seed from the field.';
           seedInput.focus();
@@ -123,7 +158,7 @@ export function showStartMenu(): Promise<StartOptions> {
           return;
         }
         root.remove();
-        resolve({ seed: value >>> 0 });
+        resolve({ mode: 'new', seed: value >>> 0 });
       };
     };
 
@@ -147,5 +182,33 @@ export function showStartMenu(): Promise<StartOptions> {
     };
 
     renderHome();
+  });
+}
+
+
+export function showPauseMenu(onSave: () => boolean): Promise<'resume' | 'title'> {
+  return new Promise((resolve) => {
+    const root = element('div', 'menu-screen pause-screen');
+    const panel = element('section', 'menu-panel');
+    panel.innerHTML = `
+      <p class="menu-eyebrow">Game paused</p>
+      <h2>Pause</h2>
+      <div class="menu-actions">
+        <button class="menu-primary" data-action="resume">Resume</button>
+        <button data-action="save">Save Game</button>
+        <button data-action="title">Save & Return to Title</button>
+      </div>
+      <p class="menu-message" aria-live="polite"></p>
+    `;
+    root.appendChild(panel);
+    document.body.appendChild(root);
+    panel.querySelector<HTMLButtonElement>('[data-action="resume"]')!.onclick = () => { root.remove(); resolve('resume'); };
+    panel.querySelector<HTMLButtonElement>('[data-action="save"]')!.onclick = () => {
+      const ok = onSave();
+      panel.querySelector<HTMLElement>('.menu-message')!.textContent = ok ? 'Game saved.' : 'Save failed. Browser storage may be full or unavailable.';
+    };
+    panel.querySelector<HTMLButtonElement>('[data-action="title"]')!.onclick = () => {
+      onSave(); root.remove(); resolve('title');
+    };
   });
 }

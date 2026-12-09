@@ -75,9 +75,14 @@ export class Sim {
     return new Sim(seed);
   }
 
-  private constructor(seed: number) {
-    const world = generateWorld(seed);
-    this.state = {
+  static async restore(state: GameState): Promise<Sim> {
+    await initPhysics();
+    return new Sim(state.world.seed, state);
+  }
+
+  private constructor(seed: number, restoredState?: GameState) {
+    const world = restoredState?.world ?? generateWorld(seed);
+    this.state = restoredState ?? {
       world,
       player: { x: world.spawn.x, z: world.spawn.z, rot: world.spawn.rot, speed: 0 },
       clock: RULES.startHour,
