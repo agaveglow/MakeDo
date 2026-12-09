@@ -300,3 +300,16 @@ h2,
   color: var(--ink, #1e1e24);
   font: inherit;
 }
+
+.crew {
+  position: absolute;
+  top: 58px;
+  left: 14px;
+  max-width: min(360px, calc(100vw - 28px));
+  font-size: 0.85em;
+}
+.crew-names {
+  display: block;
+  margin-top: 2px;
+  opacity: 0.8;
+}

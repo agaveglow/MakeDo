@@ -81,7 +81,7 @@ async function start() {
   hud.innerHTML = `
     <div class="clock panel"><span class="day heading"></span><span class="time"></span><span class="mood"></span></div>
     <div class="place panel"></div>
-    <div class="crew panel">Crew: <span class="crew-count">0</span></div>
+    <div class="crew panel">Crew: <span class="crew-count">0</span><span class="crew-names"></span></div>
     <div class="help panel walk-help">
       ${k('forward')}${k('left')}${k('back')}${k('right')} walk &nbsp; ${k('run')} run &nbsp;
       mouse or <kbd>←</kbd><kbd>→</kbd> look &nbsp; <kbd>Esc</kbd> free the mouse
@@ -110,6 +110,7 @@ async function start() {
   const elMood = q('.mood');
   const elPlace = q('.place');
   const elCrewCount = q('.crew-count');
+  const elCrewNames = q('.crew-names');
   const elClick = q('.click-to-play');
   const elWalkHelp = q('.walk-help');
   const elDriveHelp = q('.drive-help');
@@ -314,6 +315,7 @@ async function start() {
     // NPC labels within 9 m, placed above their heads on screen.
     const crew = sim.state.world.npcs.filter((npc) => npc.recruited);
     elCrewCount.textContent = String(crew.length);
+    elCrewNames.textContent = crew.length ? ` · ${crew.map((npc) => npc.name).join(', ')}` : '';
     view.npcs.forEach(({ npc, object }, i) => {
       object.position.set(npc.x, 0, npc.z);
       const el = labels[i];

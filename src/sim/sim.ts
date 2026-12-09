@@ -353,6 +353,11 @@ export class Sim {
     if (recruit) {
       recruit.recruited = true;
       recruit.recruitable = false;
+      const origin = recruit.settlementId;
+      if (origin) {
+        const previousHome = this.state.world.region?.settlements.find((site) => site.id === origin);
+        if (previousHome) previousHome.population = Math.max(0, previousHome.population - 1);
+      }
       recruit.settlementId = 'player-settlement';
       const region = this.state.world.region;
       if (region) {
@@ -360,7 +365,7 @@ export class Sim {
         if (!home) {
           home = {
             id: 'player-settlement', name: 'Your settlement', kind: 'hamlet',
-            x: p.x, z: p.z, description: 'Your growing crew and the home base they are helping to build.', population: 1,
+            x: p.x, z: p.z, description: 'Your growing crew and the home base they are helping to build.', population: 0,
           };
           region.settlements.push(home);
         }
