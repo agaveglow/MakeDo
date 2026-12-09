@@ -556,7 +556,7 @@ async function start() {
     if (matchMedia('(pointer: fine)').matches) renderer.domElement.requestPointerLock?.();
   };
   q('.title-continue').addEventListener('click', startGame);
-  q('.title-load').addEventListener('click', () => openWorldMenu());
+  q('.title-load').addEventListener('click', () => { startGame(); openWorldMenu(); });
   const elWalkHelp = q('.walk-help');
   const elDriveHelp = q('.drive-help');
   const elPrompt = q('.prompt');
@@ -815,6 +815,16 @@ async function start() {
 
   elMenuButton.addEventListener('click', () => menuOpen ? closeWorldMenu() : openWorldMenu());
 
+  // Escape is the consistent pause/resume control on keyboard. The world menu
+  // pauses simulation time, so residents, machines and vehicles cannot advance
+  // while the player is managing saves or settings.
+  window.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || event.repeat || !gameStarted) return;
+    event.preventDefault();
+    if (menuOpen) closeWorldMenu();
+    else openWorldMenu();
+  });
+
   const saveImportButton = q('.save-import');
   const saveImportFile = q('.save-import-file') as HTMLInputElement;
   saveImportButton.addEventListener('click', () => saveImportFile.click());
@@ -1044,7 +1054,7 @@ async function start() {
       newWorldStatus.textContent = 'Browser storage is unavailable; the new world could not be started.';
     }
   });
-  q('.title-new').addEventListener('click', () => (q('.menu-new') as HTMLButtonElement).click());
+  q('.title-new').addEventListener('click', () => { startGame(); (q('.menu-new') as HTMLButtonElement).click(); });
 
 
   // ── Recovered-component workbench (first playable slice) ──
@@ -1754,7 +1764,7 @@ async function start() {
 
     // Run the sim in fixed steps so it behaves the same on any machine.
     acc += dt;
-    while (acc >= RULES.dt) {
+    while (acc >= RULES.dt && !menuOpen) {
       sim.step();
       for (const collapsedId of sim.consumeConstructionCollapseEvents()) {
         refreshConstructionVisual(collapsedId);
@@ -1769,6 +1779,7 @@ async function start() {
       }
       acc -= RULES.dt;
     }
+    if (menuOpen) acc = 0;
     if (sim.state.generator.running !== generatorRunningVisual) {
       generatorLampMaterial.color.set(sim.state.generator.running ? 0x39a9b5 : 0x96533f);
       generatorLampMaterial.emissive.set(sim.state.generator.running ? 0x39a9b5 : 0x301b1a);
