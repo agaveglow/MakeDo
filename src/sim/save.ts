@@ -241,6 +241,28 @@ export function parseSave(raw: string): SaveFile | undefined {
       if (npc.settlementDuty !== undefined && !['idle', 'mechanic', 'builder'].includes(npc.settlementDuty)) return undefined;
       if (npc.recruitmentOrder !== undefined && (!Number.isInteger(npc.recruitmentOrder) || npc.recruitmentOrder < 1 || npc.recruitmentOrder > 4)) return undefined;
     }
+    if (candidate.world.region !== undefined) {
+      const region = candidate.world.region;
+      if (!region || !Array.isArray(region.sites) || region.sites.length > 500) return undefined;
+      const siteIds = new Set<string>(), groupIds = new Set<string>(), indexedNpcIds = new Set<string>();
+      for (const site of region.sites) {
+        if (!site || typeof site.id !== 'string' || !site.id || siteIds.has(site.id) ||
+            typeof site.groupId !== 'string' || !site.groupId || groupIds.has(site.groupId) ||
+            typeof site.name !== 'string' || !site.name.trim() || site.name.length > 80 ||
+            !['quarry', 'shelter', 'roadside', 'depot', 'farm'].includes(site.kind) ||
+            !Number.isFinite(site.x) || !Number.isFinite(site.z) ||
+            !Number.isInteger(site.population) || site.population < 1 || site.population > 3 ||
+            !Array.isArray(site.memberIds) || site.memberIds.length !== site.population) return undefined;
+        siteIds.add(site.id);
+        groupIds.add(site.groupId);
+        for (const npcId of site.memberIds) {
+          if (typeof npcId !== 'string' || !npcId || indexedNpcIds.has(npcId)) return undefined;
+          const npc = candidate.world.npcs.find((person) => person.id === npcId);
+          if (!npc || npc.populationOrigin !== 'generated' || npc.groupId !== site.groupId || npc.groupName !== site.name) return undefined;
+          indexedNpcIds.add(npcId);
+        }
+      }
+    }
     candidate.world.settlements ??= [];
     if (!Array.isArray(candidate.world.settlements) || candidate.world.settlements.length > 8) return undefined;
     const settlementIds = new Set<string>(), assignedResidents = new Set<string>();

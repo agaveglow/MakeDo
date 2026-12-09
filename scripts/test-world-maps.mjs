@@ -174,6 +174,9 @@ try {
   const regionalSave = parseSave(JSON.stringify(createSave(regionalSim.state)));
   assert.ok(regionalSave, 'save parser accepts a complete world containing regional population metadata');
   assert.deepEqual(regionalSave.state.world.region, regionalSim.state.world.region, 'regional site and group membership data survives save round-trip');
+  const invalidRegionalSave = JSON.parse(JSON.stringify(createSave(regionalSim.state)));
+  invalidRegionalSave.state.world.region.sites[0].memberIds[0] = 'missing-survivor';
+  assert.equal(parseSave(JSON.stringify(invalidRegionalSave)), undefined, 'save parser rejects regional sites with missing NPC references');
 
   console.log('World map checks passed: presets, starting sites, seeded survivor groups, camp landmarks and deterministic population.');
 } finally {
