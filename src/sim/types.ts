@@ -158,6 +158,35 @@ export interface Npc {
   z: number;
   rot: number;
   color: PaletteKey;
+  /** Generated-world social data. Recruitment interactions are implemented separately. */
+  profession?: string;
+  recruitable?: boolean;
+  settlementId?: string;
+}
+
+export interface SettlementSite {
+  id: string;
+  name: string;
+  kind: 'hamlet' | 'farm' | 'waystation' | 'salvage camp';
+  x: number;
+  z: number;
+  description: string;
+  population: number;
+}
+
+export interface SpawnOption {
+  id: string;
+  name: string;
+  description: string;
+  x: number;
+  z: number;
+  rot: number;
+  factors: { safety: number; resources: number; access: number; community: number };
+}
+
+export interface WorldRegion {
+  settlements: SettlementSite[];
+  spawnOptions: SpawnOption[];
 }
 
 export interface World {
@@ -172,6 +201,8 @@ export interface World {
   stations: Station[];
   vehicles: Vehicle[];
   npcs: Npc[];
+  /** Seed-generated regional points of interest and candidate starting plots. */
+  region?: WorldRegion;
   /** Where the player starts. */
   spawn: { x: number; z: number; rot: number };
 }

@@ -115,7 +115,7 @@ export function showStartMenu(): Promise<StartOptions> {
           <strong>Starting area</strong>
           <span>Graft · the player's yard (current prototype location)</span>
           <strong>Generation</strong>
-          <span>Hand-built Graft layout with seed-based variation in buildings, colours, market details, wreck scatter and landscape. Full regional generation is still in development.</span>
+          <span>Seeded Graft surroundings now include five outlying communities and dispersed recruitable characters. Choosing a starting plot and full terrain generation are still in development.</span>
         </div>
         <div class="menu-actions">
           <button data-action="export">Copy seed</button>
