@@ -5,6 +5,7 @@ const server = await createServer({ configFile: false, logLevel: 'error', server
 try {
   const { generateWorld } = await server.ssrLoadModule('/src/sim/world/generate.ts');
   const { createSave, parseSave } = await server.ssrLoadModule('/src/sim/save.ts');
+  const { Sim } = await server.ssrLoadModule('/src/sim/sim.ts');
   const graft = generateWorld(41021);
   const moor = generateWorld(41021, [], 'moorland-depot');
   const moorAgain = generateWorld(41021, [], 'moorland-depot');
@@ -169,9 +170,10 @@ try {
   const legacyWorld = { ...graft };
   delete legacyWorld.region;
   assert.equal(legacyWorld.region, undefined, 'regional index remains optional for legacy world saves');
-  const regionalSave = parseSave(JSON.stringify(createSave({ world: graft })));
-  assert.ok(regionalSave, 'save parser accepts a world containing regional population metadata');
-  assert.deepEqual(regionalSave.state.world.region, graft.region, 'regional site and group membership data survives save round-trip');
+  const regionalSim = await Sim.create(41021);
+  const regionalSave = parseSave(JSON.stringify(createSave(regionalSim.state)));
+  assert.ok(regionalSave, 'save parser accepts a complete world containing regional population metadata');
+  assert.deepEqual(regionalSave.state.world.region, regionalSim.state.world.region, 'regional site and group membership data survives save round-trip');
 
   console.log('World map checks passed: presets, starting sites, seeded survivor groups, camp landmarks and deterministic population.');
 } finally {
