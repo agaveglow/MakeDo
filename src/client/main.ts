@@ -92,10 +92,13 @@ async function start() {
   } catch {
     // Storage can be disabled or full; the game remains playable without it.
   }
+  let forceNewWorld = false;
   let pendingSeed = 0;
   let pendingMapId: WorldMapId = 'graft';
   let pendingStartId = 'generator';
   try {
+    forceNewWorld = localStorage.getItem('makedo.pending-world-action') === 'new';
+    localStorage.removeItem('makedo.pending-world-action');
     pendingSeed = Number(localStorage.getItem('makedo.pending-world-seed'));
     localStorage.removeItem('makedo.pending-world-seed');
     const storedMapId = localStorage.getItem('makedo.pending-world-map');
@@ -106,6 +109,8 @@ async function start() {
   } catch {
     // Storage can be disabled; fall back to the default seed and map.
   }
+  // An explicit New World request always wins over recovery data.
+  if (forceNewWorld) savedState = undefined;
   if (bootStatus) bootStatus.textContent = pendingMapId === 'moorland-depot' ? 'Generating the Moorland Service Depot…' : 'Generating the edge of Graft…';
   let initialModIds: string[] = [];
   let initialModArchetypes: import('../sim/data/worldObjects').WorldObjectArchetype[] = [];
@@ -1029,6 +1034,7 @@ async function start() {
       suppressExitSave = true;
       localStorage.removeItem(SAVE_KEY);
       for (const key of LEGACY_SAVE_KEYS) localStorage.removeItem(key);
+      localStorage.setItem('makedo.pending-world-action', 'new');
       localStorage.setItem('makedo.pending-world-seed', String(seed));
       localStorage.setItem('makedo.pending-world-map', mapId);
       localStorage.setItem('makedo.pending-world-start', startId);
