@@ -252,7 +252,8 @@ export function parseSave(raw: string): SaveFile | undefined {
             !['quarry', 'shelter', 'roadside', 'depot', 'farm'].includes(site.kind) ||
             !Number.isFinite(site.x) || !Number.isFinite(site.z) ||
             !Number.isInteger(site.population) || site.population < 1 || site.population > 3 ||
-            !Array.isArray(site.memberIds) || site.memberIds.length !== site.population) return undefined;
+            !Array.isArray(site.memberIds) || site.memberIds.length !== site.population ||
+            (site.discovered !== undefined && typeof site.discovered !== 'boolean')) return undefined;
         siteIds.add(site.id);
         groupIds.add(site.groupId);
         for (const npcId of site.memberIds) {

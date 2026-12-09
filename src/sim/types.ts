@@ -279,6 +279,8 @@ export interface RegionSite {
   /** Baseline population at generation; runtime NPC state remains authoritative. */
   population: number;
   memberIds: string[];
+  /** Set when the player has physically reached this site. */
+  discovered?: boolean;
 }
 
 /** Persistent regional index for generated survivor groups. */

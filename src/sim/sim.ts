@@ -96,6 +96,7 @@ export class Sim {
   private constructionCheckTime = 0;
   private devicePowerTime = 0;
   private constructionCollapseEvents: string[] = [];
+  private regionalDiscoveryEvents: string[] = [];
 
   /** Make a new game from a seed. Async because the physics engine has to load. */
   static async create(seed: number, savedState?: GameState, modArchetypes: WorldObjectArchetype[] = [], mapId: WorldMapId = 'graft', startSelectionId = 'generator'): Promise<Sim> {
@@ -682,9 +683,32 @@ export class Sim {
     } else {
       this.walk(dt);
     }
+    this.discoverNearbyRegionalSites();
     updateRecruitedSurvivors(s.world, s.player, dt);
     updateSettlementResidents(s.world, hourOfDay, dt);
     this.updateJobs();
+  }
+
+  /** Mark survivor sites discovered only when the player physically approaches them. */
+  private discoverNearbyRegionalSites() {
+    const region = this.state.world.region;
+    if (!region) return;
+    const player = this.state.player;
+    const radius = 22;
+    for (const site of region.sites) {
+      if (site.discovered) continue;
+      if (Math.hypot(player.x - site.x, player.z - site.z) <= radius) {
+        site.discovered = true;
+        this.regionalDiscoveryEvents.push(site.name);
+      }
+    }
+  }
+
+  /** Retrieve newly discovered regional sites for the HUD. */
+  consumeRegionalDiscoveryEvents(): string[] {
+    const events = this.regionalDiscoveryEvents;
+    this.regionalDiscoveryEvents = [];
+    return events;
   }
 
   /** Run a local scan and retain the latest 20 records in the save state. */

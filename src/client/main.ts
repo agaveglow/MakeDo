@@ -218,6 +218,7 @@ async function start() {
   hud.innerHTML = `
     <div class="clock panel"><span class="day heading"></span><span class="time"></span><span class="mood"></span></div>
     <div class="place panel"></div>
+    <div class="region-discovery panel hidden" aria-live="polite"></div>
     <div class="inventory panel">Materials: <span class="inventory-count"></span><span class="parts-count"></span></div>
     <div class="survey-readout panel hidden"></div>
     <button class="menu-button" type="button">MENU</button>
@@ -424,6 +425,7 @@ async function start() {
   const elTime = q('.time');
   const elMood = q('.mood');
   const elPlace = q('.place');
+  const elRegionDiscovery = q('.region-discovery');
   const elInventory = q('.inventory-count');
   const elParts = q('.parts-count');
   const elSurvey = q('.survey-readout');
@@ -1768,6 +1770,13 @@ async function start() {
     acc += dt;
     while (acc >= RULES.dt && !menuOpen) {
       sim.step();
+      const discoveries = sim.consumeRegionalDiscoveryEvents();
+      if (discoveries.length) {
+        const total = sim.state.world.region?.sites.filter(site => site.discovered).length ?? 0;
+        const count = sim.state.world.region?.sites.length ?? 0;
+        elRegionDiscovery.textContent = `REGIONAL SITE DISCOVERED · ${discoveries.join(', ')} · ${total}/${count} known`;
+        elRegionDiscovery.classList.remove('hidden');
+      }
       for (const collapsedId of sim.consumeConstructionCollapseEvents()) {
         refreshConstructionVisual(collapsedId);
         if (inspectedConstructionId === collapsedId) {
