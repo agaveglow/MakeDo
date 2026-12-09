@@ -112,7 +112,23 @@ export function showStartMenu(): Promise<StartOptions> {
           <input id="seed-import" aria-label="Paste an exported seed" placeholder="Paste an exported seed…" />
           <button data-action="import">Import</button>
         </div>
-        <label class="menu-label" for="spawn-location">Starting location</label>
+        <label class="menu-label" for="start-profile">Starting preference</label>
+        <select id="start-profile" class="menu-select">
+          <option value="balanced">Balanced recommendation</option>
+          <option value="safe">Safer start</option>
+          <option value="resources">More resources</option>
+          <option value="access">Better access</option>
+          <option value="community">Closer community</option>
+          <option value="custom">Custom preferences</option>
+        </select>
+        <div class="start-weights">
+          <label>Safety <input id="weight-safety" type="range" min="0" max="5" value="1" /><output id="value-safety">1</output></label>
+          <label>Resources <input id="weight-resources" type="range" min="0" max="5" value="1" /><output id="value-resources">1</output></label>
+          <label>Access <input id="weight-access" type="range" min="0" max="5" value="1" /><output id="value-access">1</output></label>
+          <label>Community <input id="weight-community" type="range" min="0" max="5" value="1" /><output id="value-community">1</output></label>
+        </div>
+        <p id="start-recommendation" class="menu-info"></p>
+        <label class="menu-label" for="spawn-location">Starting location (you can override the recommendation)</label>
         <select id="spawn-location" class="menu-select"></select>
         <p id="spawn-description" class="menu-info"></p>
         <p class="menu-info">The same seed always creates the same region. Remote starts move your plot and broken van; Graft's wreck field remains available to explore.</p>
@@ -127,17 +143,49 @@ export function showStartMenu(): Promise<StartOptions> {
       const message = panel.querySelector<HTMLElement>('.menu-message')!;
       const spawnSelect = panel.querySelector<HTMLSelectElement>('#spawn-location')!;
       const spawnDescription = panel.querySelector<HTMLElement>('#spawn-description')!;
+      const profileSelect = panel.querySelector<HTMLSelectElement>('#start-profile')!;
+      const recommendation = panel.querySelector<HTMLElement>('#start-recommendation')!;
+      const dimensions = ['safety', 'resources', 'access', 'community'] as const;
+      type Dimension = typeof dimensions[number];
+      let weights: Record<Dimension, number> = { safety: 1, resources: 1, access: 1, community: 1 };
+      const presets: Record<string, Record<Dimension, number>> = {
+        balanced: { safety: 1, resources: 1, access: 1, community: 1 },
+        safe: { safety: 5, resources: 1, access: 1, community: 2 },
+        resources: { safety: 1, resources: 5, access: 1, community: 1 },
+        access: { safety: 1, resources: 1, access: 5, community: 2 },
+        community: { safety: 1, resources: 1, access: 2, community: 5 },
+      };
+      const readWeights = () => {
+        for (const dimension of dimensions) {
+          const slider = panel.querySelector<HTMLInputElement>(`#weight-${dimension}`)!;
+          weights[dimension] = Number(slider.value);
+          panel.querySelector<HTMLOutputElement>(`#value-${dimension}`)!.value = slider.value;
+        }
+      };
+      const writeWeights = (values: Record<Dimension, number>) => {
+        weights = { ...values };
+        for (const dimension of dimensions) {
+          panel.querySelector<HTMLInputElement>(`#weight-${dimension}`)!.value = String(weights[dimension]);
+          panel.querySelector<HTMLOutputElement>(`#value-${dimension}`)!.value = String(weights[dimension]);
+        }
+      };
       const refreshSpawnOptions = (preferredId?: string) => {
         const value = Number(seedInput.value);
         if (!Number.isSafeInteger(value) || value < 0 || value > 0xffffffff) return;
         const options = generateWorld(value >>> 0).region?.spawnOptions ?? [];
+        const totalWeight = dimensions.reduce((sum, dimension) => sum + weights[dimension], 0);
+        const score = (option: (typeof options)[number]) => totalWeight
+          ? dimensions.reduce((sum, dimension) => sum + option.factors[dimension] * weights[dimension], 0) / totalWeight
+          : dimensions.reduce((sum, dimension) => sum + option.factors[dimension], 0) / dimensions.length;
+        const recommended = [...options].sort((a, b) => score(b) - score(a))[0];
         const selected = preferredId && options.some((option) => option.id === preferredId)
-          ? preferredId : options[0]?.id;
+          ? preferredId : recommended?.id;
         spawnSelect.innerHTML = options.map((option) => {
           const f = option.factors;
           return `<option value="${option.id}">${option.name} · access ${f.access}/5 · resources ${f.resources}/5</option>`;
         }).join('');
         if (selected) spawnSelect.value = selected;
+        if (recommended) recommendation.textContent = `Recommended for these preferences: ${recommended.name} (weighted score ${score(recommended).toFixed(1)}/5). Choose another location below to override it.`;
         const updateDescription = () => {
           const option = options.find((entry) => entry.id === spawnSelect.value);
           if (!option) return;
@@ -147,12 +195,24 @@ export function showStartMenu(): Promise<StartOptions> {
         spawnSelect.onchange = updateDescription;
         updateDescription();
       };
+      profileSelect.onchange = () => {
+        const preset = presets[profileSelect.value];
+        if (preset) writeWeights(preset);
+        refreshSpawnOptions();
+      };
+      for (const dimension of dimensions) {
+        panel.querySelector<HTMLInputElement>(`#weight-${dimension}`)!.oninput = () => {
+          profileSelect.value = 'custom';
+          readWeights();
+          refreshSpawnOptions();
+        };
+      }
       refreshSpawnOptions();
       panel.querySelector<HTMLButtonElement>('[data-action="random"]')!.onclick = () => {
         seedInput.value = String(randomSeed());
-        refreshSpawnOptions();
+        refreshSpawnOptions(spawnSelect.value);
       };
-      seedInput.onchange = () => refreshSpawnOptions();
+      seedInput.onchange = () => refreshSpawnOptions(spawnSelect.value);
       panel.querySelector<HTMLButtonElement>('[data-action="import"]')!.onclick = () => {
         const value = Number(panel.querySelector<HTMLInputElement>('#seed-import')!.value.trim());
         if (!Number.isSafeInteger(value) || value < 0 || value > 0xffffffff) {
@@ -160,7 +220,7 @@ export function showStartMenu(): Promise<StartOptions> {
           return;
         }
         seedInput.value = String(value);
-        refreshSpawnOptions();
+        refreshSpawnOptions(spawnSelect.value);
         message.textContent = 'Seed imported.';
       };
       panel.querySelector<HTMLButtonElement>('[data-action="export"]')!.onclick = async () => {

@@ -313,3 +313,19 @@ h2,
   margin-top: 2px;
   opacity: 0.8;
 }
+
+.start-weights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  margin: 8px 0;
+}
+.start-weights label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 8px;
+  font-size: 0.85em;
+}
+.start-weights input { grid-column: 1 / -1; width: 100%; accent-color: var(--terracotta); }
+.start-weights output { grid-column: 2; grid-row: 1; }
+@media (max-width: 560px) { .start-weights { grid-template-columns: 1fr; } }
