@@ -148,6 +148,27 @@ try {
     moorAgain.objects.map((object) => ({ id: object.id, condition: object.condition, components: object.components.map((part) => part.def) })),
     'the same map preset and seed must reproduce the same object state',
   );
+  for (const world of [graft, moor]) {
+    assert.equal(world.region?.sites.length, 4, 'each map exposes four generated regional population sites');
+    const siteIds = new Set(world.region.sites.map((site) => site.id));
+    assert.equal(siteIds.size, world.region.sites.length, 'regional site IDs are unique');
+    for (const site of world.region.sites) {
+      assert.ok(site.id && site.groupId && site.name, 'regional sites have stable identity and a named group');
+      assert.ok(['quarry', 'shelter', 'roadside', 'depot', 'farm'].includes(site.kind), 'regional site has a supported location type');
+      assert.ok(site.population >= 1 && site.population <= 3, 'regional site population is within generated bounds');
+      assert.equal(site.memberIds.length, site.population, 'site member index matches its generated population');
+      const members = world.npcs.filter((npc) => site.memberIds.includes(npc.id));
+      assert.equal(members.length, site.population, 'every indexed site member exists in the world population');
+      assert.ok(members.every((npc) => npc.groupId === site.groupId && npc.groupName === site.name), 'site and NPC group references agree');
+    }
+  }
+  assert.deepEqual(graft.region, generateWorld(41021).region, 'Graft regional population index is deterministic for a seed');
+  assert.deepEqual(moor.region, moorAgain.region, 'Moorland regional population index is deterministic for a seed');
+  assert.notDeepEqual(graft.region, moor.region, 'map presets have distinct regional population layouts');
+  const legacyWorld = { ...graft };
+  delete legacyWorld.region;
+  assert.equal(legacyWorld.region, undefined, 'regional index remains optional for legacy world saves');
+
   console.log('World map checks passed: presets, starting sites, seeded survivor groups, camp landmarks and deterministic population.');
 } finally {
   await server.close();

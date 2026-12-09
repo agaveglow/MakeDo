@@ -1,21 +1,21 @@
 import { createRng } from '../rng';
-import type { Block, Ground, Npc, Place, PlayerState, World, WorldMapId } from '../types';
+import type { Block, Ground, Npc, Place, PlayerState, RegionSite, World, WorldMapId } from '../types';
 
-interface SurvivorCamp { id: string; name: string; x: number; z: number; }
-export interface GeneratedPopulation { npcs: Npc[]; places: Place[]; ground: Ground[]; blocks: Block[]; }
+interface SurvivorCamp { id: string; name: string; kind: RegionSite['kind']; x: number; z: number; }
+export interface GeneratedPopulation { npcs: Npc[]; places: Place[]; ground: Ground[]; blocks: Block[]; sites: RegionSite[]; }
 
 const CAMPS: Record<WorldMapId, SurvivorCamp[]> = {
   graft: [
-    { id: 'quarry', name: 'Old Quarry Camp', x: -49, z: 22 },
-    { id: 'hedgerow', name: 'Hedgerow Shelter', x: -4, z: 25 },
-    { id: 'east-layby', name: 'Eastern Road Lay-by', x: 110, z: 22 },
-    { id: 'relay-depot', name: 'Abandoned Road Depot', x: 235, z: -18 },
+    { id: 'quarry', name: 'Old Quarry Camp', kind: 'quarry', x: -49, z: 22 },
+    { id: 'hedgerow', name: 'Hedgerow Shelter', kind: 'shelter', x: -4, z: 25 },
+    { id: 'east-layby', name: 'Eastern Road Lay-by', kind: 'roadside', x: 110, z: 22 },
+    { id: 'relay-depot', name: 'Abandoned Road Depot', kind: 'depot', x: 235, z: -18 },
   ],
   'moorland-depot': [
-    { id: 'north-ridge', name: 'North Ridge Camp', x: -65, z: -58 },
-    { id: 'west-farm', name: 'West Farmstead', x: -65, z: 28 },
-    { id: 'south-quarry', name: 'South Quarry', x: 48, z: 64 },
-    { id: 'east-track', name: 'Eastern Track Shelter', x: 66, z: 36 },
+    { id: 'north-ridge', name: 'North Ridge Camp', kind: 'shelter', x: -65, z: -58 },
+    { id: 'west-farm', name: 'West Farmstead', kind: 'farm', x: -65, z: 28 },
+    { id: 'south-quarry', name: 'South Quarry', kind: 'quarry', x: 48, z: 64 },
+    { id: 'east-track', name: 'Eastern Track Shelter', kind: 'roadside', x: 66, z: 36 },
   ],
 };
 const NAMES = ['Mina', 'Gareth', 'Iona', 'Cal', 'Saira', 'Jonah', 'Beck', 'Leonie', 'Rafi', 'Tess', 'Owen', 'Nia', 'Hugh', 'Esme', 'Kellan', 'Priya'];
@@ -25,10 +25,21 @@ const COLOURS = ['sage', 'teal', 'terracotta', 'slate'] as const;
 export function generateSurvivorGroups(mapId: WorldMapId, seed: number): GeneratedPopulation {
   const rng = createRng((seed ^ (mapId === 'graft' ? 0x47525031 : 0x47525032)) >>> 0);
   const names = [...NAMES];
-  const npcs: Npc[] = [], places: Place[] = [], ground: Ground[] = [], blocks: Block[] = [];
+  const npcs: Npc[] = [], places: Place[] = [], ground: Ground[] = [], blocks: Block[] = [], sites: RegionSite[] = [];
   for (const camp of CAMPS[mapId]) {
     const groupId = `${mapId}-group-${camp.id}`;
     const count = rng.int(1, 3);
+    const memberIds = Array.from({ length: count }, (_, index) => `survivor-${mapId}-${camp.id}-${index + 1}`);
+    sites.push({
+      id: `region-site:${mapId}:${camp.id}`,
+      groupId,
+      name: camp.name,
+      kind: camp.kind,
+      x: camp.x,
+      z: camp.z,
+      population: count,
+      memberIds,
+    });
     places.push({ id: `survivor-camp-${camp.id}`, name: camp.name, x: camp.x, z: camp.z, w: 10, d: 8 });
     ground.push({ id: `survivor-camp-ground-${camp.id}`, x: camp.x, z: camp.z, w: 8, d: 6, color: 'sage', layer: 1 });
     blocks.push(
@@ -40,7 +51,7 @@ export function generateSurvivorGroups(mapId: WorldMapId, seed: number): Generat
       const name = names.splice(nameIndex, 1)[0];
       const role = rng.pick(ROLES);
       npcs.push({
-        id: `survivor-${mapId}-${camp.id}-${member + 1}`,
+        id: memberIds[member],
         name,
         role,
         x: camp.x + rng.range(-1.8, 1.8),
@@ -60,7 +71,7 @@ export function generateSurvivorGroups(mapId: WorldMapId, seed: number): Generat
       });
     }
   }
-  return { npcs, places, ground, blocks };
+  return { npcs, places, ground, blocks, sites };
 }
 
 

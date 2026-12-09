@@ -268,6 +268,24 @@ export interface WorldStartFactors { resources: number; shelter: number; roads: 
 
 export interface WorldStartLocation { id: string; name: string; x: number; z: number; factors: WorldStartFactors; }
 
+/** A generated regional population site. Optional on legacy worlds and saves. */
+export interface RegionSite {
+  id: string;
+  groupId: string;
+  name: string;
+  kind: 'quarry' | 'shelter' | 'roadside' | 'depot' | 'farm';
+  x: number;
+  z: number;
+  /** Baseline population at generation; runtime NPC state remains authoritative. */
+  population: number;
+  memberIds: string[];
+}
+
+/** Persistent regional index for generated survivor groups. */
+export interface WorldRegion {
+  sites: RegionSite[];
+}
+
 export type SettlementResourceKind = 'scrap' | 'timber' | 'components' | 'fuel' | 'cables';
 export interface SettlementStores { scrap: number; timber: number; components: number; fuel: number; cables: number; }
 export interface Settlement {
@@ -297,6 +315,8 @@ export interface World {
   npcs: Npc[];
   /** Player-founded settlements; absent on legacy saves until migrated. */
   settlements?: Settlement[];
+  /** Generated regional population index; absent on legacy saves until migrated. */
+  region?: WorldRegion;
   salvage: SalvagePile[];
   /** Individually simulated gadgets, tools and machinery placed in the world. */
   objects: WorldObjectInstance[];

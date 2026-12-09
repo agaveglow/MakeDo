@@ -426,6 +426,7 @@ export function buildGarageStreet(seed: number, modArchetypes: WorldObjectArchet
     stations,
     vehicles,
     npcs,
+    region: { sites: population.sites },
     salvage,
     objects,
     // Dropped off just inside your yard gate, looking at the dead van.

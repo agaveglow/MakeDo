@@ -131,6 +131,7 @@ export function buildMoorlandDepot(seed: number, modArchetypes: WorldObjectArche
     stations,
     vehicles,
     npcs,
+    region: { sites: population.sites },
     salvage,
     objects,
     spawn: { x: -13, z: 8, rot: Math.PI / 2 },
