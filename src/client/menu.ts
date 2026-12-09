@@ -208,7 +208,11 @@ export function showPauseMenu(onSave: () => boolean): Promise<'resume' | 'title'
       panel.querySelector<HTMLElement>('.menu-message')!.textContent = ok ? 'Game saved.' : 'Save failed. Browser storage may be full or unavailable.';
     };
     panel.querySelector<HTMLButtonElement>('[data-action="title"]')!.onclick = () => {
-      onSave(); root.remove(); resolve('title');
+      if (!onSave()) {
+        panel.querySelector<HTMLElement>('.menu-message')!.textContent = 'Save failed. The game has not been closed.';
+        return;
+      }
+      root.remove(); resolve('title');
     };
   });
 }

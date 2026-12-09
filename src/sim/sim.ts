@@ -89,6 +89,22 @@ export class Sim {
     };
     this.statics = buildStaticColliders(world);
     this.physics = new Physics(world, this.statics, RULES.dt);
+    // Rebuild the physical rope joint when loading a save made during a tow.
+    if (this.state.tow) {
+      const towing = this.vehicle(this.state.tow.towing);
+      const towed = this.vehicle(this.state.tow.towed);
+      if (!towing || !towed) {
+        this.state.tow = undefined;
+      } else {
+        const towingLength = rigStats(towing).length / 2 + 0.05;
+        const towedLength = rigStats(towed).length / 2 + 0.05;
+        this.physics.addRope(
+          towing.id, { x: 0, z: -towingLength },
+          towed.id, { x: 0, z: towedLength },
+          this.state.tow.length,
+        );
+      }
+    }
   }
 
   /** Queue an action from a player. */

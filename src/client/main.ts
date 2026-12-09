@@ -9,7 +9,7 @@ import { lightingAt } from './palette';
 import { RopeView } from './rope';
 import { buildRig } from './rigView';
 import { buildWorldView, personObject } from './worldView';
-import { AUTOSAVE_KEY, showPauseMenu, showStartMenu, writeSave } from './menu';
+import { AUTOSAVE_KEY, MANUAL_SAVE_KEY, showPauseMenu, showStartMenu, writeSave } from './menu';
 
 const MPH = 2.237; // m/s to miles per hour
 
@@ -157,7 +157,7 @@ async function start() {
     const p = sim.state.player;
     if (input.pressed('menu') && !paused) {
       paused = true;
-      void showPauseMenu(() => saveGame('makedo.save.manual.v1')).then((choice) => {
+      void showPauseMenu(() => saveGame(MANUAL_SAVE_KEY)).then((choice) => {
         if (choice === 'title') { saveGame(); window.location.reload(); return; }
         paused = false;
       });
