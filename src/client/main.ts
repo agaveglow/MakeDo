@@ -9,8 +9,8 @@ import { lightingAt } from './palette';
 import { RopeView } from './rope';
 import { buildRig } from './rigView';
 import { buildWorldView, personObject } from './worldView';
+import { showStartMenu } from './menu';
 
-const SEED = 1;
 const MPH = 2.237; // m/s to miles per hour
 
 /** What the dashboard says about each problem the sim reports. Order: most serious first. */
@@ -39,7 +39,8 @@ async function start() {
     // Fall back to the default font.
   }
 
-  const sim = await Sim.create(SEED);
+  const { seed } = await showStartMenu();
+  const sim = await Sim.create(seed);
   const app = document.getElementById('app')!;
 
   // ── Renderer, scene, camera ───────────────────────────────

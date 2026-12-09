@@ -1,0 +1,151 @@
+// Front-end game entry screen. This module owns presentation only; world rules stay in the sim.
+export interface StartOptions {
+  seed: number;
+}
+
+const SETTINGS_KEY = 'makedo.settings.v1';
+
+function element<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  return node;
+}
+
+function randomSeed(): number {
+  const values = new Uint32Array(1);
+  crypto.getRandomValues(values);
+  return values[0] >>> 0;
+}
+
+function readTextScale(): number {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}');
+    return typeof saved.textScale === 'number' ? Math.min(1.5, Math.max(0.8, saved.textScale)) : 1;
+  } catch {
+    return 1;
+  }
+}
+
+function applyTextScale(value: number) {
+  const safe = Math.min(1.5, Math.max(0.8, value));
+  document.documentElement.style.setProperty('--text-scale', String(safe));
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ textScale: safe }));
+  } catch {
+    // Settings remain usable for this session if browser storage is unavailable.
+  }
+}
+
+export function showStartMenu(): Promise<StartOptions> {
+  return new Promise((resolve) => {
+    applyTextScale(readTextScale());
+    const root = element('main', 'menu-screen');
+    const panel = element('section', 'menu-panel');
+    root.appendChild(panel);
+    document.body.appendChild(root);
+
+    const renderHome = () => {
+      panel.innerHTML = `
+        <p class="menu-eyebrow">A survival-crafting world</p>
+        <h1>Make Do</h1>
+        <p class="menu-subtitle">A Yorkshire world, rebuilding one useful thing at a time.</p>
+        <div class="menu-actions">
+          <button class="menu-primary" data-action="new">New Game</button>
+          <button disabled title="Save slots are being built">Continue</button>
+          <button disabled title="Save management is being built">Load Game</button>
+          <button disabled title="Mod support is planned">Mods</button>
+          <button data-action="settings">Settings</button>
+        </div>
+        <p class="menu-footnote">Prototype build · Graft test region</p>
+      `;
+      panel.querySelector<HTMLButtonElement>('[data-action="new"]')!.onclick = renderNewGame;
+      panel.querySelector<HTMLButtonElement>('[data-action="settings"]')!.onclick = renderSettings;
+    };
+
+    const renderNewGame = () => {
+      panel.innerHTML = `
+        <button class="menu-back" data-action="back">← Main menu</button>
+        <p class="menu-eyebrow">World setup</p>
+        <h2>New Game</h2>
+        <label class="menu-label" for="world-seed">World seed</label>
+        <div class="seed-row">
+          <input id="world-seed" inputmode="numeric" autocomplete="off" value="${randomSeed()}" />
+          <button data-action="random">Random</button>
+        </div>
+        <div class="seed-row">
+          <input id="seed-import" aria-label="Paste an exported seed" placeholder="Paste an exported seed…" />
+          <button data-action="import">Import</button>
+        </div>
+        <div class="menu-info">
+          <strong>Starting area</strong>
+          <span>Graft · the player's yard (current prototype location)</span>
+          <strong>Generation</strong>
+          <span>Hand-built test region. Seed import/export is ready; procedural regions are still in development.</span>
+        </div>
+        <div class="menu-actions">
+          <button data-action="export">Copy seed</button>
+          <button class="menu-primary" data-action="start">Start Game</button>
+        </div>
+        <p class="menu-message" aria-live="polite"></p>
+      `;
+      panel.querySelector<HTMLButtonElement>('[data-action="back"]')!.onclick = renderHome;
+      const seedInput = panel.querySelector<HTMLInputElement>('#world-seed')!;
+      const message = panel.querySelector<HTMLElement>('.menu-message')!;
+      panel.querySelector<HTMLButtonElement>('[data-action="random"]')!.onclick = () => { seedInput.value = String(randomSeed()); };
+      panel.querySelector<HTMLButtonElement>('[data-action="import"]')!.onclick = () => {
+        const value = Number(panel.querySelector<HTMLInputElement>('#seed-import')!.value.trim());
+        if (!Number.isSafeInteger(value) || value < 0 || value > 0xffffffff) {
+          message.textContent = 'Enter a valid unsigned 32-bit seed.';
+          return;
+        }
+        seedInput.value = String(value);
+        message.textContent = 'Seed imported.';
+      };
+      panel.querySelector<HTMLButtonElement>('[data-action="export"]')!.onclick = async () => {
+        const value = Number(seedInput.value);
+        if (!Number.isSafeInteger(value) || value < 0 || value > 0xffffffff) {
+          message.textContent = 'Enter a valid unsigned 32-bit seed first.';
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(String(value));
+          message.textContent = 'Seed copied. Keep it to recreate this world.';
+        } catch {
+          message.textContent = 'Clipboard unavailable. Copy the seed from the field.';
+          seedInput.focus();
+          seedInput.select();
+        }
+      };
+      panel.querySelector<HTMLButtonElement>('[data-action="start"]')!.onclick = () => {
+        const value = Number(seedInput.value);
+        if (!Number.isSafeInteger(value) || value < 0 || value > 0xffffffff) {
+          message.textContent = 'Enter a valid unsigned 32-bit seed.';
+          return;
+        }
+        root.remove();
+        resolve({ seed: value >>> 0 });
+      };
+    };
+
+    const renderSettings = () => {
+      const current = readTextScale();
+      panel.innerHTML = `
+        <button class="menu-back" data-action="back">← Main menu</button>
+        <p class="menu-eyebrow">Accessibility</p>
+        <h2>Settings</h2>
+        <label class="menu-label" for="text-scale">Interface text size <output id="text-scale-value">${Math.round(current * 100)}%</output></label>
+        <input id="text-scale" class="menu-range" type="range" min="80" max="150" step="5" value="${Math.round(current * 100)}" />
+        <p class="menu-info">This setting is saved in this browser. More control and accessibility options will be added as their systems are implemented.</p>
+      `;
+      panel.querySelector<HTMLButtonElement>('[data-action="back"]')!.onclick = renderHome;
+      const range = panel.querySelector<HTMLInputElement>('#text-scale')!;
+      const output = panel.querySelector<HTMLOutputElement>('#text-scale-value')!;
+      range.oninput = () => {
+        output.value = `${range.value}%`;
+        applyTextScale(Number(range.value) / 100);
+      };
+    };
+
+    renderHome();
+  });
+}
