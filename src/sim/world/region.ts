@@ -1,9 +1,7 @@
 // Seeded outer-region pass. Graft stays authored so the opening repair sequence
 // remains stable; the surrounding countryside, settlements and people vary by seed.
 import { createRng } from '../rng';
-import type { Block, Ground, Npc, PaletteKey, Place, SettlementSite, SpawnOption, World } from '../types';
-
-type SiteSpec = Omit<SettlementSite, 'x' | 'z' | 'population'> & { x: number; z: number; people: { name: string; profession: string; role: string; color: PaletteKey }[] };
+import type { Npc, PaletteKey, SettlementSite, SpawnOption, World } from '../types';
 
 const SITE_NAMES = ['Moss End', 'Bracken Fold', 'Low Beck', 'Rookery Cross', 'Ashcombe'];
 const PEOPLE: { name: string; profession: string; role: string; color: PaletteKey }[] = [
