@@ -81,6 +81,7 @@ async function start() {
   hud.innerHTML = `
     <div class="clock panel"><span class="day heading"></span><span class="time"></span><span class="mood"></span></div>
     <div class="place panel"></div>
+    <div class="crew panel">Crew: <span class="crew-count">0</span></div>
     <div class="help panel walk-help">
       ${k('forward')}${k('left')}${k('back')}${k('right')} walk &nbsp; ${k('run')} run &nbsp;
       mouse or <kbd>←</kbd><kbd>→</kbd> look &nbsp; <kbd>Esc</kbd> free the mouse
@@ -108,6 +109,7 @@ async function start() {
   const elTime = q('.time');
   const elMood = q('.mood');
   const elPlace = q('.place');
+  const elCrewCount = q('.crew-count');
   const elClick = q('.click-to-play');
   const elWalkHelp = q('.walk-help');
   const elDriveHelp = q('.drive-help');
@@ -310,8 +312,14 @@ async function start() {
     }
 
     // NPC labels within 9 m, placed above their heads on screen.
-    view.npcs.forEach(({ object }, i) => {
+    const crew = sim.state.world.npcs.filter((npc) => npc.recruited);
+    elCrewCount.textContent = String(crew.length);
+    view.npcs.forEach(({ npc, object }, i) => {
+      object.position.set(npc.x, 0, npc.z);
       const el = labels[i];
+      const role = npc.recruited ? `${npc.profession ?? npc.role} · following` : npc.role;
+      const roleEl = el.querySelector<HTMLElement>('.role');
+      if (roleEl && roleEl.textContent !== role) roleEl.textContent = role;
       const d = Math.hypot(object.position.x - p.x, object.position.z - p.z);
       tmp.set(object.position.x, 2.25, object.position.z).project(camera);
       const onScreen = tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1;

@@ -48,9 +48,22 @@ export function addOuterRegion(world: World, seed: number): void {
   let personIndex = 0;
 
   world.ground.push({ id: 'outer-region-grass', x: 80, z: 25, w: 1000, d: 650, color: 'grass', layer: 0 });
-  // Soft moorland ridges provide a visible sense of a wider region without blocking travel.
+  // Keep broad moorland ridges clear of Graft, settlement footprints and candidate plots.
+  const clearZones = [
+    { x: 52, z: -10, radius: 62 },
+    ...positions.map((point) => ({ ...point, radius: 54 })),
+    ...positions.slice(0, 4).map((point) => ({ x: point.x + 30, z: point.z + 18, radius: 30 })),
+  ];
   for (let i = 0; i < 24; i++) {
-    world.blocks.push({ id: `region-ridge-${i}`, x: rng.range(-300, 500), z: rng.range(-260, 280), w: rng.range(32, 85), h: rng.range(8, 22), d: rng.range(24, 70), color: rng.pick(['moor', 'sage'] as PaletteKey[]), shape: 'hill', solid: false });
+    let point = { x: 0, z: 0 };
+    for (let attempt = 0; attempt < 60; attempt++) {
+      const candidate = { x: rng.range(-300, 500), z: rng.range(-260, 280) };
+      if (clearZones.every((zone) => Math.hypot(candidate.x - zone.x, candidate.z - zone.z) > zone.radius)) {
+        point = candidate;
+        break;
+      }
+    }
+    world.blocks.push({ id: `region-ridge-${i}`, x: point.x, z: point.z, w: rng.range(32, 85), h: rng.range(8, 22), d: rng.range(24, 70), color: rng.pick(['moor', 'sage'] as PaletteKey[]), shape: 'hill', solid: false });
   }
 
   positions.forEach((pos, index) => {
@@ -71,7 +84,8 @@ export function addOuterRegion(world: World, seed: number): void {
     world.places.push({ id, name, x: pos.x, z: pos.z, w: 48, d: 38, sign: { x: pos.x, y: 3.4, z: pos.z - 12, rot: 0, w: 7 } });
     for (let p = 0; p < peopleHere; p++) {
       const person = npcPool[personIndex++];
-      const npc: Npc = { id: `regional-${personIndex}`, ...person, x: pos.x + (p ? 7 : -7), z: pos.z + rng.range(-3, 3), rot: rng.range(-Math.PI, Math.PI), recruitable: true, settlementId: id };
+      // Keep residents in the open common area rather than inside the building footprints.
+      const npc: Npc = { id: `regional-${personIndex}`, ...person, x: pos.x + (p ? 4 : -4), z: pos.z + 11 + rng.range(-1.5, 1.5), rot: rng.range(-Math.PI, Math.PI), recruitable: true, settlementId: id };
       world.npcs.push(npc);
     }
     if (index < 4) {

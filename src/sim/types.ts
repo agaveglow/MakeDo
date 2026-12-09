@@ -158,9 +158,11 @@ export interface Npc {
   z: number;
   rot: number;
   color: PaletteKey;
-  /** Generated-world social data. Recruitment interactions are implemented separately. */
+  /** Generated-world social data. */
   profession?: string;
   recruitable?: boolean;
+  /** Joined the player's crew and follows them between locations. */
+  recruited?: boolean;
   settlementId?: string;
 }
 

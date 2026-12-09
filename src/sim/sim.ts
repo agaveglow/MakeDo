@@ -183,6 +183,30 @@ export class Sim {
     } else {
       this.walk(dt);
     }
+    this.updateFollowers(dt);
+  }
+
+  /** Recruited people travel with the player; their membership is stored on the NPC. */
+  private updateFollowers(dt: number) {
+    const p = this.state.player;
+    const crew = this.state.world.npcs.filter((npc) => npc.recruited);
+    crew.forEach((npc, index) => {
+      const row = Math.floor(index / 2);
+      const side = index % 2 === 0 ? -1 : 1;
+      const distance = 2.4 + row * 1.25;
+      const targetX = p.x - Math.sin(p.rot) * distance + Math.cos(p.rot) * side * 1.15;
+      const targetZ = p.z - Math.cos(p.rot) * distance - Math.sin(p.rot) * side * 1.15;
+      const gap = Math.hypot(targetX - npc.x, targetZ - npc.z);
+      if (gap > 18) {
+        npc.x = targetX;
+        npc.z = targetZ;
+      } else {
+        const ease = Math.min(1, dt * 3.5);
+        npc.x += (targetX - npc.x) * ease;
+        npc.z += (targetZ - npc.z) * ease;
+      }
+      if (gap > 0.2) npc.rot = Math.atan2(p.x - npc.x, p.z - npc.z);
+    });
   }
 
   // ── Walking ───────────────────────────────────────────────
@@ -325,6 +349,25 @@ export class Sim {
       this.drive = { throttle: 0, steer: 0, handbrake: false };
       return;
     }
+    const recruit = this.nearestRecruitable();
+    if (recruit) {
+      recruit.recruited = true;
+      recruit.recruitable = false;
+      recruit.settlementId = 'player-settlement';
+      const region = this.state.world.region;
+      if (region) {
+        let home = region.settlements.find((site) => site.id === 'player-settlement');
+        if (!home) {
+          home = {
+            id: 'player-settlement', name: 'Your settlement', kind: 'hamlet',
+            x: p.x, z: p.z, description: 'Your growing crew and the home base they are helping to build.', population: 1,
+          };
+          region.settlements.push(home);
+        }
+        home.population += 1;
+      }
+      return;
+    }
     const v = this.nearestDrivable();
     if (v) {
       p.inVehicle = v.id;
@@ -353,6 +396,18 @@ export class Sim {
       if (Math.hypot(r.x - t.x, r.z - t.z) < 0.05) return t;
     }
     return undefined;
+  }
+
+  private nearestRecruitable() {
+    const p = this.state.player;
+    let best: (typeof this.state.world.npcs)[number] | undefined;
+    let bestD = 2.8;
+    for (const npc of this.state.world.npcs) {
+      if (!npc.recruitable || npc.recruited) continue;
+      const d = Math.hypot(p.x - npc.x, p.z - npc.z);
+      if (d < bestD) { best = npc; bestD = d; }
+    }
+    return best;
   }
 
   private nearestDrivable(): Vehicle | undefined {
@@ -384,8 +439,12 @@ export class Sim {
       else out.push({ control: 'interact', text: this.exitSpot(v) ? 'Get out' : 'No room to get out' });
       return out;
     }
-    const v = this.nearestDrivable();
-    if (v) out.push({ control: 'interact', text: `Get in ${called(v)}` });
+    const recruit = this.nearestRecruitable();
+    if (recruit) out.push({ control: 'interact', text: `Recruit ${recruit.name} · ${recruit.profession ?? recruit.role}` });
+    else {
+      const v = this.nearestDrivable();
+      if (v) out.push({ control: 'interact', text: `Get in ${called(v)}` });
+    }
     const tow = this.towOption();
     if (tow) out.push({ control: 'tow', text: tow.text });
     return out;
